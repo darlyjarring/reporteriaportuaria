@@ -252,7 +252,7 @@
           <h1 class="text-base sm:text-lg font-bold tracking-tight">ReeferScan AI</h1>
           <span class="text-[11px] px-2 py-0.5 rounded bg-cyan-500/20 text-cyan-200 border border-cyan-400/30 font-semibold">CA &amp; COLD TREATMENT</span>
         </div>
-        <p class="text-xs text-slate-300">Acumulador de manifiestos PDF/Excel por nave y línea naviera · Sincronizado con Vessel Schedule</p>
+        <p class="text-xs text-slate-300">Acumulador de manifiestos PDF/Excel por nave y línea naviera · Maersk, Hapag-Lloyd, CMA, etc.</p>
       </div>
     </div>
 
@@ -325,7 +325,7 @@
             Haz clic o arrastra uno o varios archivos aquí
           </p>
           <p class="text-[11px] text-slate-500 mt-1">
-            Soporta <strong>.PDF</strong>, <strong>.XLSX</strong>, <strong>.XLS</strong>, <strong>.CSV</strong> · Detecta <em>CA</em>, columnas <em>O2% / CO2%</em>, <em>Cold</em> y <em>cold treatmen(t)</em>
+            Soporta <strong>.PDF</strong>, <strong>.XLSX</strong>, <strong>.XLS</strong>, <strong>.CSV</strong> · Detecta <em>CA</em>, <em>EXTRA FRESH</em>, <em>O2/CO2</em>, <em>Cold Treatment = YES</em> y <em>COLD</em>
           </p>
           <input type="file" id="fileInput" multiple accept=".pdf,.xlsx,.xls,.csv" class="hidden" onchange="procesarArchivosSeleccionados(this.files)">
         </label>
@@ -333,7 +333,7 @@
         <div class="mt-3 flex items-center justify-between gap-2">
           <label class="inline-flex items-center gap-1.5 text-xs text-slate-700 cursor-pointer">
             <input type="checkbox" id="chkUsarIA" checked class="rounded border-slate-300 text-cyan-600">
-            <span>Usar Gemini AI (si hay API Key) + Motor Semántico &amp; Gases</span>
+            <span>Usar Gemini AI (si hay API Key) + Motor Multi-Naviera</span>
           </label>
           <span id="estadoProceso" class="text-xs font-semibold text-cyan-700">Listo</span>
         </div>
@@ -412,8 +412,8 @@
           <select id="filtroLinea" onchange="renderizarTablaContenedores()" class="px-2.5 py-1 rounded-lg border border-slate-300 text-xs bg-white">
             <option value="">Todas las líneas</option>
           </select>
-          <input type="text" id="buscarContenedor" oninput="renderizarTablaContenedores()" placeholder="Buscar contenedor, O2/CO2, protocolo..."
-            class="px-2.5 py-1 rounded-lg border border-slate-300 text-xs w-48">
+          <input type="text" id="buscarContenedor" oninput="renderizarTablaContenedores()" placeholder="Buscar contenedor, O2/CO2, EXTRA FRESH..."
+            class="px-2.5 py-1 rounded-lg border border-slate-300 text-xs w-52">
         </div>
       </div>
 
@@ -449,12 +449,12 @@
 
       <div id="chatCopiloto" class="flex-1 min-h-[220px] max-h-[300px] overflow-y-auto bg-slate-50 border border-slate-200 rounded-lg p-3 space-y-2.5 text-xs mb-2.5">
         <div class="bg-white border border-slate-200 rounded-lg p-2.5 text-slate-700">
-          <strong>Reefer AI:</strong> Selecciona una nave en <em>Vessel Schedule</em> y sube uno o varios manifiestos. Reviso etiquetas CA/COLD y columnas de gases <strong>O₂% / CO₂%</strong> en el PDF.
+          <strong>Reefer AI:</strong> Selecciona una nave en <em>Vessel Schedule</em> y sube manifiestos de Maersk, Hapag-Lloyd (<code>EXTRA FRESH</code>, <code>CO2/02</code>, <code>Cold Treatment = YES</code>) o Excel.
         </div>
       </div>
 
       <form onsubmit="enviarConsultaCopiloto(event)" class="flex gap-2">
-        <input type="text" id="inputCopiloto" placeholder="Ej: ¿Cuántos CA con O2 y CO2 hay en esta nave?"
+        <input type="text" id="inputCopiloto" placeholder="Ej: ¿Cuántos CA con EXTRA FRESH y COLD hay?"
           class="flex-1 px-3 py-1.5 rounded-lg border border-slate-300 text-xs focus:outline-none focus:border-cyan-600">
         <button type="submit" class="px-3 py-1.5 rounded-lg bg-[#0c2740] hover:bg-[#163d61] text-white text-xs font-semibold cursor-pointer">
           Enviar
@@ -617,6 +617,24 @@ const NAVES_RESPALDO = [
     "origen": "ECPBO",
     "destino": "ECPBO",
     "servicio": "ECUMED"
+  },
+  {
+    "gkey": "1962403025",
+    "referencia": "HLC2026108",
+    "nave": "CALLAO EXPRESS",
+    "viaje": "6241N",
+    "viaje_salida": "6241N",
+    "reefer": "2026-11-26 18:00:00",
+    "dry": "2026-11-26 18:00:00",
+    "linea": "HLC",
+    "etb": "2026-11-26 22:00:00",
+    "etd": "2026-11-27 21:00:00",
+    "ata": "",
+    "atd": "",
+    "status": "IN OPERATION",
+    "origen": "ECPSJ",
+    "destino": "BEANR",
+    "servicio": "SWX_NB"
   },
   {
     "gkey": "1962403031",
@@ -1018,7 +1036,8 @@ async function extraerTextoArchivo(file) {
       const filasMap = new Map();
       for (const item of content.items) {
         if (!item.str) continue;
-        const y = Math.round(item.transform[5] / 4) * 4;
+        // Tolerancia vertical de 5pt para alinear celdas que caen ligeramente desfasadas en PDF
+        const y = Math.round(item.transform[5] / 5) * 5;
         if (!filasMap.has(y)) filasMap.set(y, []);
         filasMap.get(y).push({ x: item.transform[4], str: item.str });
       }
@@ -1044,7 +1063,7 @@ async function extraerTextoArchivo(file) {
   }
 }
 
-/* --- DETECCIÓN SEMÁNTICA + COLUMNAS O2% / CO2% + GEMINI AI --- */
+/* --- DETECCIÓN SEMÁNTICA MULTI-NAVIERA (MAERSK + HAPAG-LLOYD + EXCEL) + GEMINI AI --- */
 function normalizarTextoBusqueda(str) {
   return String(str || '')
     .normalize('NFD')
@@ -1054,6 +1073,10 @@ function normalizarTextoBusqueda(str) {
 
 function detectarLineaEnTexto(texto, fallbackLinea) {
   const up = texto.toUpperCase();
+  if (up.includes('HAPAG-LLOYD') || up.includes('HAPAG LLOYD') || /\bHL[BX]U\s*\d{7}\b/.test(up)) return 'HLC';
+  if (up.includes('MAERSK') || /\bMSKU\s*\d{7}\b/.test(up) || /\bMRSU\s*\d{7}\b/.test(up)) return 'MAE';
+  if (up.includes('CMA CGM') || /\bCMAU\s*\d{7}\b/.test(up)) return 'CMA';
+
   const codigos = ['CMA', 'MAE', 'MSK', 'MAERSK', 'HLC', 'COS', 'ONE', 'HMM', 'MSC', 'ZIM', 'PIL', 'YML', 'EVERGREEN', 'EMC'];
   for (const c of codigos) {
     const re = new RegExp(`\\b${c}\\b`);
@@ -1067,27 +1090,44 @@ function detectarLineaEnTexto(texto, fallbackLinea) {
 }
 
 /**
- * Revisa si en el contexto de la fila existen valores numéricos en las columnas
- * creadas para O2% y CO2% (típicamente tras Humidity OFF y antes de Drainholes CLOSED/OPEN,
- * con o sin columna Probes intermedia).
+ * Detecta gases (O2 / CO2) y atmósfera controlada en:
+ * 1) Hapag-Lloyd PDF: "Closed 5% 3% EXTRA FRESH" o "Closed 12% 8% EXTRA FRESH"
+ * 2) Maersk PDF: "OFF 5.00 4.00 0 CLOSED"
+ * 3) Excel / CSV: "| CLOSED | 4 | 5 |"
+ * 4) Etiquetas explícitas: "O2: 3% CO2: 5%"
  */
-function detectarGasesEnColumnasPDF(texto) {
-  // 1. Formato PDF Maersk (ej: OFF | 5.00 | 4.00 | 0 | CLOSED)
-  const mColumnas = texto.match(/\bOFF\b[\s|]+(\d+(?:[.,]\d+)?)[\s|]+(\d+(?:[.,]\d+)?)(?:[\s|]+\d+)?[\s|]+(?:CLOSED|OPEN)\b/i);
-  if (mColumnas) {
-    const v1 = parseFloat(mColumnas[1].replace(',', '.'));
-    const v2 = parseFloat(mColumnas[2].replace(',', '.'));
-    if (v1 > 0 || v2 > 0) {
+function detectarGasesEnBloque(texto) {
+  // 1. Formato Hapag-Lloyd (ej: Closed 5% 3% EXTRA FRESH, o 5% 3% repartido en líneas cercanas)
+  const mHapag = texto.match(/\b(?:Closed|Open|\d+\s*cbm\/h)\b[\s|]+(\d{1,2}(?:[.,]\d+)?)\s*%[\s|]+(\d{1,2}(?:[.,]\d+)?)\s*%/i);
+  if (mHapag) {
+    const co2Val = parseFloat(mHapag[1].replace(',', '.'));
+    const o2Val = parseFloat(mHapag[2].replace(',', '.'));
+    if (co2Val > 0 || o2Val > 0) {
       return {
         tieneGasesCA: true,
-        o2: mColumnas[1].replace(',', '.'),
-        co2: mColumnas[2].replace(',', '.'),
+        co2: mHapag[1].replace(',', '.'),
+        o2: mHapag[2].replace(',', '.'),
         origenColumna: true
       };
     }
   }
 
-  // 2. Formato Excel Reefer List (ej: 14°C | CLOSED | 4 | 5 -> columnas CO2 y O2)
+  // 2. Formato PDF Maersk (ej: OFF | 5.00 | 4.00 | 0 | CLOSED)
+  const mMaersk = texto.match(/\bOFF\b[\s|]+(\d+(?:[.,]\d+)?)[\s|]+(\d+(?:[.,]\d+)?)(?:[\s|]+\d+)?[\s|]+(?:CLOSED|OPEN)\b/i);
+  if (mMaersk) {
+    const v1 = parseFloat(mMaersk[1].replace(',', '.'));
+    const v2 = parseFloat(mMaersk[2].replace(',', '.'));
+    if (v1 > 0 || v2 > 0) {
+      return {
+        tieneGasesCA: true,
+        o2: mMaersk[1].replace(',', '.'),
+        co2: mMaersk[2].replace(',', '.'),
+        origenColumna: true
+      };
+    }
+  }
+
+  // 3. Formato Excel Reefer List (ej: 14°C | CLOSED | 4 | 5 -> columnas CO2 y O2)
   const mExcelCols = texto.match(/\|\s*(?:CLOSED|OPEN)\s*\|\s*(\d+(?:[.,]\d+)?)\s*\|\s*(\d+(?:[.,]\d+)?)\s*\|/i);
   if (mExcelCols) {
     const c1 = parseFloat(mExcelCols[1].replace(',', '.'));
@@ -1102,9 +1142,9 @@ function detectarGasesEnColumnasPDF(texto) {
     }
   }
 
-  // 3. Etiquetas explícitas O2 / CO2
-  const o2Match = texto.match(/\bO2\s*%?\s*[:=]?\s*(\d{1,2}(?:[.,]\d{1,2})?)/i);
-  const co2Match = texto.match(/\bCO2\s*%?\s*[:=]?\s*(\d{1,2}(?:[.,]\d{1,2})?)/i);
+  // 4. Etiquetas explícitas O2 / CO2
+  const o2Match = texto.match(/\b0?2\s*%?\s*[:=]\s*(\d{1,2}(?:[.,]\d{1,2})?)/i);
+  const co2Match = texto.match(/\bCO2\s*%?\s*[:=]\s*(\d{1,2}(?:[.,]\d{1,2})?)/i);
   if (o2Match || co2Match) {
     const n1 = o2Match ? parseFloat(o2Match[1].replace(',', '.')) : 0;
     const n2 = co2Match ? parseFloat(co2Match[1].replace(',', '.')) : 0;
@@ -1121,76 +1161,148 @@ function detectarGasesEnColumnasPDF(texto) {
   return { tieneGasesCA: false, o2: null, co2: null, origenColumna: false };
 }
 
-function analizarHeuristicamente(texto, fileName, nave) {
-  const lineas = texto.split(/\r?\n/);
+/**
+ * Extrae temperatura soportando formatos de 1 línea (+14.0°C) y formatos partidos
+ * de Hapag-Lloyd como "PLUS +14.\n0 C" o "MINUS\n-1.0 C".
+ */
+function extraerTemperaturaBloque(texto) {
+  const mPartida = texto.match(/\b(?:PLUS|MINUS)\s*([+-]?\d{1,2})\.\s*(\d)\s*°?\s*([CF])\b/i);
+  if (mPartida) {
+    return `${mPartida[1]}.${mPartida[2]}°${mPartida[3].toUpperCase()}`;
+  }
+  const mNormal = texto.match(/([+-]?\d{1,2}(?:[.,]\d{1,2})?)\s*°?\s*([CF])\b/i);
+  if (mNormal) {
+    return `${mNormal[1].replace(',', '.')}°${mNormal[2].toUpperCase()}`;
+  }
+  return null;
+}
+
+/**
+ * Divide el texto en bloques por cada contenedor detectado, capturando las líneas
+ * de continuación de la misma fila (ej. en Hapag-Lloyd cuando "YES", "EXTRA FRESH"
+ * o "0 C" caen 1 o 2 líneas debajo del código ISO del contenedor) sin invadir
+ * el contenedor siguiente.
+ */
+function construirBloquesPorContenedor(lineas) {
   const regexContenedor = /\b([A-Z]{4})\s*-?\s*(\d{7})\b/g;
-  const lineaGlobal = detectarLineaEnTexto(texto.slice(0, 3500), nave?.linea || 'SIN_LINEA');
-
-  const regexCAEtiqueta = /\b(ca|controlled\s*atmosphere|atmosfera\s*controlada|starcool\s*ca|everfresh|liventus|maxtend)\b/i;
-  const regexCOLD = /(\bcold\b|cold\s*treatmen[t]?|cold\s*trmt|cold\s*tmt|tratamiento\s*(en\s*)?frio|\bct\b|usda|aphis|quarantine|cuarentena|pulp\s*probe|in\s*transit\s*cold)/i;
-
-  const encontrados = new Map();
-  let puertoDescargaActual = '';
+  const apariciones = [];
 
   for (let i = 0; i < lineas.length; i++) {
-    const lineaActual = lineas[i] || '';
-    const mDisc = lineaActual.match(/\bDischarge\s*Port[:\s]+([A-Z]{5,6})\b/i);
-    if (mDisc) puertoDescargaActual = mDisc[1].toUpperCase();
+    const linea = lineas[i] || '';
+    if (/^(shipment|container\s*no|page\s+\d+\s+of|total\s+containers)/i.test(linea.trim())) continue;
 
-    const contextoOriginal = [lineas[i - 1] || '', lineaActual, lineas[i + 1] || ''].join(' | ');
-    const contextoLimpio = normalizarTextoBusqueda(contextoOriginal);
-    const gases = detectarGasesEnColumnasPDF(contextoOriginal);
-
-    let match;
     regexContenedor.lastIndex = 0;
-    while ((match = regexContenedor.exec(lineaActual)) !== null) {
-      const cntr = `${match[1]}${match[2]}`.toUpperCase();
-      const tieneCA = regexCAEtiqueta.test(contextoLimpio) || gases.tieneGasesCA;
-      const tieneCOLD = regexCOLD.test(contextoLimpio);
+    let match;
+    while ((match = regexContenedor.exec(linea)) !== null) {
+      apariciones.push({
+        cntr: `${match[1]}${match[2]}`.toUpperCase(),
+        lineIdx: i
+      });
+    }
+  }
 
-      if (tieneCA || tieneCOLD) {
-        let tipo = 'CA';
-        if (tieneCA && tieneCOLD) tipo = 'MIXTO';
-        else if (tieneCOLD) tipo = 'COLD';
+  const bloques = [];
+  for (let idx = 0; idx < apariciones.length; idx++) {
+    const actual = apariciones[idx];
+    const prevLine = idx > 0 ? apariciones[idx - 1].lineIdx : -1;
+    const nextLine = idx + 1 < apariciones.length ? apariciones[idx + 1].lineIdx : lineas.length;
 
-        const tempMatch = contextoOriginal.match(/([+-]?\d{1,2}(?:[.,]\d{1,2})?\s*°?\s*[CF])\b/i);
-        const coldMatch = contextoOriginal.match(/(cold\s*treatmen[t]?[^\n|;]{0,45}|\bcold\b[^\n|;]{0,35}|usda\s*[a-z0-9-]+|\d{1,2}(?:[.,]\d)?\s*°?c\s*(?:for|x)\s*\d+\s*days?)/i);
+    // Tomar como máximo 1 línea previa (si no pertenece al contenedor anterior)
+    // y hasta 3 líneas posteriores (deteniéndose antes del siguiente contenedor o cambio de página)
+    const inicio = Math.max(0, actual.lineIdx - 1, prevLine + 1);
+    let fin = Math.min(lineas.length - 1, actual.lineIdx + 3, nextLine - 1);
 
-        let params = [];
-        if (tempMatch) params.push(`Set ${tempMatch[1].replace(',', '.')}`);
-        if (gases.tieneGasesCA) {
-          const gasStr = [
-            gases.o2 ? `O2 ${gases.o2}%` : null,
-            gases.co2 ? `CO2 ${gases.co2}%` : null
-          ].filter(Boolean).join(' / ');
-          if (gasStr) params.push(gasStr);
-        }
-        if (coldMatch) params.push(coldMatch[1].trim());
-        if (puertoDescargaActual) params.push(`Disc ${puertoDescargaActual}`);
+    const trozos = [];
+    for (let k = inicio; k <= fin; k++) {
+      const txt = (lineas[k] || '').trim();
+      if (!txt) continue;
+      if (/^---\s*PAGINA|^Page\s+\d+\s+of|^Shipment\s+No\.|^Total\s+containers/i.test(txt)) {
+        if (k > actual.lineIdx) break;
+        continue;
+      }
+      trozos.push(txt);
+    }
 
-        if (!params.length) {
-          params.push(
-            tipo === 'MIXTO'
-              ? 'CA + Cold Treatment'
-              : (tipo === 'CA' ? 'Controlled Atmosphere' : 'Cold / Cold Treatment')
-          );
-        }
+    bloques.push({
+      cntr: actual.cntr,
+      lineIdx: actual.lineIdx,
+      textoBloque: trozos.join(' | ')
+    });
+  }
 
-        const lineaDetectada = detectarLineaEnTexto(contextoOriginal, lineaGlobal);
+  return bloques;
+}
 
-        if (!encontrados.has(cntr)) {
-          encontrados.set(cntr, {
-            contenedor: cntr,
-            linea: lineaDetectada,
-            tipo,
-            parametros: params.join(' · '),
-            archivo: fileName,
-            evidencia: contextoOriginal.trim().slice(0, 350)
-          });
-        } else {
-          const prev = encontrados.get(cntr);
-          if (prev.tipo !== tipo) prev.tipo = 'MIXTO';
-        }
+function analizarHeuristicamente(texto, fileName, nave) {
+  const lineas = texto.split(/\r?\n/);
+  const lineaGlobal = detectarLineaEnTexto(texto.slice(0, 4000), nave?.linea || 'SIN_LINEA');
+
+  // Reglas de Atmósfera Controlada (incluye EXTRA FRESH de Hapag-Lloyd)
+  const regexCAEtiqueta = /\b(ca|controlled\s*atmosphere|atmosfera\s*controlada|starcool\s*ca|everfresh|liventus|maxtend|extra\s*fresh)\b/i;
+
+  // Reglas de Cold Treatment (incluye "YES" junto a temperatura negativa/0°C en Hapag-Lloyd)
+  const regexCOLDExplicito = /(\bcold\b|cold\s*treatmen[t]?|cold\s*trmt|cold\s*tmt|tratamiento\s*(en\s*)?frio|\bct\b|usda|aphis|quarantine|cuarentena|pulp\s*probe|in\s*transit\s*cold)/i;
+  const regexHapagColdYes = /\b(?:MINUS\s*-\s*[0-3](?:[.,]\d)?|PLUS\s*\+?0(?:[.,]\d)?|[+-]?[0-3](?:[.,]\d)?\s*°?\s*C)\b[\s\S]{0,35}\bYES\b/i;
+
+  const bloques = construirBloquesPorContenedor(lineas);
+  const encontrados = new Map();
+
+  for (const b of bloques) {
+    const contextoOriginal = b.textoBloque;
+    const contextoLimpio = normalizarTextoBusqueda(contextoOriginal);
+    const gases = detectarGasesEnBloque(contextoOriginal);
+
+    const tieneCA = regexCAEtiqueta.test(contextoLimpio) || gases.tieneGasesCA;
+    const tieneCOLD = regexCOLDExplicito.test(contextoLimpio) || regexHapagColdYes.test(contextoOriginal);
+
+    if (tieneCA || tieneCOLD) {
+      let tipo = 'CA';
+      if (tieneCA && tieneCOLD) tipo = 'MIXTO';
+      else if (tieneCOLD) tipo = 'COLD';
+
+      const tempStr = extraerTemperaturaBloque(contextoOriginal);
+      const coldMatch = contextoOriginal.match(/(cold\s*treatmen[t]?[^\n|;]{0,45}|\bcold\b[^\n|;]{0,35}|usda\s*[a-z0-9-]+|\d{1,2}(?:[.,]\d)?\s*°?c\s*(?:for|x)\s*\d+\s*days?)/i);
+      const podMatch = contextoOriginal.match(/\b([A-Z]{5})\s*\[[A-Z0-9]{3,5}\]/);
+
+      let params = [];
+      if (tempStr) params.push(`Set ${tempStr}`);
+      if (/extra\s*fresh/i.test(contextoLimpio)) params.push('EXTRA FRESH');
+      if (gases.tieneGasesCA) {
+        const gasStr = [
+          gases.o2 ? `O2 ${gases.o2}%` : null,
+          gases.co2 ? `CO2 ${gases.co2}%` : null
+        ].filter(Boolean).join(' / ');
+        if (gasStr) params.push(gasStr);
+      }
+      if (coldMatch) {
+        params.push(coldMatch[1].trim());
+      } else if (tieneCOLD) {
+        params.push('Cold Treatment: YES');
+      }
+      if (podMatch) params.push(`POD ${podMatch[1]}`);
+
+      if (!params.length) {
+        params.push(
+          tipo === 'MIXTO'
+            ? 'CA + Cold Treatment'
+            : (tipo === 'CA' ? 'Controlled Atmosphere' : 'Cold Treatment')
+        );
+      }
+
+      const lineaDetectada = detectarLineaEnTexto(contextoOriginal, lineaGlobal);
+
+      if (!encontrados.has(b.cntr)) {
+        encontrados.set(b.cntr, {
+          contenedor: b.cntr,
+          linea: lineaDetectada,
+          tipo,
+          parametros: params.join(' · '),
+          archivo: fileName,
+          evidencia: contextoOriginal.trim().slice(0, 400)
+        });
+      } else {
+        const prev = encontrados.get(b.cntr);
+        if (prev.tipo !== tipo) prev.tipo = 'MIXTO';
       }
     }
   }
@@ -1231,15 +1343,15 @@ async function analizarConGeminiSiDisponible(texto, fileName, nave) {
     try {
       const prompt = `Analiza este fragmento (${b + 1}/${bloques.length}) de manifiesto ("${fileName}") para la nave "${nave?.vesselName || ''}" (viaje "${nave?.viaje || ''}", línea "${nave?.linea || ''}").
 Extrae ÚNICAMENTE los contenedores que requieran:
-1. Atmósfera Controlada (CA), ya sea por etiqueta CA/COA o porque tienen valores numéricos en columnas O2% y CO2% (por ejemplo 5.00 / 4.00 o 3.00 / 5.00).
-2. Cold Treatment (incluyendo "Cold", "cold", "COLD", "cold treatmen", "cold treatment", "CT", "USDA", cuarentena).
+1. Atmósfera Controlada (CA), ya sea por etiqueta CA/COA, "EXTRA FRESH" (Hapag-Lloyd) o porque tienen valores numéricos en columnas O2% y CO2% (ej. 5% / 3%, 12% / 8%, 5.00 / 4.00).
+2. Cold Treatment (incluyendo columna "Cold Treatment = YES" en Hapag-Lloyd, o palabras "Cold", "cold treatment", "CT", "USDA", cuarentena).
 3. Ambos ("MIXTO").
 
 Devuelve un JSON array de objetos con:
-- "contenedor": string ISO (ej. "MSKU1234567")
-- "linea": código corto de línea naviera (ej. "MAE", "CMA", "HLC", "COS", "ONE", "MSC")
+- "contenedor": string ISO (ej. "HLBU6307112")
+- "linea": código corto de línea naviera (ej. "HLC", "MAE", "CMA", "COS", "ONE", "MSC")
 - "tipo": "CA" | "COLD" | "MIXTO"
-- "parametros": string breve con temperatura, O2/CO2 o protocolo cold
+- "parametros": string breve con temperatura, O2/CO2, EXTRA FRESH o Cold Treatment
 - "evidencia": fragmento corto del texto donde aparece
 
 Texto:
@@ -1601,7 +1713,7 @@ async function enviarConsultaCopiloto(ev) {
         body: JSON.stringify({
           contents: [{
             parts: [{
-              text: `Eres un asistente experto en logística reefer portuaria (Atmósfera Controlada CA y Cold Treatment). Responde de forma breve y clara en español basándote en este resumen acumulado:\n${JSON.stringify(resumenPorLinea, null, 2)}\n\nPregunta del usuario: ${pregunta}`
+              text: `Eres un asistente experto en logística reefer portuaria (Atmósfera Controlada CA / EXTRA FRESH y Cold Treatment). Responde de forma breve y clara en español basándote en este resumen acumulado:\n${JSON.stringify(resumenPorLinea, null, 2)}\n\nPregunta del usuario: ${pregunta}`
             }]
           }]
         })
