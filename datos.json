@@ -1,7 +1,7 @@
 {
   "fuente": "https://dponline.dpworldposorja.ec/ItinerarioNaves/data",
-  "actualizado_utc": "2026-11-29T10:45:22.948664+00:00",
-  "actualizado_ec": "2026-11-29 05:45:22",
+  "actualizado_utc": "2026-11-29T18:55:02.283460+00:00",
+  "actualizado_ec": "2026-11-29 13:55:02",
   "total": 53,
   "naves": [
     {
@@ -285,9 +285,9 @@
       "linea": "MAE",
       "etb": "2026-11-29 12:00:00",
       "etd": "2026-11-30 22:00:00",
-      "ata": "",
+      "ata": "2026-11-29 11:55:00",
       "atd": "",
-      "status": "TO ARRIVE",
+      "status": "IN OPERATION",
       "origen": "PABLB",
       "destino": "PABLB",
       "servicio": "WCSA-SHTL"
@@ -322,7 +322,7 @@
       "etb": "2026-11-27 19:00:00",
       "etd": "2026-11-29 06:00:00",
       "ata": "2026-11-27 18:11:00",
-      "atd": "",
+      "atd": "2026-11-29 05:54:00",
       "status": "IN OPERATION",
       "origen": "PECLL",
       "destino": "PECLL",
