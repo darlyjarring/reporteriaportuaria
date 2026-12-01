@@ -1,9 +1,27 @@
 {
   "fuente": "https://dponline.dpworldposorja.ec/ItinerarioNaves/data",
-  "actualizado_utc": "2026-11-30T23:19:15.712391+00:00",
-  "actualizado_ec": "2026-11-30 18:19:15",
+  "actualizado_utc": "2026-12-01T11:58:08.037670+00:00",
+  "actualizado_ec": "2026-12-01 06:58:08",
   "total": 54,
   "naves": [
+    {
+      "gkey": "1978653365",
+      "referencia": "HLC2026115",
+      "nave": "SANTA MARTA EXPRESS",
+      "viaje": "651N",
+      "viaje_salida": "651N",
+      "reefer": "",
+      "dry": "",
+      "linea": "HLC",
+      "etb": "2026-12-15 16:00:00",
+      "etd": "2026-12-16 00:00:00",
+      "ata": "",
+      "atd": "",
+      "status": "TO ARRIVE",
+      "origen": "PEPAI",
+      "destino": "PEPAI",
+      "servicio": "MSW"
+    },
     {
       "gkey": "1987895639",
       "referencia": "ONE2026011",
@@ -285,9 +303,9 @@
       "linea": "HMM",
       "etb": "2026-12-01 04:00:00",
       "etd": "2026-12-02 04:00:00",
-      "ata": "",
+      "ata": "2026-12-01 04:48:00",
       "atd": "",
-      "status": "TO ARRIVE",
+      "status": "IN OPERATION",
       "origen": "PECLL",
       "destino": "PECLL",
       "servicio": "AX4"
@@ -320,10 +338,10 @@
       "dry": "2026-11-29 12:00:00",
       "linea": "MAE",
       "etb": "2026-11-29 12:00:00",
-      "etd": "2026-12-01 02:00:00",
+      "etd": "2026-12-01 01:00:00",
       "ata": "2026-11-29 11:55:00",
-      "atd": "",
-      "status": "IN OPERATION",
+      "atd": "2026-12-01 00:25:00",
+      "status": "DEPARTED",
       "origen": "PABLB",
       "destino": "PABLB",
       "servicio": "WCSA-SHTL"
@@ -341,7 +359,7 @@
       "etd": "2026-11-30 11:00:00",
       "ata": "2026-11-28 20:45:00",
       "atd": "2026-11-30 11:05:00",
-      "status": "IN OPERATION",
+      "status": "DEPARTED",
       "origen": "ECPBO",
       "destino": "ECPBO",
       "servicio": "ECUMED"
@@ -484,8 +502,8 @@
       "etb": "2026-11-22 02:30:00",
       "etd": "2026-11-23 12:00:00",
       "ata": "2026-11-22 02:20:00",
-      "atd": "",
-      "status": "IN OPERATION",
+      "atd": "2026-11-23 12:50:00",
+      "status": "DEPARTED",
       "origen": "PABLB",
       "destino": "PABLB",
       "servicio": "WCSA-SHTL"
@@ -957,24 +975,6 @@
       "origen": "PABLB",
       "destino": "PABLB",
       "servicio": "WCSA-SHTL"
-    },
-    {
-      "gkey": "1936080793",
-      "referencia": "MAE2026128",
-      "nave": "LEXA MAERSK",
-      "viaje": "639W",
-      "viaje_salida": "644E",
-      "reefer": "2026-10-31 17:00:00",
-      "dry": "2026-10-31 17:00:00",
-      "linea": "MAE",
-      "etb": "2026-10-31 19:00:00",
-      "etd": "2026-11-02 08:00:00",
-      "ata": "2026-10-31 19:00:00",
-      "atd": "2026-11-02 07:48:00",
-      "status": "DEPARTED",
-      "origen": "ECPBO",
-      "destino": "ECPBO",
-      "servicio": "ECUMED"
     }
   ]
 }
