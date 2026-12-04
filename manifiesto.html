@@ -1187,27 +1187,44 @@ function extraerGasesDetallados(texto) {
   };
 }
 
-function extraerCbmVentilacion(texto) {
+
+
+ function extraerCbmVentilacion(texto) {
   const hallazgos = [];
 
   if (/\bSTARCOOL\b/i.test(texto)) hallazgos.push('STARCOOL');
   if (/\bOFF\b/i.test(texto)) hallazgos.push('OFF');
 
-  // 1) Número con unidad explícita (ej. 30 cbm/h, 25 cmh, 20 m3/h)
+  // 1) Unidad explícita (30 cbm/h, 25 cmh, 20 m3/h, 30 cbm)
   const mCbm = texto.match(/\b(\d{1,3}(?:[.,]\d+)?\s*(?:cbm\/h|m3\/h|cmh|cbm))\b/i);
   if (mCbm) {
     hallazgos.push(mCbm[1].trim());
   } else {
-    // 2) Valor numérico en columna Ventilation Cbm/Hr (ej. tras "CF |" o entre celdas con "|")
-    const mColVent = texto.match(/\bCF\b[\s|]+(\d{1,3}(?:[.,]\d+)?)(?=[\s|]|$)/i);
-    if (mColVent) {
-      hallazgos.push(`${mColVent[1].replace(',', '.')} cbm/h`);
+    // 2) Tras CF o después de temperaturas en C/F en filas de manifiesto (ej. "... 56.66F ... CF 30 ... Other Bananas")
+    const mTrasCF = texto.match(/\bCF\b[\s|]+(\d{1,3})(?=\s|\||$)/i);
+    if (mTrasCF) {
+      hallazgos.push(`${mTrasCF[1]} cbm/h`);
     } else {
-      // Buscar número entero aislado entre pipes (0 a 250) que no sea temperatura ni año
-      const celdas = texto.split('|').map(s => s.trim());
-      for (const cel of celdas) {
-        if (/^(?:0|[1-9]\d?|1\d\d|2[0-4]\d|250)$/.test(cel)) {
-          hallazgos.push(`${cel} cbm/h`);
+      // Buscar un número entero limpio (0..250) que no sea temperatura, peso, tara ni año
+      const limpio = texto
+        .replace(/\b[+-]?\d{1,2}(?:[.,]\d{1,2})?\s*°?\s*[CF]\b/gi, ' ')
+        .replace(/\b\d{1,3}(?:,\d{3})+(?:\.\d+)?\b/g, ' ')
+        .replace(/\b\d+\.\d+\b/g, ' ');
+
+      const tokens = limpio.split(/[\s|]+/).map(t => t.trim()).filter(Boolean);
+      // En manifiestos CMA CGM, el valor de ventilación suele estar tras las temperaturas/CF y antes de la commodity
+      const idxCommodity = tokens.findIndex(t => /^(OTHER|BANANAS|PINEAPPLES|PLANTAINS|FRESH|COCOA|ROSES|MANGO|AVOCADO|BROCCOLI|SHRIMP)$/i.test(t));
+      const rangoTokens = idxCommodity > 0 ? tokens.slice(0, idxCommodity) : tokens;
+
+      for (let i = rangoTokens.length - 1; i >= 0; i--) {
+        const tk = rangoTokens[i];
+        if (/^(?:0|[1-9]\d?|1\d\d|2[0-4]\d|250)$/.test(tk)) {
+          const valNum = parseInt(tk, 10);
+          // Evitar confundir tamaño de contenedor (20, 40) si no hay más contexto
+          if ((valNum === 20 || valNum === 40) && rangoTokens.includes('20RF') || rangoTokens.includes('40RH') || rangoTokens.includes('40RA') || rangoTokens.includes('40RC')) {
+            continue;
+          }
+          hallazgos.push(`${valNum} cbm/h`);
           break;
         }
       }
@@ -1224,6 +1241,7 @@ function extraerCbmVentilacion(texto) {
 
   return hallazgos.length ? hallazgos.join(' · ') : '—';
 }
+
 function construirBloquesPorContenedor(lineas) {
   const regexContenedor = /\b([A-Z]{4})\s*-?\s*(\d{7})\b/g;
   const apariciones = [];
@@ -1253,7 +1271,7 @@ function construirBloquesPorContenedor(lineas) {
       }
     }
 
-    const fin = Math.min(lineas.length - 1, actual.lineIdx + 5, nextLine - 1);
+    const fin = Math.min(lineas.length - 1, actual.lineIdx + 6, nextLine - 1);
 
     const trozos = [];
     for (let k = inicio; k <= fin; k++) {
