@@ -1044,14 +1044,15 @@ async function extraerTextoArchivo(file) {
       const content = await page.getTextContent();
       const filasMap = new Map();
       for (const item of content.items) {
-        if (!item.str) continue;
-        const y = Math.round(item.transform[5] / 5) * 5;
+        if (!item.str || !item.str.trim()) continue;
+        // Margen de 7pt para mantener en la misma fila celdas ligeramente desfasadas
+        const y = Math.round(item.transform[5] / 7) * 7;
         if (!filasMap.has(y)) filasMap.set(y, []);
-        filasMap.get(y).push({ x: item.transform[4], str: item.str });
+        filasMap.get(y).push({ x: item.transform[4], str: item.str.trim() });
       }
       const ys = Array.from(filasMap.keys()).sort((a, b) => b - a);
       const lineas = ys.map(y =>
-        filasMap.get(y).sort((a, b) => a.x - b.x).map(i => i.str.trim()).filter(Boolean).join(' ')
+        filasMap.get(y).sort((a, b) => a.x - b.x).map(i => i.str).join(' | ')
       );
       paginasTexto.push(`--- PAGINA ${p} ---\n` + lineas.join('\n'));
     }
@@ -1195,36 +1196,25 @@ function extraerGasesDetallados(texto) {
   if (/\bSTARCOOL\b/i.test(texto)) hallazgos.push('STARCOOL');
   if (/\bOFF\b/i.test(texto)) hallazgos.push('OFF');
 
-  // 1) Unidad explícita (30 cbm/h, 25 cmh, 20 m3/h, 30 cbm)
+  // 1) Unidad explícita (30 cbm/h, 25 cmh, 20 m3/h)
   const mCbm = texto.match(/\b(\d{1,3}(?:[.,]\d+)?\s*(?:cbm\/h|m3\/h|cmh|cbm))\b/i);
   if (mCbm) {
     hallazgos.push(mCbm[1].trim());
   } else {
-    // 2) Tras CF o después de temperaturas en C/F en filas de manifiesto (ej. "... 56.66F ... CF 30 ... Other Bananas")
-    const mTrasCF = texto.match(/\bCF\b[\s|]+(\d{1,3})(?=\s|\||$)/i);
+    // 2) Valor numérico tras CF (ej. "CF | 30" o "CF 25")
+    const mTrasCF = texto.match(/\bCF\b[\s|]+(\d{1,3})(?=[\s|]|$)/i);
     if (mTrasCF) {
       hallazgos.push(`${mTrasCF[1]} cbm/h`);
     } else {
-      // Buscar un número entero limpio (0..250) que no sea temperatura, peso, tara ni año
-      const limpio = texto
-        .replace(/\b[+-]?\d{1,2}(?:[.,]\d{1,2})?\s*°?\s*[CF]\b/gi, ' ')
-        .replace(/\b\d{1,3}(?:,\d{3})+(?:\.\d+)?\b/g, ' ')
-        .replace(/\b\d+\.\d+\b/g, ' ');
-
-      const tokens = limpio.split(/[\s|]+/).map(t => t.trim()).filter(Boolean);
-      // En manifiestos CMA CGM, el valor de ventilación suele estar tras las temperaturas/CF y antes de la commodity
-      const idxCommodity = tokens.findIndex(t => /^(OTHER|BANANAS|PINEAPPLES|PLANTAINS|FRESH|COCOA|ROSES|MANGO|AVOCADO|BROCCOLI|SHRIMP)$/i.test(t));
-      const rangoTokens = idxCommodity > 0 ? tokens.slice(0, idxCommodity) : tokens;
-
-      for (let i = rangoTokens.length - 1; i >= 0; i--) {
-        const tk = rangoTokens[i];
-        if (/^(?:0|[1-9]\d?|1\d\d|2[0-4]\d|250)$/.test(tk)) {
-          const valNum = parseInt(tk, 10);
-          // Evitar confundir tamaño de contenedor (20, 40) si no hay más contexto
-          if ((valNum === 20 || valNum === 40) && rangoTokens.includes('20RF') || rangoTokens.includes('40RH') || rangoTokens.includes('40RA') || rangoTokens.includes('40RC')) {
-            continue;
-          }
-          hallazgos.push(`${valNum} cbm/h`);
+      // 3) Celda con número entero aislado entre pipes (0..250) que no sea temperatura ni peso/tara
+      const celdas = texto.split('|').map(s => s.trim()).filter(Boolean);
+      for (let i = 0; i < celdas.length; i++) {
+        const cel = celdas[i];
+        if (/^(?:0|[1-9]\d?|1\d\d|2[0-4]\d|250)$/.test(cel)) {
+          const prev = (celdas[i - 1] || '').toUpperCase();
+          // Evitar si la celda anterior es tamaño de equipo o tipo de contenedor
+          if (/^(20RF|40RH|40RA|40RC|20|40)$/.test(prev)) continue;
+          hallazgos.push(`${cel} cbm/h`);
           break;
         }
       }
@@ -1241,7 +1231,6 @@ function extraerGasesDetallados(texto) {
 
   return hallazgos.length ? hallazgos.join(' · ') : '—';
 }
-
 function construirBloquesPorContenedor(lineas) {
   const regexContenedor = /\b([A-Z]{4})\s*-?\s*(\d{7})\b/g;
   const apariciones = [];
