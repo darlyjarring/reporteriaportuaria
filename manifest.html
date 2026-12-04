@@ -232,7 +232,7 @@
           <h1 class="text-base sm:text-lg font-bold tracking-tight">ReeferScan AI</h1>
           <span class="text-[11px] px-2 py-0.5 rounded bg-cyan-500/20 text-cyan-200 border border-cyan-400/30 font-semibold">CA &amp; COLD TREATMENT</span>
         </div>
-        <p class="text-xs text-slate-300">Aislamiento estricto por registro · Línea asignada por usuario · Anti-duplicados</p>
+        <p class="text-xs text-slate-300">Excel (.XLSX/.XLS/.CSV) &amp; PDF · Línea definida por usuario · Anti-duplicados</p>
       </div>
     </div>
 
@@ -287,12 +287,12 @@
   <!-- ZONA DE CARGA + RESUMEN POR LÍNEA -->
   <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
 
-    <!-- CARGA DE ARCHIVOS CON ASIGNACIÓN MANUAL DE LÍNEA AL SUBIR (5 cols) -->
+    <!-- CARGA DE ARCHIVOS (5 cols) -->
     <section class="lg:col-span-5 bg-white rounded-xl border border-slate-200 shadow-sm p-4 flex flex-col justify-between space-y-3">
       <div>
         <div class="flex items-center justify-between mb-2">
           <h2 class="text-sm font-bold text-slate-800">1. Asignar Línea y Subir Manifiestos</h2>
-          <span class="text-[11px] text-cyan-800 font-semibold">Línea por usuario</span>
+          <span class="text-[11px] text-cyan-800 font-semibold">Excel + PDF</span>
         </div>
 
         <div class="bg-slate-50 border border-slate-200 rounded-lg p-2.5 mb-2.5 space-y-2">
@@ -317,18 +317,18 @@
           <input type="text" id="inputLineaPersonalizada" placeholder="Escribe código de línea (ej: ZIM, PIL, EMC)..."
             class="hidden w-full px-2.5 py-1.5 rounded-lg border border-cyan-500 bg-white text-xs font-semibold uppercase focus:outline-none">
           <p class="text-[11px] text-slate-500">
-            El sistema <strong>no</strong> agrega ni adivina la línea por sí solo; registra exactamente la línea que elijas al subir.
+            Registra exactamente la línea que elijas al subir; no asigna líneas de forma automática.
           </p>
         </div>
 
         <label id="dropZone" for="fileInput"
           class="block border-2 border-dashed border-cyan-500/50 hover:border-cyan-600 bg-cyan-50/40 hover:bg-cyan-50 rounded-xl p-4 text-center cursor-pointer transition">
-          <div class="text-2xl mb-1">📄📊</div>
+          <div class="text-2xl mb-1">📊📄</div>
           <p class="text-xs sm:text-sm font-semibold text-slate-800">
             Haz clic o arrastra uno o varios archivos aquí
           </p>
           <p class="text-[11px] text-slate-500 mt-1">
-            Soporta <strong>.PDF</strong>, <strong>.XLSX</strong>, <strong>.XLS</strong>, <strong>.CSV</strong>
+            Soporta <strong>.XLSX</strong>, <strong>.XLS</strong>, <strong>.CSV</strong> y <strong>.PDF</strong>
           </p>
           <input type="file" id="fileInput" multiple accept=".pdf,.xlsx,.xls,.csv" class="hidden" onchange="procesarArchivosSeleccionados(this.files)">
         </label>
@@ -431,7 +431,7 @@
             </tr>
           </thead>
           <tbody id="cuerpoContenedores" class="divide-y divide-slate-100 font-mono">
-            <tr><td colspan="7" class="py-8 text-center text-slate-400 font-sans">Carga un PDF o Excel para extraer contenedores CA y COLD.</td></tr>
+            <tr><td colspan="7" class="py-8 text-center text-slate-400 font-sans">Carga un Excel (.XLSX/.XLS/.CSV) o PDF para extraer contenedores CA y COLD.</td></tr>
           </tbody>
         </table>
       </div>
@@ -448,7 +448,7 @@
 
       <div id="chatCopiloto" class="flex-1 min-h-[220px] max-h-[300px] overflow-y-auto bg-slate-50 border border-slate-200 rounded-lg p-3 space-y-2.5 text-xs mb-2.5">
         <div class="bg-white border border-slate-200 rounded-lg p-2.5 text-slate-700">
-          <strong>Reefer AI:</strong> Cada fila de contenedor está aislada para evitar que las etiquetas <code>STARCOOL / CO2 / O2</code> de una unidad se mezclen con la siguiente.
+          <strong>Reefer AI:</strong> Lectura de hojas Excel (.xlsx, .xls, .csv) restaurada y mejorada para leer todas las hojas relevantes sin mezclar filas.
         </div>
       </div>
 
@@ -569,7 +569,7 @@ if (window.pdfjsLib) {
   pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
 }
 
-const STORAGE_KEY_MANIFIESTOS = 'reeferscan_acumulado_v3';
+const STORAGE_KEY_MANIFIESTOS = 'reeferscan_acumulado_v4';
 const STORAGE_KEY_APIKEY = 'reeferscan_gemini_key_v1';
 
 let NAVES_DATA = [];
@@ -1016,6 +1016,10 @@ async function calcularHuellaContenido(textoNormalizado) {
   return 'H_' + hash + '_' + clean.length;
 }
 
+/**
+ * Extrae texto preservando columnas y encabezados en Excel/CSV (.xlsx, .xls, .csv)
+ * y líneas alineadas en PDF.
+ */
 async function extraerTextoArchivo(file) {
   const nombre = file.name.toLowerCase();
   if (nombre.endsWith('.pdf')) {
@@ -1041,14 +1045,51 @@ async function extraerTextoArchivo(file) {
     return paginasTexto.join('\n');
   } else {
     const buffer = await file.arrayBuffer();
-    const wb = XLSX.read(buffer, { type: 'array' });
+    const wb = XLSX.read(buffer, { type: 'array', cellDates: false });
     let salida = [];
-    const hojasDetalle = wb.SheetNames.filter(s => !/^(resumen|summary|pivot|dinamica|tabla|1|2|3)$/i.test(s.trim()));
-    const hojasAProcesar = hojasDetalle.length ? hojasDetalle : wb.SheetNames;
-    hojasAProcesar.forEach(sheetName => {
+
+    for (const sheetName of wb.SheetNames) {
       const ws = wb.Sheets[sheetName];
-      salida.push(`--- HOJA: ${sheetName} ---\n` + XLSX.utils.sheet_to_csv(ws, { FS: ' | ' }));
-    });
+      const matrix = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '', raw: false });
+      if (!matrix || !matrix.length) continue;
+
+      let headers = [];
+      const lineasHoja = [];
+
+      for (let r = 0; r < matrix.length; r++) {
+        const fila = matrix[r].map(v => String(v ?? '').trim());
+        if (fila.every(c => !c)) continue;
+
+        const filaJoin = fila.join(' ').toUpperCase();
+        // Detecta fila de encabezados si contiene CONTAINER o CNTR y alguna columna técnica
+        if (
+          /\b(CONTAINER|CNTR|CONTENEDOR|EQUIPO|UNIT)\b/i.test(filaJoin) &&
+          /\b(TEMP|CO2|O2|02|CA|COLD|VENT|COMMODITY|REMARK)\b/i.test(filaJoin)
+        ) {
+          headers = fila;
+          lineasHoja.push(`[ENCABEZADO] ${fila.join(' | ')}`);
+          continue;
+        }
+
+        if (headers.length > 0) {
+          const pares = [];
+          for (let c = 0; c < Math.max(headers.length, fila.length); c++) {
+            const val = fila[c] || '';
+            if (!val) continue;
+            const colName = headers[c] || `COL_${c + 1}`;
+            pares.push(`${colName}: ${val}`);
+          }
+          lineasHoja.push(pares.join(' | '));
+        } else {
+          lineasHoja.push(fila.filter(Boolean).join(' | '));
+        }
+      }
+
+      if (lineasHoja.length) {
+        salida.push(`--- HOJA: ${sheetName} ---\n` + lineasHoja.join('\n'));
+      }
+    }
+
     return salida.join('\n');
   }
 }
@@ -1057,12 +1098,8 @@ function normalizarTextoBusqueda(str) {
   return String(str || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 }
 
-/**
- * Detecta gases CO2 y O2 reales (> 0) evitando falsos positivos con números de ítem,
- * temperaturas (-23 C), porcentajes de humedad (0%) o códigos de B/L.
- */
 function detectarGasesEnBloque(texto) {
-  // 1. Formato STARCOOL con CO2 y O2/02 explícitos (ej. "STARCOOL / 14.0 / CO2 5% AND 02 3%")
+  // 1. Formato STARCOOL con CO2 y O2/02 explícitos
   const mStarcool = texto.match(/STARCOOL[^\n|]{0,55}?CO2\s*(\d{1,2}(?:[.,]\d+)?)\s*%[\s\S]{0,25}?(?:O2|02)\s*(\d{1,2}(?:[.,]\d+)?)\s*%/i);
   if (mStarcool) {
     const v1 = parseFloat(mStarcool[1].replace(',', '.'));
@@ -1072,7 +1109,22 @@ function detectarGasesEnBloque(texto) {
     }
   }
 
-  // 2. Formato Hapag-Lloyd (ej: Closed 5% 3% EXTRA FRESH)
+  // 2. Columnas etiquetadas CO2 / O2 / 02 en Excel o texto
+  const colCo2 = texto.match(/\bCO2\s*%?\s*[:=]\s*(\d{1,2}(?:[.,]\d{1,2})?)\s*%?/i);
+  const colO2 = texto.match(/\b(?:O2|02)\s*%?\s*[:=]\s*(\d{1,2}(?:[.,]\d{1,2})?)\s*%?/i);
+  if (colCo2 || colO2) {
+    const n1 = colCo2 ? parseFloat(colCo2[1].replace(',', '.')) : 0;
+    const n2 = colO2 ? parseFloat(colO2[1].replace(',', '.')) : 0;
+    if (n1 > 0 || n2 > 0) {
+      return {
+        tieneGasesCA: true,
+        co2: colCo2 ? colCo2[1].replace(',', '.') : null,
+        o2: colO2 ? colO2[1].replace(',', '.') : null
+      };
+    }
+  }
+
+  // 3. Formato Hapag-Lloyd (ej: Closed 5% 3% EXTRA FRESH)
   const mHapag = texto.match(/\b(?:Closed|Open|\d+\s*cbm\/h)\b[\s|]+(\d{1,2}(?:[.,]\d+)?)\s*%[\s|]+(\d{1,2}(?:[.,]\d+)?)\s*%/i);
   if (mHapag) {
     const co2Val = parseFloat(mHapag[1].replace(',', '.'));
@@ -1082,7 +1134,7 @@ function detectarGasesEnBloque(texto) {
     }
   }
 
-  // 3. Formato PDF Maersk (ej: OFF | 5.00 | 4.00 | CLOSED)
+  // 4. Formato PDF Maersk (ej: OFF | 5.00 | 4.00 | CLOSED)
   const mMaersk = texto.match(/\bOFF\b[\s|]+(\d+(?:[.,]\d+)?)[\s|]+(\d+(?:[.,]\d+)?)(?:[\s|]+\d+)?[\s|]+(?:CLOSED|OPEN)\b/i);
   if (mMaersk) {
     const v1 = parseFloat(mMaersk[1].replace(',', '.'));
@@ -1092,17 +1144,17 @@ function detectarGasesEnBloque(texto) {
     }
   }
 
-  // 4. Etiquetas explícitas O2% / 02% / CO2% con símbolo '%' obligatorio para evitar capturar números sueltos
-  const o2Match = texto.match(/\b(?:O2|02)\s*[:=]?\s*(\d{1,2}(?:[.,]\d{1,2})?)\s*%/i);
-  const co2Match = texto.match(/\bCO2\s*[:=]?\s*(\d{1,2}(?:[.,]\d{1,2})?)\s*%/i);
-  if (o2Match || co2Match) {
-    const n1 = o2Match ? parseFloat(o2Match[1].replace(',', '.')) : 0;
-    const n2 = co2Match ? parseFloat(co2Match[1].replace(',', '.')) : 0;
+  // 5. Etiquetas explícitas con % obligatorio
+  const o2Pct = texto.match(/\b(?:O2|02)\s*[:=]?\s*(\d{1,2}(?:[.,]\d{1,2})?)\s*%/i);
+  const co2Pct = texto.match(/\bCO2\s*[:=]?\s*(\d{1,2}(?:[.,]\d{1,2})?)\s*%/i);
+  if (o2Pct || co2Pct) {
+    const n1 = o2Pct ? parseFloat(o2Pct[1].replace(',', '.')) : 0;
+    const n2 = co2Pct ? parseFloat(co2Pct[1].replace(',', '.')) : 0;
     if (n1 > 0 || n2 > 0) {
       return {
         tieneGasesCA: true,
-        o2: o2Match ? o2Match[1].replace(',', '.') : null,
-        co2: co2Match ? co2Match[1].replace(',', '.') : null
+        o2: o2Pct ? o2Pct[1].replace(',', '.') : null,
+        co2: co2Pct ? co2Pct[1].replace(',', '.') : null
       };
     }
   }
@@ -1118,17 +1170,13 @@ function extraerTemperaturaBloque(texto) {
   return null;
 }
 
-/**
- * Aísla estrictamente el bloque de cada contenedor sin contaminarlo con el pie
- * (STARCOOL / CO2 / O2 / mercancía) del contenedor anterior.
- */
 function construirBloquesPorContenedor(lineas) {
   const regexContenedor = /\b([A-Z]{4})\s*-?\s*(\d{7})\b/g;
   const apariciones = [];
 
   for (let i = 0; i < lineas.length; i++) {
     const linea = lineas[i] || '';
-    if (/^(shipment|container\s*no|page\s+\d+\s+of|total\s+containers|no\.\s*container)/i.test(linea.trim())) continue;
+    if (/^\[ENCABEZADO\]|^(shipment|container\s*no|page\s+\d+\s+of|total\s+containers|no\.\s*container)/i.test(linea.trim())) continue;
     regexContenedor.lastIndex = 0;
     let match;
     while ((match = regexContenedor.exec(linea)) !== null) {
@@ -1142,13 +1190,11 @@ function construirBloquesPorContenedor(lineas) {
     const prevLine = idx > 0 ? apariciones[idx - 1].lineIdx : -1;
     const nextLine = idx + 1 < apariciones.length ? apariciones[idx + 1].lineIdx : lineas.length;
 
-    // Solo incluye 1 línea arriba si es parte de la misma fila (ej. número de ítem o "R5")
-    // y NO contiene datos de cierre del contenedor anterior (STARCOOL, CO2, O2, GYEG, SHRIMPS, etc.)
     let inicio = actual.lineIdx;
     if (actual.lineIdx - 1 > prevLine && actual.lineIdx - 1 >= 0) {
       const candArriba = (lineas[actual.lineIdx - 1] || '').trim();
       const esCierreAnterior = /(starcool|co2|\b02\b|\bo2\b|gyeg|shrimp|banana|plantain|broccoli|cauliflower|other|chilled|lbs|cmh|minami|pusan|yokohama|ningbo|container\s*no)/i.test(candArriba);
-      if (candArriba && !esCierreAnterior && candArriba.length <= 25) {
+      if (candArriba && !esCierreAnterior && candArriba.length <= 35) {
         inicio = actual.lineIdx - 1;
       }
     }
@@ -1159,12 +1205,11 @@ function construirBloquesPorContenedor(lineas) {
     for (let k = inicio; k <= fin; k++) {
       const txt = (lineas[k] || '').trim();
       if (!txt) continue;
-      // Ignorar encabezados de tabla que contienen "CA MA HA" para no provocar falsos positivos
       if (/container\s*no\.|ca\s+ma\s+ha|g\.wgt\.|stowage\s*location/i.test(txt)) {
         if (k > actual.lineIdx) break;
         continue;
       }
-      if (/^---\s*PAGINA|^Page\s+\d+\s+of|^Shipment\s+No\.|^Total\s+containers|^DP\s+WORLD|^POD\s+|^POL\s+|^ONE$|^OCEAN\s+NETWORK/i.test(txt)) {
+      if (/^---\s*PAGINA|^---\s*HOJA|^Page\s+\d+\s+of|^Shipment\s+No\.|^Total\s+containers|^DP\s+WORLD|^POD\s+|^POL\s+|^ONE$|^OCEAN\s+NETWORK/i.test(txt)) {
         if (k > actual.lineIdx) break;
         continue;
       }
@@ -1176,19 +1221,11 @@ function construirBloquesPorContenedor(lineas) {
   return bloques;
 }
 
-/**
- * Clasifica estrictamente solo unidades con Atmósfera Controlada (CA) real
- * o Cold Treatment (COLD) real, descartando congelados estándar (-20C a -24C).
- */
 function analizarHeuristicamente(texto, fileName, lineaUsuario) {
   const lineas = texto.split(/\r?\n/);
-
-  // Etiquetas explícitas de CA (excluye encabezados "CA MA HA" y palabra "CAULIFLOWER")
   const regexCAEtiqueta = /\b(controlled\s*atmosphere|atmosfera\s*controlada|starcool|everfresh|liventus|maxtend|extra\s*fresh|coa)\b/i;
-
-  // Etiquetas explícitas de Cold Treatment (excluye congelados estándar como "-23 C" o "MINUS 23")
   const regexCOLDExplicito = /(cold\s*treatmen[t]?|cold\s*trmt|cold\s*tmt|tratamiento\s*(en\s*)?frio|usda\s*cold|aphis|quarantine|cuarentena|pulp\s*probe|in\s*transit\s*cold)/i;
-  const regexCeldaYesCold = /(?:^|\|\s*|\s+)YES(?:\s*\||\s|$)/;
+  const regexCeldaYesCold = /(?:^|\|\s*|\s+|:\s*)YES(?:\s*\||\s|$)/i;
 
   const bloques = construirBloquesPorContenedor(lineas);
   const encontrados = new Map();
@@ -1283,7 +1320,7 @@ async function analizarConGeminiSiDisponible(texto, fileName, lineaUsuario) {
       const prompt = `Analiza este fragmento (${b + 1}/${bloques.length}) de manifiesto ("${fileName}").
 Extrae ÚNICAMENTE los contenedores que realmente tengan:
 1. Atmósfera Controlada (CA): marcada con STARCOOL, EXTRA FRESH, o valores reales de CO2% y O2%/02% (ej. CO2 5% AND 02 3%). NO incluyas contenedores normales sin gases ni congelados estándar (-20C a -24C).
-2. Cold Treatment (COLD): marcada con "Cold Treatment = YES" o protocolo de cuarentena en frío. NO incluyas carga congelada normal (shrimps/broccoli a -23C/-24C).
+2. Cold Treatment (COLD): marcada con "Cold Treatment = YES" o protocolo de cuarentena en frío. NO incluyas carga congelada normal.
 3. Ambos ("MIXTO").
 
 Devuelve un JSON array de objetos con:
