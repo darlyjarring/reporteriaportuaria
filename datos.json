@@ -1,7 +1,7 @@
 {
   "fuente": "https://dponline.dpworldposorja.ec/ItinerarioNaves/data",
-  "actualizado_utc": "2026-12-04T17:09:16.084923+00:00",
-  "actualizado_ec": "2026-12-04 12:09:16",
+  "actualizado_utc": "2026-12-04T23:56:09.155146+00:00",
+  "actualizado_ec": "2026-12-04 18:56:09",
   "total": 55,
   "naves": [
     {
@@ -248,7 +248,7 @@
       "dry": "2026-12-07 07:00:00",
       "linea": "HLC",
       "etb": "2026-12-07 13:00:00",
-      "etd": "2026-12-08 09:00:00",
+      "etd": "2026-12-08 12:00:00",
       "ata": "",
       "atd": "",
       "status": "TO ARRIVE",
