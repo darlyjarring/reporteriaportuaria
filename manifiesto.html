@@ -1126,6 +1126,13 @@ function extraerTemperaturaBloque(texto) {
     return `${mSetPt[1].replace(',', '.')}${unit}`;
   }
 
+  // En formatos como ".00C" o "13.70C"
+  const mTempC = texto.match(/(?:^|[\s|])([+-]?\d{0,2}\.\d{1,2})\s*°?\s*C\b/i);
+  if (mTempC) {
+    const num = mTempC[1].startsWith('.') ? `0${mTempC[1]}` : mTempC[1];
+    return `${num}°C`;
+  }
+
   const mNormal = texto.match(/([+-]?\d{1,2}(?:[.,]\d{1,2})?)\s*°?\s*([CF])\b/i);
   if (mNormal) return `${mNormal[1].replace(',', '.')}°${mNormal[2].toUpperCase()}`;
   return '—';
@@ -1186,8 +1193,26 @@ function extraerCbmVentilacion(texto) {
   if (/\bSTARCOOL\b/i.test(texto)) hallazgos.push('STARCOOL');
   if (/\bOFF\b/i.test(texto)) hallazgos.push('OFF');
 
+  // 1) Número con unidad explícita (ej. 30 cbm/h, 25 cmh, 20 m3/h)
   const mCbm = texto.match(/\b(\d{1,3}(?:[.,]\d+)?\s*(?:cbm\/h|m3\/h|cmh|cbm))\b/i);
-  if (mCbm) hallazgos.push(mCbm[1].trim());
+  if (mCbm) {
+    hallazgos.push(mCbm[1].trim());
+  } else {
+    // 2) Valor numérico en columna Ventilation Cbm/Hr (ej. tras "CF |" o entre celdas con "|")
+    const mColVent = texto.match(/\bCF\b[\s|]+(\d{1,3}(?:[.,]\d+)?)(?=[\s|]|$)/i);
+    if (mColVent) {
+      hallazgos.push(`${mColVent[1].replace(',', '.')} cbm/h`);
+    } else {
+      // Buscar número entero aislado entre pipes (0 a 250) que no sea temperatura ni año
+      const celdas = texto.split('|').map(s => s.trim());
+      for (const cel of celdas) {
+        if (/^(?:0|[1-9]\d?|1\d\d|2[0-4]\d|250)$/.test(cel)) {
+          hallazgos.push(`${cel} cbm/h`);
+          break;
+        }
+      }
+    }
+  }
 
   const mVent = texto.match(/\b(?:VENT(?:ILATION)?|AIR\s*EXCHANGE)\s*[:=]?\s*(\d{1,3}(?:[.,]\d+)?\s*%?|\b(?:CLOSED|OPEN)\b)/i);
   if (mVent) hallazgos.push(`Vent ${mVent[1].trim()}`);
@@ -1199,7 +1224,6 @@ function extraerCbmVentilacion(texto) {
 
   return hallazgos.length ? hallazgos.join(' · ') : '—';
 }
-
 function construirBloquesPorContenedor(lineas) {
   const regexContenedor = /\b([A-Z]{4})\s*-?\s*(\d{7})\b/g;
   const apariciones = [];
