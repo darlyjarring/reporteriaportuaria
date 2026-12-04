@@ -1,9 +1,27 @@
 {
   "fuente": "https://dponline.dpworldposorja.ec/ItinerarioNaves/data",
-  "actualizado_utc": "2026-12-03T12:57:18.769575+00:00",
-  "actualizado_ec": "2026-12-03 07:57:18",
+  "actualizado_utc": "2026-12-04T08:16:06.678260+00:00",
+  "actualizado_ec": "2026-12-04 03:16:06",
   "total": 55,
   "naves": [
+    {
+      "gkey": "1990359981",
+      "referencia": "CMA2026139",
+      "nave": "CMA CGM CHILE",
+      "viaje": "0MH3GW1MA",
+      "viaje_salida": "0MH3GW1MA",
+      "reefer": "",
+      "dry": "",
+      "linea": "CMA",
+      "etb": "2026-12-18 22:00:00",
+      "etd": "2026-12-20 07:00:00",
+      "ata": "",
+      "atd": "",
+      "status": "TO ARRIVE",
+      "origen": "PECLL",
+      "destino": "PECLL",
+      "servicio": "ACSA"
+    },
     {
       "gkey": "1978668093",
       "referencia": "HLC2026116",
@@ -303,9 +321,9 @@
       "linea": "COS",
       "etb": "2026-12-03 19:00:00",
       "etd": "2026-12-04 21:00:00",
-      "ata": "",
+      "ata": "2026-12-03 20:48:00",
       "atd": "",
-      "status": "TO ARRIVE",
+      "status": "IN OPERATION",
       "origen": "PECLL",
       "destino": "PECLL",
       "servicio": "SWX_NB"
@@ -321,9 +339,9 @@
       "linea": "HLC",
       "etb": "2026-12-03 10:00:00",
       "etd": "2026-12-03 22:00:00",
-      "ata": "",
-      "atd": "",
-      "status": "TO ARRIVE",
+      "ata": "2026-12-03 09:36:00",
+      "atd": "2026-12-03 22:30:00",
+      "status": "IN OPERATION",
       "origen": "PEPAI",
       "destino": "PEPAI",
       "servicio": "MSW"
@@ -340,8 +358,8 @@
       "etb": "2026-12-03 07:00:00",
       "etd": "2026-12-03 18:00:00",
       "ata": "2026-12-03 06:35:00",
-      "atd": "",
-      "status": "IN OPERATION",
+      "atd": "2026-12-03 19:42:00",
+      "status": "DEPARTED",
       "origen": "PEPAI",
       "destino": "PEPAI",
       "servicio": "MEDCAR"
@@ -975,24 +993,6 @@
       "origen": "PABLB",
       "destino": "PABLB",
       "servicio": "OC1"
-    },
-    {
-      "gkey": "1926834614",
-      "referencia": "HMM2026009",
-      "nave": "HYUNDAI COURAGE",
-      "viaje": "0125W",
-      "viaje_salida": "0125W",
-      "reefer": "2026-11-02 22:00:00",
-      "dry": "2026-11-02 22:00:00",
-      "linea": "HMM",
-      "etb": "2026-11-03 13:30:00",
-      "etd": "2026-11-04 17:00:00",
-      "ata": "2026-11-03 13:35:00",
-      "atd": "2026-11-04 19:18:00",
-      "status": "DEPARTED",
-      "origen": "PECLL",
-      "destino": "PECLL",
-      "servicio": "AX4"
     }
   ]
 }
