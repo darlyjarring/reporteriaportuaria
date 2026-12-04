@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>ReeferScan AI · CA &amp; Cold Treatment + Inspector PDF</title>
+<title>ReeferScan AI · Extracción Completa + CA &amp; Cold Treatment</title>
 <script src="https://cdn.tailwindcss.com"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
@@ -230,9 +230,9 @@
       <div>
         <div class="flex items-center gap-2">
           <h1 class="text-base sm:text-lg font-bold tracking-tight">ReeferScan AI</h1>
-          <span class="text-[11px] px-2 py-0.5 rounded bg-cyan-500/20 text-cyan-200 border border-cyan-400/30 font-semibold">INSPECTOR PDF &amp; EXCEL</span>
+          <span class="text-[11px] px-2 py-0.5 rounded bg-cyan-500/20 text-cyan-200 border border-cyan-400/30 font-semibold">PASO 1: TODO EL ARCHIVO · PASO 2: CA &amp; COLD</span>
         </div>
-        <p class="text-xs text-slate-300">Booking · Contenedor · Temp / Set Point · O₂ · CO₂ · CBM / Ventilación</p>
+        <p class="text-xs text-slate-300">Booking/B·L · Contenedor · Set Point/Temp · O₂ · CO₂ · CBM/Ventilación → Clasificación CA &amp; COLD</p>
       </div>
     </div>
 
@@ -284,15 +284,15 @@
     <div id="infoNaveActiva" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 pt-3 text-xs"></div>
   </section>
 
-  <!-- ZONA DE CARGA + RESUMEN POR LÍNEA -->
+  <!-- ZONA DE CARGA + RESUMEN CA/COLD POR LÍNEA -->
   <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
 
     <!-- CARGA DE ARCHIVOS (5 cols) -->
     <section class="lg:col-span-5 bg-white rounded-xl border border-slate-200 shadow-sm p-4 flex flex-col justify-between space-y-3">
       <div>
         <div class="flex items-center justify-between mb-2">
-          <h2 class="text-sm font-bold text-slate-800">1. Asignar Línea y Subir PDFs / Excel</h2>
-          <span class="text-[11px] text-cyan-800 font-semibold">PDF + Excel</span>
+          <h2 class="text-sm font-bold text-slate-800">1. Subir Archivo (Extrae Todo → Luego Revisa CA/COLD)</h2>
+          <span class="text-[11px] text-cyan-800 font-semibold">2 Etapas</span>
         </div>
 
         <div class="bg-slate-50 border border-slate-200 rounded-lg p-2.5 mb-2.5 space-y-2">
@@ -317,7 +317,7 @@
           <input type="text" id="inputLineaPersonalizada" placeholder="Escribe código de línea (ej: ZIM, PIL, EMC)..."
             class="hidden w-full px-2.5 py-1.5 rounded-lg border border-cyan-500 bg-white text-xs font-semibold uppercase focus:outline-none">
           <p class="text-[11px] text-slate-500">
-            Registra exactamente la línea que elijas al subir; no asigna líneas de forma automática.
+            Primero extrae todos los datos del archivo; después clasifica cuáles aplican a CA y/o COLD.
           </p>
         </div>
 
@@ -325,7 +325,7 @@
           class="block border-2 border-dashed border-cyan-500/50 hover:border-cyan-600 bg-cyan-50/40 hover:bg-cyan-50 rounded-xl p-4 text-center cursor-pointer transition">
           <div class="text-2xl mb-1">📄📊</div>
           <p class="text-xs sm:text-sm font-semibold text-slate-800">
-            Haz clic o arrastra uno o varios PDFs aquí
+            Haz clic o arrastra uno o varios archivos aquí
           </p>
           <p class="text-[11px] text-slate-500 mt-1">
             Soporta <strong>.PDF</strong>, <strong>.XLSX</strong>, <strong>.XLS</strong> y <strong>.CSV</strong>
@@ -336,7 +336,7 @@
         <div class="mt-3 flex items-center justify-between gap-2">
           <label class="inline-flex items-center gap-1.5 text-xs text-slate-700 cursor-pointer">
             <input type="checkbox" id="chkUsarIA" checked class="rounded border-slate-300 text-cyan-600">
-            <span>Usar Gemini AI (si hay API Key) + Filtro CA/COLD</span>
+            <span>Reforzar clasificación CA/COLD con Gemini AI (si hay Key)</span>
           </label>
           <span id="estadoProceso" class="text-xs font-semibold text-cyan-700">Listo</span>
         </div>
@@ -348,20 +348,20 @@
 
       <div class="border-t border-slate-100 pt-2.5">
         <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">
-          PDFs / Archivos acumulados en esta nave (<span id="conteoArchivosNave">0</span>)
+          Archivos cargados en esta nave (<span id="conteoArchivosNave">0</span>)
         </div>
         <div id="listaArchivosNave" class="max-h-28 overflow-y-auto space-y-1 text-xs">
-          <p class="text-slate-400 italic">Aún no se han cargado manifiestos para esta nave.</p>
+          <p class="text-slate-400 italic">Aún no se han cargado archivos para esta nave.</p>
         </div>
       </div>
     </section>
 
-    <!-- ACUMULADO POR LÍNEA (7 cols) -->
+    <!-- ACUMULADO CA Y COLD POR LÍNEA (7 cols) -->
     <section class="lg:col-span-7 bg-white rounded-xl border border-slate-200 shadow-sm p-4 flex flex-col">
       <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
         <div>
-          <h2 class="text-sm font-bold text-slate-800">2. Acumulado CA y COLD por Línea Asignada</h2>
-          <p id="subtituloAcumulado" class="text-xs text-slate-500">Conteo consolidado de contenedores detectados</p>
+          <h2 class="text-sm font-bold text-slate-800">2. Revisión CA y COLD por Línea (Etapa 2)</h2>
+          <p id="subtituloAcumulado" class="text-xs text-slate-500">Conteo CA / COLD / Mixto tras revisar lo extraído de cada archivo</p>
         </div>
         <div class="flex items-center gap-2 text-xs">
           <span class="px-2.5 py-1 rounded-md bg-teal-50 text-teal-800 border border-teal-200 font-bold">
@@ -382,71 +382,73 @@
             <tr>
               <th class="py-2 px-3">Línea (Usuario)</th>
               <th class="py-2 px-3">Nave / Viaje</th>
-              <th class="py-2 px-3 text-center">Atmósfera Controlada (CA)</th>
-              <th class="py-2 px-3 text-center">Cold Treatment (COLD)</th>
+              <th class="py-2 px-3 text-center">CA</th>
+              <th class="py-2 px-3 text-center">COLD</th>
               <th class="py-2 px-3 text-center">CA + COLD</th>
-              <th class="py-2 px-3 text-center">Total Filtrado</th>
+              <th class="py-2 px-3 text-center">Total CA/COLD</th>
               <th class="py-2 px-3 text-right">Archivos</th>
             </tr>
           </thead>
           <tbody id="cuerpoResumenLinea" class="divide-y divide-slate-100">
-            <tr><td colspan="7" class="py-6 text-center text-slate-400">Sin contenedores CA o COLD registrados aún.</td></tr>
+            <tr><td colspan="7" class="py-6 text-center text-slate-400">Sin datos revisados aún.</td></tr>
           </tbody>
         </table>
       </div>
     </section>
   </div>
 
-  <!-- INSPECTOR COMPLETO POR PDF (TODO LO CARGADO) -->
+  <!-- INSPECTOR COMPLETO POR ARCHIVO (TODO LO EXTRAÍDO EN ETAPA 1 + ESTADO CA/COLD DE ETAPA 2) -->
   <section class="bg-white rounded-xl border border-slate-200 shadow-sm p-4">
     <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
       <div>
-        <h2 class="text-sm font-bold text-slate-800">3. Inspector Completo por PDF (Todo lo Cargado: Booking, Contenedor, Temp/Set Point, O₂, CO₂, CBM/Ventilación)</h2>
-        <p class="text-xs text-slate-500">Selecciona un PDF específico para ver exactamente qué datos extrajo cada archivo.</p>
+        <h2 class="text-sm font-bold text-slate-800">3. Todo lo Extraído por Archivo (Booking/B·L, Contenedor, Set Point/Temp, O₂, CO₂, CBM/Ventilación)</h2>
+        <p class="text-xs text-slate-500">Muestra todo lo extraído del archivo subido (Etapa 1) y su resultado de revisión CA / COLD (Etapa 2).</p>
       </div>
 
       <div class="flex flex-wrap items-center gap-2">
-        <select id="filtroPdfInspector" onchange="renderizarInspectorPdf()"
+        <select id="filtroArchivoInspector" onchange="renderizarInspectorArchivo()"
           class="px-2.5 py-1.5 rounded-lg border border-cyan-500 bg-cyan-50/40 text-xs font-bold text-slate-800 min-w-[220px]">
-          <option value="">Todos los PDFs / Archivos</option>
+          <option value="">Todos los archivos cargados</option>
         </select>
 
-        <select id="filtroTipoInspector" onchange="renderizarInspectorPdf()"
-          class="px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs bg-white">
-          <option value="ALL">Todos (CA, COLD, Mixto)</option>
+        <select id="filtroEstadoCaCold" onchange="renderizarInspectorArchivo()"
+          class="px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs bg-white font-semibold">
+          <option value="ALL_EXTRACTED">Todo lo extraído del archivo</option>
+          <option value="SOLO_CA_COLD">Solo CA / COLD / Mixto</option>
           <option value="CA">Solo CA</option>
           <option value="COLD">Solo COLD</option>
-          <option value="MIXTO">Solo Mixto</option>
+          <option value="MIXTO">Solo Mixto (CA + COLD)</option>
+          <option value="SIN_CA_COLD">Sin CA ni COLD (normal)</option>
         </select>
 
-        <input type="text" id="buscarInspectorPdf" oninput="renderizarInspectorPdf()"
+        <input type="text" id="buscarInspectorArchivo" oninput="renderizarInspectorArchivo()"
           placeholder="Buscar booking, contenedor, temp, O2, CO2, CBM..."
           class="px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs w-64">
 
-        <span id="contadorInspectorPdf" class="text-xs font-bold px-2.5 py-1 rounded bg-slate-100 text-slate-700">
+        <span id="contadorInspectorArchivo" class="text-xs font-bold px-2.5 py-1 rounded bg-slate-100 text-slate-700">
           0 registros
         </span>
       </div>
     </div>
 
-    <div class="overflow-x-auto max-h-[440px] overflow-y-auto border border-slate-200 rounded-lg">
+    <div class="overflow-x-auto max-h-[450px] overflow-y-auto border border-slate-200 rounded-lg">
       <table class="w-full text-xs text-left border-collapse">
         <thead class="bg-slate-100 text-slate-700 font-semibold border-b border-slate-200 sticky top-0 z-10">
           <tr>
-            <th class="py-2 px-2.5">Archivo PDF</th>
+            <th class="py-2 px-2.5">Archivo</th>
             <th class="py-2 px-2.5">Línea</th>
-            <th class="py-2 px-2.5">Booking</th>
+            <th class="py-2 px-2.5">Booking / B·L</th>
             <th class="py-2 px-2.5">Contenedor</th>
-            <th class="py-2 px-2.5">Temp / Set Point</th>
+            <th class="py-2 px-2.5">Set Point / Temp</th>
             <th class="py-2 px-2.5">O₂</th>
             <th class="py-2 px-2.5">CO₂</th>
             <th class="py-2 px-2.5">CBM / Ventilación</th>
-            <th class="py-2 px-2.5">Tipo</th>
+            <th class="py-2 px-2.5">Revisión CA/COLD</th>
             <th class="py-2 px-2.5 text-center">Evidencia</th>
           </tr>
         </thead>
-        <tbody id="cuerpoInspectorPdf" class="divide-y divide-slate-100 font-mono">
-          <tr><td colspan="10" class="py-8 text-center text-slate-400 font-sans">Carga uno o más PDFs para inspeccionar booking, contenedor, temperatura/set point, O₂, CO₂ y CBM/ventilación.</td></tr>
+        <tbody id="cuerpoInspectorArchivo" class="divide-y divide-slate-100 font-mono">
+          <tr><td colspan="10" class="py-8 text-center text-slate-400 font-sans">Sube un archivo para ver primero todo su contenido extraído y luego la revisión CA/COLD.</td></tr>
         </tbody>
       </table>
     </div>
@@ -456,20 +458,20 @@
   <section class="bg-white rounded-xl border border-slate-200 shadow-sm p-4">
     <div class="flex items-center justify-between mb-2">
       <h2 class="text-sm font-bold text-slate-800">🤖 Copiloto Reefer AI</h2>
-      <span class="text-[11px] px-2 py-0.5 rounded bg-slate-100 text-slate-600 font-semibold">Auditoría por PDF</span>
+      <span class="text-[11px] px-2 py-0.5 rounded bg-slate-100 text-slate-600 font-semibold">Auditoría por Archivo</span>
     </div>
     <p class="text-xs text-slate-500 mb-2.5">
-      Consulta qué contiene cada PDF cargado, bookings, set points, gases (O₂ / CO₂) o ventilación/CBM.
+      Consulta booking, set point, O₂, CO₂ o CBM/ventilación extraídos de cada archivo y su clasificación CA/COLD.
     </p>
 
-    <div id="chatCopiloto" class="min-h-[140px] max-h-[240px] overflow-y-auto bg-slate-50 border border-slate-200 rounded-lg p-3 space-y-2.5 text-xs mb-2.5">
+    <div id="chatCopiloto" class="min-h-[130px] max-h-[220px] overflow-y-auto bg-slate-50 border border-slate-200 rounded-lg p-3 space-y-2.5 text-xs mb-2.5">
       <div class="bg-white border border-slate-200 rounded-lg p-2.5 text-slate-700">
-        <strong>Reefer AI:</strong> Inspector por PDF activado. Sube tus PDFs y filtra por archivo en la tabla superior para ver cada campo extraído tal como quedó cargado.
+        <strong>Reefer AI:</strong> Listo. Primero se extrae todo lo que tiene cada archivo y luego se aplica la revisión de CA y COLD.
       </div>
     </div>
 
     <form onsubmit="enviarConsultaCopiloto(event)" class="flex gap-2">
-      <input type="text" id="inputCopiloto" placeholder="Ej: ¿Qué bookings y ventilación/CBM hay en el último PDF?"
+      <input type="text" id="inputCopiloto" placeholder="Ej: Resume lo extraído del último archivo (booking, temp, O2, CO2, CBM y CA/COLD)"
         class="flex-1 px-3 py-1.5 rounded-lg border border-slate-300 text-xs focus:outline-none focus:border-cyan-600">
       <button type="submit" class="px-4 py-1.5 rounded-lg bg-[#0c2740] hover:bg-[#163d61] text-white text-xs font-semibold cursor-pointer">
         Enviar
@@ -481,7 +483,7 @@
 <div id="modalEvidencia" class="fixed inset-0 bg-black/50 hidden items-center justify-center p-4 z-[10000]">
   <div class="bg-white rounded-xl max-w-2xl w-full p-5 shadow-2xl border border-slate-200">
     <div class="flex items-center justify-between pb-2 border-b border-slate-100">
-      <h3 id="tituloModalEvidencia" class="text-sm font-bold text-slate-800">Evidencia en PDF</h3>
+      <h3 id="tituloModalEvidencia" class="text-sm font-bold text-slate-800">Evidencia Extraída</h3>
       <button type="button" onclick="cerrarModalEvidencia()" class="text-slate-400 hover:text-slate-700 font-bold text-lg leading-none cursor-pointer">&times;</button>
     </div>
     <div id="contenidoModalEvidencia" class="mt-3 text-xs space-y-2"></div>
@@ -584,7 +586,7 @@ if (window.pdfjsLib) {
   pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
 }
 
-const STORAGE_KEY_MANIFIESTOS = 'reeferscan_acumulado_v5';
+const STORAGE_KEY_MANIFIESTOS = 'reeferscan_acumulado_v6';
 const STORAGE_KEY_APIKEY = 'reeferscan_gemini_key_v1';
 
 let NAVES_DATA = [];
@@ -1068,7 +1070,7 @@ async function extraerTextoArchivo(file) {
         const fila = matrix[r].map(v => String(v ?? '').trim());
         if (fila.every(c => !c)) continue;
         const filaJoin = fila.join(' ').toUpperCase();
-        if (/\b(CONTAINER|CNTR|CONTENEDOR|EQUIPO|UNIT)\b/i.test(filaJoin) && /\b(TEMP|CO2|O2|02|CA|COLD|VENT|COMMODITY|REMARK)\b/i.test(filaJoin)) {
+        if (/\b(CONTAINER|CNTR|CONTENEDOR|EQUIPO|UNIT)\b/i.test(filaJoin) && /\b(TEMP|CO2|O2|02|CA|COLD|VENT|COMMODITY|REMARK|BOOKING|B\/L)\b/i.test(filaJoin)) {
           headers = fila;
           lineasHoja.push(`[ENCABEZADO] ${fila.join(' | ')}`);
           continue;
@@ -1078,7 +1080,8 @@ async function extraerTextoArchivo(file) {
           for (let c = 0; c < Math.max(headers.length, fila.length); c++) {
             const val = fila[c] || '';
             if (!val) continue;
-            pares.push(`${headers[c] || `COL_${c + 1}`}: ${val}`);
+            const colName = headers[c] || `COL_${c + 1}`;
+            pares.push(`${colName}: ${val}`);
           }
           lineasHoja.push(pares.join(' | '));
         } else {
@@ -1099,12 +1102,11 @@ function extraerBookingEnBloque(texto, lineas, lineIdx) {
   const mExplicit = texto.match(/\b(?:BOOKING(?:\s*(?:NO\.?|#|NUMBER|REF))?|B\/L(?:\s*(?:NO\.?|#))?|BK[GN]?)\s*[:#-]?\s*([A-Z0-9]{5,18})\b/i);
   if (mExplicit) return mExplicit[1].toUpperCase();
 
-  // Busca códigos alfanuméricos tipo booking cerca del bloque (ej: GYE1234567, ONEYGYE..., 260123456)
   for (let offset = -2; offset <= 2; offset++) {
     const idx = lineIdx + offset;
     if (idx < 0 || idx >= lineas.length) continue;
     const ln = lineas[idx] || '';
-    const tokens = ln.match(/\b[A-Z]{2,5}\d{6,12}\b/g) || [];
+    const tokens = ln.match(/\b[A-Z]{2,6}\d{6,13}\b/g) || [];
     for (const tk of tokens) {
       if (!/^[A-Z]{4}\d{7}$/.test(tk)) {
         return tk.toUpperCase();
@@ -1134,33 +1136,41 @@ function extraerGasesDetallados(texto) {
   let co2 = null;
   let tieneGasesCA = false;
 
-  const mStarcool = texto.match(/STARCOOL[^\n|]{0,55}?CO2\s*(\d{1,2}(?:[.,]\d+)?)\s*%[\s\S]{0,25}?(?:O2|02)\s*(\d{1,2}(?:[.,]\d+)?)\s*%/i);
+  // STARCOOL con CO2 y O2/02
+  const mStarcool = texto.match(/STARCOOL[^\n|]{0,65}?CO2\s*(\d{1,2}(?:[.,]\d+)?)\s*%[\s\S]{0,25}?(?:O2|02)\s*(\d{1,2}(?:[.,]\d+)?)\s*%/i);
   if (mStarcool) {
     co2 = mStarcool[1].replace(',', '.');
     o2 = mStarcool[2].replace(',', '.');
     if (parseFloat(co2) > 0 || parseFloat(o2) > 0) tieneGasesCA = true;
   }
 
-  if (!o2 || !co2) {
-    const colCo2 = texto.match(/\bCO2\s*%?\s*[:=]?\s*(\d{1,2}(?:[.,]\d{1,2})?)\s*%?/i);
-    const colO2 = texto.match(/\b(?:O2|02)\s*%?\s*[:=]?\s*(\d{1,2}(?:[.,]\d{1,2})?)\s*%?/i);
-    if (colCo2 && !co2) co2 = colCo2[1].replace(',', '.');
-    if (colO2 && !o2) o2 = colO2[1].replace(',', '.');
-    if ((colCo2 && parseFloat(co2) > 0) || (colO2 && parseFloat(o2) > 0)) tieneGasesCA = true;
+  // Columnas o etiquetas CO2 / O2 / 02
+  const colCo2 = texto.match(/\bCO2\s*%?\s*[:=]?\s*(\d{1,2}(?:[.,]\d{1,2})?)\s*%?/i);
+  const colO2 = texto.match(/\b(?:O2|02)\s*%?\s*[:=]?\s*(\d{1,2}(?:[.,]\d{1,2})?)\s*%?/i);
+  if (colCo2 && !co2) co2 = colCo2[1].replace(',', '.');
+  if (colO2 && !o2) o2 = colO2[1].replace(',', '.');
+  if ((colCo2 && parseFloat(colCo2[1].replace(',', '.')) > 0) || (colO2 && parseFloat(colO2[1].replace(',', '.')) > 0)) {
+    tieneGasesCA = true;
   }
 
-  const mHapag = texto.match(/\b(?:Closed|Open|\d+\s*cbm\/h)\b[\s|]+(\d{1,2}(?:[.,]\d+)?)\s*%[\s|]+(\d{1,2}(?:[.,]\d+)?)\s*%/i);
-  if (mHapag) {
-    if (!co2) co2 = mHapag[1].replace(',', '.');
-    if (!o2) o2 = mHapag[2].replace(',', '.');
-    if (parseFloat(mHapag[1].replace(',', '.')) > 0 || parseFloat(mHapag[2].replace(',', '.')) > 0) tieneGasesCA = true;
+  // Formato con % (ej. Closed 5% 3% o 5% 3%)
+  const mPctPair = texto.match(/\b(\d{1,2}(?:[.,]\d+)?)\s*%\s+[\s|]*(\d{1,2}(?:[.,]\d+)?)\s*%/);
+  if (mPctPair) {
+    if (!co2) co2 = mPctPair[1].replace(',', '.');
+    if (!o2) o2 = mPctPair[2].replace(',', '.');
+    if (parseFloat(mPctPair[1].replace(',', '.')) > 0 || parseFloat(mPctPair[2].replace(',', '.')) > 0) {
+      tieneGasesCA = true;
+    }
   }
 
-  const mMaersk = texto.match(/\bOFF\b[\s|]+(\d+(?:[.,]\d+)?)[\s|]+(\d+(?:[.,]\d+)?)(?:[\s|]+\d+)?[\s|]+(?:CLOSED|OPEN)\b/i);
-  if (mMaersk) {
-    if (!o2) o2 = mMaersk[1].replace(',', '.');
-    if (!co2) co2 = mMaersk[2].replace(',', '.');
-    if (parseFloat(mMaersk[1].replace(',', '.')) > 0 || parseFloat(mMaersk[2].replace(',', '.')) > 0) tieneGasesCA = true;
+  // Formato OFF con gases (ej. OFF | 5.00 | 4.00 | CLOSED)
+  const mOffGases = texto.match(/\bOFF\b[\s|]+(\d+(?:[.,]\d+)?)[\s|]+(\d+(?:[.,]\d+)?)(?:[\s|]+\d+)?/i);
+  if (mOffGases) {
+    if (!o2) o2 = mOffGases[1].replace(',', '.');
+    if (!co2) co2 = mOffGases[2].replace(',', '.');
+    if (parseFloat(mOffGases[1].replace(',', '.')) > 0 || parseFloat(mOffGases[2].replace(',', '.')) > 0) {
+      tieneGasesCA = true;
+    }
   }
 
   return {
@@ -1173,11 +1183,14 @@ function extraerGasesDetallados(texto) {
 function extraerCbmVentilacion(texto) {
   const hallazgos = [];
 
+  if (/\bSTARCOOL\b/i.test(texto)) hallazgos.push('STARCOOL');
+  if (/\bOFF\b/i.test(texto)) hallazgos.push('OFF');
+
   const mCbm = texto.match(/\b(\d{1,3}(?:[.,]\d+)?\s*(?:cbm\/h|m3\/h|cmh|cbm))\b/i);
   if (mCbm) hallazgos.push(mCbm[1].trim());
 
-  const mVentPct = texto.match(/\b(?:VENT(?:ILATION)?|AIR\s*EXCHANGE)\s*[:=]?\s*(\d{1,3}(?:[.,]\d+)?\s*%?|\b(?:CLOSED|OPEN)\b)/i);
-  if (mVentPct) hallazgos.push(`Vent ${mVentPct[1].trim()}`);
+  const mVent = texto.match(/\b(?:VENT(?:ILATION)?|AIR\s*EXCHANGE)\s*[:=]?\s*(\d{1,3}(?:[.,]\d+)?\s*%?|\b(?:CLOSED|OPEN)\b)/i);
+  if (mVent) hallazgos.push(`Vent ${mVent[1].trim()}`);
 
   const mClosedOpen = texto.match(/\b(CLOSED|OPEN)\b/i);
   if (mClosedOpen && !hallazgos.some(h => h.toUpperCase().includes(mClosedOpen[1].toUpperCase()))) {
@@ -1211,7 +1224,7 @@ function construirBloquesPorContenedor(lineas) {
     if (actual.lineIdx - 1 > prevLine && actual.lineIdx - 1 >= 0) {
       const candArriba = (lineas[actual.lineIdx - 1] || '').trim();
       const esCierreAnterior = /(starcool|co2|\b02\b|\bo2\b|gyeg|shrimp|banana|plantain|broccoli|cauliflower|other|chilled|lbs|cmh|minami|pusan|yokohama|ningbo|container\s*no)/i.test(candArriba);
-      if (candArriba && !esCierreAnterior && candArriba.length <= 45) {
+      if (candArriba && !esCierreAnterior && candArriba.length <= 50) {
         inicio = actual.lineIdx - 1;
       }
     }
@@ -1242,68 +1255,78 @@ function construirBloquesPorContenedor(lineas) {
   return bloques;
 }
 
-function analizarHeuristicamente(texto, fileName, lineaUsuario) {
+/**
+ * ETAPA 1: Extrae TODOS los registros de un archivo con Booking/B·L, Contenedor,
+ * Set Point/Temp, O2, CO2 y CBM/Ventilación.
+ * ETAPA 2: Clasifica cada registro en CA, COLD, MIXTO o NONE.
+ */
+function extraerYClasificarArchivo(texto, fileName, lineaUsuario) {
   const lineas = texto.split(/\r?\n/);
   const regexCAEtiqueta = /\b(controlled\s*atmosphere|atmosfera\s*controlada|starcool|everfresh|liventus|maxtend|extra\s*fresh|coa)\b/i;
   const regexCOLDExplicito = /(cold\s*treatmen[t]?|cold\s*trmt|cold\s*tmt|tratamiento\s*(en\s*)?frio|usda\s*cold|aphis|quarantine|cuarentena|pulp\s*probe|in\s*transit\s*cold)/i;
   const regexCeldaYesCold = /(?:^|\|\s*|\s+|:\s*)YES(?:\s*\||\s|$)/i;
 
   const bloques = construirBloquesPorContenedor(lineas);
-  const encontrados = new Map();
+  const todosExtraidosMap = new Map();
 
   for (const b of bloques) {
     const contextoOriginal = b.textoBloque;
     const contextoLimpio = normalizarTextoBusqueda(contextoOriginal);
     const gases = extraerGasesDetallados(contextoOriginal);
 
+    // Etapa 2: revisión CA / COLD
     const tieneCA = regexCAEtiqueta.test(contextoLimpio) || gases.tieneGasesCA;
     const tieneCOLD = regexCOLDExplicito.test(contextoLimpio) || regexCeldaYesCold.test(contextoOriginal);
 
-    if (tieneCA || tieneCOLD) {
-      let tipo = 'CA';
-      if (tieneCA && tieneCOLD) tipo = 'MIXTO';
-      else if (tieneCOLD) tipo = 'COLD';
+    let tipo = 'NONE';
+    if (tieneCA && tieneCOLD) tipo = 'MIXTO';
+    else if (tieneCA) tipo = 'CA';
+    else if (tieneCOLD) tipo = 'COLD';
 
-      const booking = extraerBookingEnBloque(contextoOriginal, lineas, b.lineIdx);
-      const tempSetPoint = extraerTemperaturaBloque(contextoOriginal);
-      const cbmVent = extraerCbmVentilacion(contextoOriginal);
-      const coldMatch = contextoOriginal.match(/(cold\s*treatmen[t]?[^\n|;]{0,45}|usda\s*[a-z0-9-]+|\d{1,2}(?:[.,]\d)?\s*°?c\s*(?:for|x)\s*\d+\s*days?)/i);
+    const booking = extraerBookingEnBloque(contextoOriginal, lineas, b.lineIdx);
+    const tempSetPoint = extraerTemperaturaBloque(contextoOriginal);
+    const cbmVent = extraerCbmVentilacion(contextoOriginal);
+    const coldMatch = contextoOriginal.match(/(cold\s*treatmen[t]?[^\n|;]{0,45}|usda\s*[a-z0-9-]+|\d{1,2}(?:[.,]\d)?\s*°?c\s*(?:for|x)\s*\d+\s*days?)/i);
 
-      const params = [
-        tempSetPoint !== '—' ? `Set ${tempSetPoint}` : null,
-        gases.o2 !== '—' ? `O2 ${gases.o2}` : null,
-        gases.co2 !== '—' ? `CO2 ${gases.co2}` : null,
-        cbmVent !== '—' ? cbmVent : null,
-        coldMatch ? coldMatch[1].trim() : (tieneCOLD ? 'Cold Treatment: YES' : null)
-      ].filter(Boolean);
+    const params = [
+      tempSetPoint !== '—' ? `Set ${tempSetPoint}` : null,
+      gases.o2 !== '—' ? `O2 ${gases.o2}` : null,
+      gases.co2 !== '—' ? `CO2 ${gases.co2}` : null,
+      cbmVent !== '—' ? cbmVent : null,
+      coldMatch ? coldMatch[1].trim() : (tieneCOLD ? 'Cold Treatment: YES' : null)
+    ].filter(Boolean);
 
-      if (!encontrados.has(b.cntr)) {
-        encontrados.set(b.cntr, {
-          contenedor: b.cntr,
-          linea: lineaUsuario,
-          booking,
-          tempSetPoint,
-          o2: gases.o2,
-          co2: gases.co2,
-          cbmVent,
-          tipo,
-          parametros: params.join(' · ') || tipo,
-          archivo: fileName,
-          evidencia: contextoOriginal.trim().slice(0, 450)
-        });
-      } else {
-        const prev = encontrados.get(b.cntr);
-        if (prev.tipo !== tipo) prev.tipo = 'MIXTO';
-        if (prev.booking === '—' && booking !== '—') prev.booking = booking;
-        if (prev.tempSetPoint === '—' && tempSetPoint !== '—') prev.tempSetPoint = tempSetPoint;
-        if (prev.o2 === '—' && gases.o2 !== '—') prev.o2 = gases.o2;
-        if (prev.co2 === '—' && gases.co2 !== '—') prev.co2 = gases.co2;
-        if (prev.cbmVent === '—' && cbmVent !== '—') prev.cbmVent = cbmVent;
-      }
+    const registro = {
+      contenedor: b.cntr,
+      linea: lineaUsuario,
+      booking,
+      tempSetPoint,
+      o2: gases.o2,
+      co2: gases.co2,
+      cbmVent,
+      tipo,
+      esCaCold: tipo !== 'NONE',
+      parametros: params.join(' · ') || 'Estándar',
+      archivo: fileName,
+      evidencia: contextoOriginal.trim().slice(0, 480)
+    };
+
+    if (!todosExtraidosMap.has(b.cntr)) {
+      todosExtraidosMap.set(b.cntr, registro);
+    } else {
+      const prev = todosExtraidosMap.get(b.cntr);
+      if (prev.tipo === 'NONE' && tipo !== 'NONE') prev.tipo = tipo;
+      else if (prev.tipo !== 'NONE' && tipo !== 'NONE' && prev.tipo !== tipo) prev.tipo = 'MIXTO';
+      prev.esCaCold = prev.tipo !== 'NONE';
+      if (prev.booking === '—' && booking !== '—') prev.booking = booking;
+      if (prev.tempSetPoint === '—' && tempSetPoint !== '—') prev.tempSetPoint = tempSetPoint;
+      if (prev.o2 === '—' && gases.o2 !== '—') prev.o2 = gases.o2;
+      if (prev.co2 === '—' && gases.co2 !== '—') prev.co2 = gases.co2;
+      if (prev.cbmVent === '—' && cbmVent !== '—') prev.cbmVent = cbmVent;
     }
   }
 
-  return Array.from(encontrados.values());
+  return Array.from(todosExtraidosMap.values());
 }
 
 function dividirEnBloques(texto, tamanoBloque = 24000) {
@@ -1323,29 +1346,25 @@ function dividirEnBloques(texto, tamanoBloque = 24000) {
   return bloques;
 }
 
-async function analizarConGeminiSiDisponible(texto, fileName, lineaUsuario) {
+async function refinarClasificacionConGemini(texto, fileName, extraidosBase) {
   const apiKey = document.getElementById('geminiApiKey').value.trim();
   const usarIA = document.getElementById('chkUsarIA').checked;
-  const baseHeuristic = analizarHeuristicamente(texto, fileName, lineaUsuario);
+  if (!apiKey || !usarIA || !extraidosBase.length) return extraidosBase;
 
-  if (!apiKey || !usarIA) return baseHeuristic;
-
-  const mapa = new Map(baseHeuristic.map(x => [x.contenedor, x]));
+  const mapa = new Map(extraidosBase.map(x => [x.contenedor, { ...x }]));
   const bloques = dividirEnBloques(texto, 24000);
 
   for (let b = 0; b < bloques.length; b++) {
     try {
-      const prompt = `Analiza este fragmento (${b + 1}/${bloques.length}) de manifiesto ("${fileName}").
-Extrae ÚNICAMENTE los contenedores que realmente tengan Atmósfera Controlada (CA) y/o Cold Treatment (COLD).
-Devuelve un JSON array de objetos con:
+      const prompt = `Revisa este fragmento (${b + 1}/${bloques.length}) de "${fileName}".
+Para cada contenedor detectado, devuelve un JSON array con:
 - "contenedor": string ISO (ej. "BMOU9869609")
 - "booking": booking o B/L si aparece, o "—"
-- "tempSetPoint": temperatura o set point (ej. "-1.5°C"), o "—"
-- "o2": porcentaje O2 (ej. "3%"), o "—"
-- "co2": porcentaje CO2 (ej. "5%"), o "—"
-- "cbmVent": CBM o ventilación (ej. "Closed" o "25 cbm/h"), o "—"
-- "tipo": "CA" | "COLD" | "MIXTO"
-- "evidencia": fragmento corto del texto
+- "tempSetPoint": temperatura o set point, o "—"
+- "o2": O2 si aparece, o "—"
+- "co2": CO2 si aparece, o "—"
+- "cbmVent": CBM o ventilación (ej. "Closed", "Open", "25 cbm/h", "STARCOOL", "OFF"), o "—"
+- "tipo": "CA" | "COLD" | "MIXTO" | "NONE" (solo "CA" si tiene gases reales CO2/O2 o STARCOOL/EXTRA FRESH; solo "COLD" si tiene Cold Treatment / cuarentena en frío; "MIXTO" si ambos; "NONE" si no es CA ni COLD)
 
 Texto:
 ${bloques[b]}`;
@@ -1367,38 +1386,22 @@ ${bloques[b]}`;
 
       for (const item of parsed) {
         const cntr = String(item.contenedor || '').replace(/[^A-Z0-9]/gi, '').toUpperCase();
-        if (!/^[A-Z]{4}\d{7}$/.test(cntr)) continue;
-        let tipo = String(item.tipo || '').toUpperCase();
-        if (!['CA', 'COLD', 'MIXTO'].includes(tipo)) continue;
+        if (!/^[A-Z]{4}\d{7}$/.test(cntr) || !mapa.has(cntr)) continue;
+        const prev = mapa.get(cntr);
+        if (item.booking && item.booking !== '—' && prev.booking === '—') prev.booking = String(item.booking).trim();
+        if (item.tempSetPoint && item.tempSetPoint !== '—' && prev.tempSetPoint === '—') prev.tempSetPoint = String(item.tempSetPoint).trim();
+        if (item.o2 && item.o2 !== '—' && prev.o2 === '—') prev.o2 = String(item.o2).trim();
+        if (item.co2 && item.co2 !== '—' && prev.co2 === '—') prev.co2 = String(item.co2).trim();
+        if (item.cbmVent && item.cbmVent !== '—' && prev.cbmVent === '—') prev.cbmVent = String(item.cbmVent).trim();
 
-        const row = {
-          contenedor: cntr,
-          linea: lineaUsuario,
-          booking: String(item.booking || '—').trim() || '—',
-          tempSetPoint: String(item.tempSetPoint || '—').trim() || '—',
-          o2: String(item.o2 || '—').trim() || '—',
-          co2: String(item.co2 || '—').trim() || '—',
-          cbmVent: String(item.cbmVent || '—').trim() || '—',
-          tipo,
-          parametros: [item.tempSetPoint, item.o2 !== '—' ? `O2 ${item.o2}` : '', item.co2 !== '—' ? `CO2 ${item.co2}` : '', item.cbmVent].filter(x => x && x !== '—').join(' · ') || tipo,
-          archivo: fileName,
-          evidencia: String(item.evidencia || 'Detectado por Gemini AI')
-        };
-
-        if (!mapa.has(cntr)) {
-          mapa.set(cntr, row);
-        } else {
-          const prev = mapa.get(cntr);
-          if (prev.tipo !== tipo) prev.tipo = 'MIXTO';
-          if (prev.booking === '—' && row.booking !== '—') prev.booking = row.booking;
-          if (prev.tempSetPoint === '—' && row.tempSetPoint !== '—') prev.tempSetPoint = row.tempSetPoint;
-          if (prev.o2 === '—' && row.o2 !== '—') prev.o2 = row.o2;
-          if (prev.co2 === '—' && row.co2 !== '—') prev.co2 = row.co2;
-          if (prev.cbmVent === '—' && row.cbmVent !== '—') prev.cbmVent = row.cbmVent;
+        const tipoIA = String(item.tipo || '').toUpperCase();
+        if (['CA', 'COLD', 'MIXTO', 'NONE'].includes(tipoIA)) {
+          prev.tipo = tipoIA;
+          prev.esCaCold = tipoIA !== 'NONE';
         }
       }
     } catch (err) {
-      console.warn(`Gemini AI bloque ${b + 1} fallback a heurística:`, err);
+      console.warn(`Gemini AI bloque ${b + 1} omitido:`, err);
     }
   }
 
@@ -1427,7 +1430,7 @@ async function procesarArchivosSeleccionados(fileList) {
         referencia: nave.referencia
       },
       archivos: [],
-      contenedores: []
+      registros: []
     };
   }
 
@@ -1438,9 +1441,9 @@ async function procesarArchivosSeleccionados(fileList) {
 
   for (let i = 0; i < archivos.length; i++) {
     const file = archivos[i];
-    const pct = Math.round(((i + 0.3) / archivos.length) * 100);
+    const pct = Math.round(((i + 0.25) / archivos.length) * 100);
     barraEl.style.width = `${pct}%`;
-    estadoEl.textContent = `Verificando (${i + 1}/${archivos.length}): ${file.name}...`;
+    estadoEl.textContent = `Paso 1/2 Extrayendo todo (${i + 1}/${archivos.length}): ${file.name}...`;
 
     const texto = await extraerTextoArchivo(file);
     const huella = await calcularHuellaContenido(texto);
@@ -1455,16 +1458,19 @@ async function procesarArchivosSeleccionados(fileList) {
       continue;
     }
 
-    estadoEl.textContent = `Analizando (${i + 1}/${archivos.length}) [${lineaUsuario}]: ${file.name}...`;
-    const detectados = await analizarConGeminiSiDisponible(texto, file.name, lineaUsuario);
+    const baseExtraido = extraerYClasificarArchivo(texto, file.name, lineaUsuario);
+    estadoEl.textContent = `Paso 2/2 Revisando CA/COLD (${i + 1}/${archivos.length}) [${lineaUsuario}]: ${file.name}...`;
+    const revisados = await refinarClasificacionConGemini(texto, file.name, baseExtraido);
 
     let agregadosEnArchivo = 0;
-    for (const item of detectados) {
-      const yaExiste = bucket.contenedores.some(
-        c => c.contenedor === item.contenedor && c.archivo === item.archivo && c.tipo === item.tipo
+    let caColdEnArchivo = 0;
+
+    for (const item of revisados) {
+      const yaExiste = bucket.registros.some(
+        c => c.contenedor === item.contenedor && c.archivo === item.archivo
       );
       if (!yaExiste) {
-        bucket.contenedores.push({
+        bucket.registros.push({
           ...item,
           nave: nave.vesselName,
           viaje: nave.viaje,
@@ -1473,6 +1479,7 @@ async function procesarArchivosSeleccionados(fileList) {
           fechaCarga: new Date().toISOString()
         });
         agregadosEnArchivo++;
+        if (item.esCaCold) caColdEnArchivo++;
       }
     }
 
@@ -1481,8 +1488,8 @@ async function procesarArchivosSeleccionados(fileList) {
       linea: lineaUsuario,
       tamano: file.size,
       hash: huella,
-      detectados: detectados.length,
-      agregados: agregadosEnArchivo,
+      totalExtraidos: agregadosEnArchivo,
+      totalCaCold: caColdEnArchivo,
       hora: new Date().toLocaleTimeString('es-EC', { hour: '2-digit', minute: '2-digit' })
     });
 
@@ -1498,7 +1505,7 @@ async function procesarArchivosSeleccionados(fileList) {
     estadoEl.textContent = `Omitido duplicado (${omitidosPorDuplicado.length}) · Nuevos: ${procesadosNuevos}`;
     alert(`Se omitió la carga porque el archivo ya fue subido previamente con los mismos datos:\n\n• ${omitidosPorDuplicado.join('\n• ')}`);
   } else {
-    estadoEl.textContent = `Completado · ${procesadosNuevos} archivo(s) [${lineaUsuario}]`;
+    estadoEl.textContent = `Listo · ${procesadosNuevos} archivo(s) [${lineaUsuario}]`;
   }
 
   setTimeout(() => { barraEl.style.width = '0%'; }, 1400);
@@ -1508,17 +1515,17 @@ async function procesarArchivosSeleccionados(fileList) {
 function limpiarDatosNaveActual() {
   const nave = obtenerNaveActiva();
   if (!nave || !ACUMULADO_POR_NAVE[nave._key]) return;
-  if (!confirm(`¿Borrar todos los manifiestos y contenedores CA/COLD acumulados para ${nave.vesselName}?`)) return;
+  if (!confirm(`¿Borrar todos los archivos y registros cargados para ${nave.vesselName}?`)) return;
   delete ACUMULADO_POR_NAVE[nave._key];
   guardarEstado();
   renderizarTodo('');
 }
 
-function obtenerContenedoresScope() {
+function obtenerRegistrosScope() {
   const soloActiva = document.getElementById('chkSoloNaveActiva').checked;
   const nave = obtenerNaveActiva();
-  if (soloActiva && nave) return (ACUMULADO_POR_NAVE[nave._key]?.contenedores || []);
-  return Object.values(ACUMULADO_POR_NAVE).flatMap(b => b.contenedores || []);
+  if (soloActiva && nave) return (ACUMULADO_POR_NAVE[nave._key]?.registros || []);
+  return Object.values(ACUMULADO_POR_NAVE).flatMap(b => b.registros || []);
 }
 
 function renderizarTodo(archivoAEnfocar = '') {
@@ -1529,22 +1536,24 @@ function renderizarTodo(archivoAEnfocar = '') {
   document.getElementById('conteoArchivosNave').textContent = archivosList.length;
   const listaEl = document.getElementById('listaArchivosNave');
   if (!archivosList.length) {
-    listaEl.innerHTML = '<p class="text-slate-400 italic">Aún no se han cargado manifiestos para esta nave.</p>';
+    listaEl.innerHTML = '<p class="text-slate-400 italic">Aún no se han cargado archivos para esta nave.</p>';
   } else {
     listaEl.innerHTML = archivosList.map(a => `
-      <button type="button" onclick="seleccionarPdfEnInspector(${JSON.stringify(a.nombre)})"
+      <button type="button" onclick="seleccionarArchivoEnInspector(${JSON.stringify(a.nombre)})"
         class="w-full flex items-center justify-between bg-slate-50 hover:bg-cyan-50 border border-slate-200/70 rounded px-2.5 py-1 gap-2 text-left cursor-pointer">
         <span class="font-medium text-slate-700 truncate" title="${a.nombre}">📄 ${a.nombre}</span>
         <span class="px-1.5 py-0.5 rounded bg-slate-200 text-slate-800 font-bold text-[10px] shrink-0">${a.linea || 'SIN_ASIGNAR'}</span>
-        <span class="text-[11px] text-cyan-800 font-semibold shrink-0">${a.agregados} und (${a.hora})</span>
+        <span class="text-[11px] text-cyan-800 font-semibold shrink-0">${a.totalExtraidos} und (${a.totalCaCold} CA/COLD)</span>
       </button>
     `).join('');
   }
 
-  const scope = obtenerContenedoresScope();
-  const totalCA = scope.filter(c => c.tipo === 'CA').length;
-  const totalCOLD = scope.filter(c => c.tipo === 'COLD').length;
-  const totalMIX = scope.filter(c => c.tipo === 'MIXTO').length;
+  const scope = obtenerRegistrosScope();
+  const soloCaCold = scope.filter(c => c.esCaCold);
+
+  const totalCA = soloCaCold.filter(c => c.tipo === 'CA').length;
+  const totalCOLD = soloCaCold.filter(c => c.tipo === 'COLD').length;
+  const totalMIX = soloCaCold.filter(c => c.tipo === 'MIXTO').length;
 
   document.getElementById('kpiTotalCA').textContent = totalCA;
   document.getElementById('kpiTotalCOLD').textContent = totalCOLD;
@@ -1552,11 +1561,11 @@ function renderizarTodo(archivoAEnfocar = '') {
 
   const soloActiva = document.getElementById('chkSoloNaveActiva').checked;
   document.getElementById('subtituloAcumulado').textContent = soloActiva && nave
-    ? `Nave activa: ${nave.vesselName} (${nave.viaje || '—'})`
-    : 'Mostrando todas las naves acumuladas';
+    ? `Nave activa: ${nave.vesselName} (${nave.viaje || '—'}) · ${scope.length} extraídos / ${soloCaCold.length} CA-COLD`
+    : `Todas las naves · ${scope.length} extraídos / ${soloCaCold.length} CA-COLD`;
 
   const porLinea = new Map();
-  for (const c of scope) {
+  for (const c of soloCaCold) {
     const lin = c.linea || 'SIN_ASIGNAR';
     if (!porLinea.has(lin)) {
       porLinea.set(lin, { linea: lin, naves: new Set(), ca: 0, cold: 0, mix: 0, archivos: new Set() });
@@ -1573,7 +1582,7 @@ function renderizarTodo(archivoAEnfocar = '') {
   const filasLinea = Array.from(porLinea.values()).sort((a, b) => (b.ca + b.cold + b.mix) - (a.ca + a.cold + a.mix));
 
   if (!filasLinea.length) {
-    tbodyLinea.innerHTML = '<tr><td colspan="7" class="py-6 text-center text-slate-400">Sin contenedores CA o COLD registrados aún.</td></tr>';
+    tbodyLinea.innerHTML = '<tr><td colspan="7" class="py-6 text-center text-slate-400">Sin contenedores CA o COLD detectados tras la revisión.</td></tr>';
   } else {
     tbodyLinea.innerHTML = filasLinea.map(r => {
       const est = ESTILO_LINEA[r.linea] || { bg: '#e2e8f0', fg: '#0f172a' };
@@ -1590,34 +1599,40 @@ function renderizarTodo(archivoAEnfocar = '') {
     }).join('');
   }
 
-  const selPdf = document.getElementById('filtroPdfInspector');
-  const valorActualPdf = archivoAEnfocar || selPdf.value;
-  const pdfsUnicos = Array.from(new Set(scope.map(c => c.archivo).filter(Boolean)));
-  selPdf.innerHTML = '<option value="">Todos los PDFs / Archivos (' + pdfsUnicos.length + ')</option>' +
-    pdfsUnicos.map(p => `<option value="${p}">${p}</option>`).join('');
-  if (valorActualPdf && pdfsUnicos.includes(valorActualPdf)) {
-    selPdf.value = valorActualPdf;
+  const selArch = document.getElementById('filtroArchivoInspector');
+  const valorActualArch = archivoAEnfocar || selArch.value;
+  const archivosUnicos = Array.from(new Set(scope.map(c => c.archivo).filter(Boolean)));
+  selArch.innerHTML = `<option value="">Todos los archivos cargados (${archivosUnicos.length})</option>` +
+    archivosUnicos.map(p => `<option value="${p}">${p}</option>`).join('');
+  if (valorActualArch && archivosUnicos.includes(valorActualArch)) {
+    selArch.value = valorActualArch;
   }
 
-  renderizarInspectorPdf();
+  renderizarInspectorArchivo();
 }
 
-function seleccionarPdfEnInspector(nombreArchivo) {
-  const selPdf = document.getElementById('filtroPdfInspector');
-  selPdf.value = nombreArchivo;
-  renderizarInspectorPdf();
-  selPdf.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+function seleccionarArchivoEnInspector(nombreArchivo) {
+  const selArch = document.getElementById('filtroArchivoInspector');
+  selArch.value = nombreArchivo;
+  renderizarInspectorArchivo();
+  selArch.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
 }
 
-function renderizarInspectorPdf() {
-  const scope = obtenerContenedoresScope();
-  const pdfSel = document.getElementById('filtroPdfInspector').value;
-  const tipoFiltro = document.getElementById('filtroTipoInspector').value;
-  const q = document.getElementById('buscarInspectorPdf').value.toUpperCase().trim();
+function renderizarInspectorArchivo() {
+  const scope = obtenerRegistrosScope();
+  const archSel = document.getElementById('filtroArchivoInspector').value;
+  const estadoCaCold = document.getElementById('filtroEstadoCaCold').value;
+  const q = document.getElementById('buscarInspectorArchivo').value.toUpperCase().trim();
 
   const filtrados = scope.filter(c => {
-    if (pdfSel && c.archivo !== pdfSel) return false;
-    if (tipoFiltro !== 'ALL' && c.tipo !== tipoFiltro) return false;
+    if (archSel && c.archivo !== archSel) return false;
+
+    if (estadoCaCold === 'SOLO_CA_COLD' && !c.esCaCold) return false;
+    if (estadoCaCold === 'CA' && c.tipo !== 'CA') return false;
+    if (estadoCaCold === 'COLD' && c.tipo !== 'COLD') return false;
+    if (estadoCaCold === 'MIXTO' && c.tipo !== 'MIXTO') return false;
+    if (estadoCaCold === 'SIN_CA_COLD' && c.esCaCold) return false;
+
     if (q) {
       const hay = `${c.archivo} ${c.linea} ${c.booking} ${c.contenedor} ${c.tempSetPoint} ${c.o2} ${c.co2} ${c.cbmVent} ${c.tipo}`.toUpperCase();
       if (!hay.includes(q)) return false;
@@ -1625,20 +1640,23 @@ function renderizarInspectorPdf() {
     return true;
   });
 
-  document.getElementById('contadorInspectorPdf').textContent = `${filtrados.length} registro(s)`;
+  document.getElementById('contadorInspectorArchivo').textContent = `${filtrados.length} registro(s)`;
 
-  const tbody = document.getElementById('cuerpoInspectorPdf');
+  const tbody = document.getElementById('cuerpoInspectorArchivo');
   if (!filtrados.length) {
     tbody.innerHTML = '<tr><td colspan="10" class="py-8 text-center text-slate-400 font-sans">No hay registros para mostrar con el filtro actual.</td></tr>';
     return;
   }
 
   tbody.innerHTML = filtrados.map(c => {
-    const badge = c.tipo === 'CA'
-      ? '<span class="px-2 py-0.5 rounded bg-teal-100 text-teal-800 font-sans font-bold text-[11px]">CA</span>'
-      : c.tipo === 'COLD'
-      ? '<span class="px-2 py-0.5 rounded bg-indigo-100 text-indigo-800 font-sans font-bold text-[11px]">COLD</span>'
-      : '<span class="px-2 py-0.5 rounded bg-amber-100 text-amber-800 font-sans font-bold text-[11px]">CA + COLD</span>';
+    let badge = '<span class="px-2 py-0.5 rounded bg-slate-100 text-slate-600 font-sans font-semibold text-[11px]">No CA/COLD</span>';
+    if (c.tipo === 'CA') {
+      badge = '<span class="px-2 py-0.5 rounded bg-teal-100 text-teal-800 font-sans font-bold text-[11px]">CA</span>';
+    } else if (c.tipo === 'COLD') {
+      badge = '<span class="px-2 py-0.5 rounded bg-indigo-100 text-indigo-800 font-sans font-bold text-[11px]">COLD</span>';
+    } else if (c.tipo === 'MIXTO') {
+      badge = '<span class="px-2 py-0.5 rounded bg-amber-100 text-amber-800 font-sans font-bold text-[11px]">CA + COLD</span>';
+    }
 
     return `<tr class="hover:bg-slate-50">
       <td class="py-2 px-2.5 font-sans text-slate-700 max-w-[180px] truncate" title="${c.archivo}">${c.archivo}</td>
@@ -1661,7 +1679,7 @@ function renderizarInspectorPdf() {
 }
 
 function abrirEvidencia(cntr, archivo, evidencia) {
-  document.getElementById('tituloModalEvidencia').textContent = `Evidencia en PDF · ${cntr}`;
+  document.getElementById('tituloModalEvidencia').textContent = `Evidencia Extraída · ${cntr}`;
   document.getElementById('contenidoModalEvidencia').innerHTML = `
     <div class="text-slate-500">Archivo: <strong class="text-slate-800">${archivo}</strong></div>
     <pre class="bg-slate-900 text-emerald-300 p-3 rounded-lg whitespace-pre-wrap font-mono text-[11px] mt-2">${evidencia || 'Sin extracto textual disponible.'}</pre>
@@ -1678,33 +1696,33 @@ function cerrarModalEvidencia() {
 }
 
 function exportarExcel() {
-  const datos = obtenerContenedoresScope();
-  if (!datos.length) { alert('No hay contenedores para exportar.'); return; }
+  const datos = obtenerRegistrosScope();
+  if (!datos.length) { alert('No hay registros para exportar.'); return; }
   const rows = datos.map(d => ({
-    Archivo_PDF: d.archivo,
+    Archivo: d.archivo,
     Linea_Asignada_Usuario: d.linea,
-    Booking: d.booking,
+    Booking_BL: d.booking,
     Contenedor: d.contenedor,
-    Temp_Set_Point: d.tempSetPoint,
+    Set_Point_Temp: d.tempSetPoint,
     O2: d.o2,
     CO2: d.co2,
     CBM_Ventilacion: d.cbmVent,
-    Clasificacion: d.tipo,
+    Revision_CA_COLD: d.tipo,
     Nave: d.nave,
     Viaje: d.viaje
   }));
   const ws = XLSX.utils.json_to_sheet(rows);
   const wb = XLSX.utils.book_new();
-  XLSX.utils.book_append_sheet(wb, ws, 'Inspector_PDF_CA_COLD');
+  XLSX.utils.book_append_sheet(wb, ws, 'Extraido_Y_CA_COLD');
   const nave = obtenerNaveActiva();
   const sufijo = nave ? nave.vesselName.replace(/\s+/g, '_') : 'manifiestos';
-  XLSX.writeFile(wb, `ReeferScan_${sufijo}_Inspector_PDF.xlsx`);
+  XLSX.writeFile(wb, `ReeferScan_${sufijo}_Completo.xlsx`);
 }
 
 function exportarCSV() {
-  const datos = obtenerContenedoresScope();
-  if (!datos.length) { alert('No hay contenedores para exportar.'); return; }
-  const headers = ['Archivo_PDF', 'Linea_Asignada_Usuario', 'Booking', 'Contenedor', 'Temp_Set_Point', 'O2', 'CO2', 'CBM_Ventilacion', 'Clasificacion', 'Nave', 'Viaje'];
+  const datos = obtenerRegistrosScope();
+  if (!datos.length) { alert('No hay registros para exportar.'); return; }
+  const headers = ['Archivo', 'Linea_Asignada_Usuario', 'Booking_BL', 'Contenedor', 'Set_Point_Temp', 'O2', 'CO2', 'CBM_Ventilacion', 'Revision_CA_COLD', 'Nave', 'Viaje'];
   const lines = [headers.join(',')];
   for (const d of datos) {
     const vals = [d.archivo, d.linea, d.booking, d.contenedor, d.tempSetPoint, d.o2, d.co2, d.cbmVent, d.tipo, d.nave, d.viaje]
@@ -1715,7 +1733,7 @@ function exportarCSV() {
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
-  a.download = 'ReeferScan_Inspector_PDF.csv';
+  a.download = 'ReeferScan_Completo_CA_COLD.csv';
   a.click();
   URL.revokeObjectURL(url);
 }
@@ -1730,7 +1748,7 @@ async function enviarConsultaCopiloto(ev) {
   const chat = document.getElementById('chatCopiloto');
   chat.innerHTML += `<div class="bg-blue-600 text-white rounded-lg p-2.5 ml-6">${pregunta}</div>`;
 
-  const scope = obtenerContenedoresScope();
+  const scope = obtenerRegistrosScope();
   const porArchivo = {};
   for (const c of scope) {
     const fn = c.archivo || 'SIN_ARCHIVO';
@@ -1757,7 +1775,7 @@ async function enviarConsultaCopiloto(ev) {
         body: JSON.stringify({
           contents: [{
             parts: [{
-              text: `Eres un asistente experto en logística reefer portuaria. Responde de forma breve y clara en español basándote en los datos extraídos por archivo:\n${JSON.stringify(porArchivo, null, 2)}\n\nPregunta: ${pregunta}`
+              text: `Eres un asistente experto en logística reefer portuaria. Responde de forma breve y clara en español basándote en los datos extraídos por archivo y revisados para CA/COLD:\n${JSON.stringify(porArchivo, null, 2)}\n\nPregunta: ${pregunta}`
             }]
           }]
         })
@@ -1771,11 +1789,11 @@ async function enviarConsultaCopiloto(ev) {
 
   if (!respuestaTexto) {
     if (!scope.length) {
-      respuestaTexto = 'Todavía no hay PDFs cargados en la vista actual.';
+      respuestaTexto = 'Todavía no hay archivos cargados en la vista actual.';
     } else {
       respuestaTexto = Object.entries(porArchivo).map(([fn, arr]) =>
-        `<strong>${fn}</strong> (${arr.length} und): ` +
-        arr.slice(0, 4).map(x => `${x.contenedor} [BK:${x.booking} | ${x.tempSetPoint} | O2:${x.o2} CO2:${x.co2} | ${x.cbmVent}]`).join(' · ')
+        `<strong>${fn}</strong> (${arr.length} extraídos): ` +
+        arr.slice(0, 4).map(x => `${x.contenedor} [BK:${x.booking} | ${x.tempSetPoint} | O2:${x.o2} CO2:${x.co2} | ${x.cbmVent} → ${x.tipo}]`).join(' · ')
       ).join('<br>');
     }
   }
