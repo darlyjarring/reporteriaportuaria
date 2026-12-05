@@ -586,7 +586,7 @@ if (window.pdfjsLib) {
   pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
 }
 
-const STORAGE_KEY_MANIFIESTOS = 'reeferscan_acumulado_v7';
+const STORAGE_KEY_MANIFIESTOS = 'reeferscan_acumulado_v8';
 const STORAGE_KEY_APIKEY = 'reeferscan_gemini_key_v1';
 
 let NAVES_DATA = [];
@@ -1033,10 +1033,6 @@ async function calcularHuellaContenido(textoNormalizado) {
   return 'H_' + hash + '_' + clean.length;
 }
 
-/**
- * Extrae el texto del PDF agrupando espacialmente por bloque de contenedor
- * (evita que B/L, CMH y gases STARCOOL de la fila inferior se mezclen con otro contenedor).
- */
 async function extraerTextoArchivo(file) {
   const nombre = file.name.toLowerCase();
   if (nombre.endsWith('.pdf')) {
@@ -1055,7 +1051,6 @@ async function extraerTextoArchivo(file) {
           str: it.str.trim()
         }));
 
-      // Detectar cada contenedor en esta página con su coordenada (x, y)
       const cntrAnchors = [];
       for (const it of items) {
         const m = it.str.match(/\b([A-Z]{4})\s*-?\s*(\d{7})\b/);
@@ -1068,7 +1063,6 @@ async function extraerTextoArchivo(file) {
         }
       }
 
-      // Ordenar contenedores de arriba hacia abajo (Y descendente) y luego izquierda a derecha
       cntrAnchors.sort((a, b) => (Math.abs(b.y - a.y) > 8 ? b.y - a.y : a.x - b.x));
 
       if (cntrAnchors.length > 0) {
@@ -1079,25 +1073,21 @@ async function extraerTextoArchivo(file) {
           const prev = idx > 0 ? cntrAnchors[idx - 1] : null;
           const next = idx + 1 < cntrAnchors.length ? cntrAnchors[idx + 1] : null;
 
-          // Límite superior e inferior de la banda vertical de este contenedor
           const yTop = prev && Math.abs(prev.y - curr.y) > 8
             ? (prev.y + curr.y) / 2
             : curr.y + 14;
           const yBottom = next && Math.abs(curr.y - next.y) > 8
             ? (curr.y + next.y) / 2
-            : curr.y - 34;
+            : curr.y - 36;
 
-          // Filtrar ítems que caen dentro de la banda vertical de este registro
           const bandItems = items.filter(it => {
             if (it.y > yTop || it.y < yBottom) return false;
-            // Excluir encabezados de tabla
             if (/^(Container\s*No\.|B\/L\s*No\.|G\.Wgt\.|Temp\.|Vent\.|Humidity|R\/F\s*Plug|Stowage|Operator|Commodity|Remark|POL\s+|POD\s+|DP\s+WORLD|OCEAN\s+NETWORK|REEFER\s+CARGO)/i.test(it.str)) {
               return false;
             }
             return true;
           });
 
-          // Ordenar dentro del bloque: primero fila superior vs inferior (Y descendente), luego X ascendente
           bandItems.sort((a, b) => (Math.abs(b.y - a.y) > 4 ? b.y - a.y : a.x - b.x));
           const textoRegistro = bandItems.map(i => i.str).join(' | ');
           lineasPagina.push(`[REGISTRO_PDF] ${textoRegistro}`);
@@ -1162,11 +1152,9 @@ function normalizarTextoBusqueda(str) {
 }
 
 function extraerBookingEnBloque(texto, lineas, lineIdx) {
-  // 1) Etiqueta explícita Shipment No / Booking / B/L
   const mExplicit = texto.match(/\b(?:SHIPMENT(?:\s*(?:NO\.?|#|NUMBER))?|BOOKING(?:\s*(?:NO\.?|#|NUMBER|REF))?|B\/L(?:\s*(?:NO\.?|#))?|BK[GN]?)\s*[:#-]?\s*([A-Z0-9]{5,18})\b/i);
   if (mExplicit) return mExplicit[1].toUpperCase();
 
-  // 2) Código alfanumérico de booking/BL (ej. GYEG28731800, GYEG30459800) dentro del bloque del contenedor
   const tokensBloque = texto.match(/\b[A-Z]{2,6}\d{6,13}\b/g) || [];
   for (const tk of tokensBloque) {
     if (!/^[A-Z]{4}\d{7}$/.test(tk)) {
@@ -1174,7 +1162,6 @@ function extraerBookingEnBloque(texto, lineas, lineIdx) {
     }
   }
 
-  // 3) Si no es [REGISTRO_PDF], revisar líneas vecinas en Excel/texto plano
   if (!texto.includes('[REGISTRO_PDF]')) {
     for (let offset = -1; offset <= 2; offset++) {
       const idx = lineIdx + offset;
@@ -1188,7 +1175,6 @@ function extraerBookingEnBloque(texto, lineas, lineIdx) {
     }
   }
 
-  // 4) Booking puramente numérico al inicio de la fila o de 9 dígitos (Shipment No)
   const celdas = texto.split('|').map(s => s.trim()).filter(Boolean);
   for (let i = 0; i < celdas.length; i++) {
     if (/^[A-Z]{4}\s*-?\s*\d{7}$/i.test(celdas[i])) {
@@ -1219,7 +1205,6 @@ function extraerTemperaturaBloque(texto) {
     .replace(/\s+/g, ' ')
     .trim();
 
-  // Condición específica cuando el bloque contiene PLUS o MINUS:
   const mAreaSigno = plano.match(/\b(PLUS|MINUS)\s*([+-]?\d{1,2})(?:\s*\.\s*|\s+)(\d{1,2})?\s*°?\s*([CF])?\b/i);
   if (mAreaSigno) {
     const pref = mAreaSigno[1].toUpperCase();
@@ -1243,28 +1228,24 @@ function extraerTemperaturaBloque(texto) {
     return normalizarTempDecimal(`${signo}${numBase}`, unidad);
   }
 
-  // Etiquetas explícitas SET PT / SETPOINT / TEMP
   const mSetPt = plano.match(/\b(?:SET\s*PT|SETPOINT|TEMP(?:ERATURE)?(?:\s*DEG\s*C)?|TMP)\s*[:=]?\s*([+-]?\d{1,2}(?:[.,]\d{1,2})?)\s*°?\s*([CF])?\b/i);
   if (mSetPt) {
     const unit = mSetPt[2] ? `°${mSetPt[2].toUpperCase()}` : '°C';
     return normalizarTempDecimal(mSetPt[1], unit);
   }
 
-  // Decimal pegado a C (ej. ".00C", "13.70C")
   const mTempC = plano.match(/(?:^|\s)([+-]?\d{0,2}\.\d{1,2})\s*°?\s*C\b/i);
   if (mTempC) {
     const num = mTempC[1].startsWith('.') ? `0${mTempC[1]}` : mTempC[1];
     return normalizarTempDecimal(num, '°C');
   }
 
-  // Temperatura estándar con °C o °F (prioriza °C si existe)
   const mTempCel = plano.match(/([+-]?\d{1,2}(?:[.,]\d{1,2})?)\s*°?\s*C\b/i);
   if (mTempCel) return normalizarTempDecimal(mTempCel[1], '°C');
 
   const mNormal = plano.match(/([+-]?\d{1,2}(?:[.,]\d{1,2})?)\s*°?\s*([CF])\b/i);
   if (mNormal) return normalizarTempDecimal(mNormal[1], `°${mNormal[2].toUpperCase()}`);
 
-  // Temperatura decimal en manifiestos tabulares tipo "14.00 | CLOSED"
   const sinBooking9 = plano.replace(/\b\d{9}\b/g, ' ');
   const mDecTemp = sinBooking9.match(/(?:^|\s)([+-]?\d{1,2}\.\d{2})(?=\s+(?:CLOSED|OPEN|\d{1,2}\.\d{2}|OFF)\b)/i);
   if (mDecTemp) {
@@ -1279,24 +1260,17 @@ function extraerGasesDetallados(texto) {
   let co2 = null;
   let tieneGasesCA = false;
 
-  // STARCOOL con CO2 y O2/02 (ej. "STARCOOL / 14.0 / CO2 5% AND 02 3%")
-  const mStarcool = texto.match(/STARCOOL[^\n|]{0,75}?CO2\s*(\d{1,2}(?:[.,]\d+)?)\s*%[\s\S]{0,25}?(?:O2|02)\s*(\d{1,2}(?:[.,]\d+)?)\s*%/i);
-  if (mStarcool) {
-    co2 = mStarcool[1].replace(',', '.');
-    o2 = mStarcool[2].replace(',', '.');
-    if (parseFloat(co2) > 0 || parseFloat(o2) > 0) tieneGasesCA = true;
-  }
-
-  // Columnas o etiquetas CO2 / O2 / 02
   const colCo2 = texto.match(/\bCO2\s*%?\s*[:=]?\s*(\d{1,2}(?:[.,]\d{1,2})?)\s*%?/i);
   const colO2 = texto.match(/\b(?:O2|02)\s*%?\s*[:=]?\s*(\d{1,2}(?:[.,]\d{1,2})?)\s*%?/i);
-  if (colCo2 && !co2) co2 = colCo2[1].replace(',', '.');
-  if (colO2 && !o2) o2 = colO2[1].replace(',', '.');
-  if ((colCo2 && parseFloat(colCo2[1].replace(',', '.')) > 0) || (colO2 && parseFloat(colO2[1].replace(',', '.')) > 0)) {
-    tieneGasesCA = true;
+  if (colCo2) {
+    co2 = colCo2[1].replace(',', '.');
+    if (parseFloat(co2) > 0) tieneGasesCA = true;
+  }
+  if (colO2) {
+    o2 = colO2[1].replace(',', '.');
+    if (parseFloat(o2) > 0) tieneGasesCA = true;
   }
 
-  // Formato con % (ej. Closed 5% 3% o 5% 3%)
   const mPctPair = texto.match(/\b(\d{1,2}(?:[.,]\d+)?)\s*%\s+[\s|]*(\d{1,2}(?:[.,]\d+)?)\s*%/);
   if (mPctPair) {
     if (!co2) co2 = mPctPair[1].replace(',', '.');
@@ -1306,7 +1280,6 @@ function extraerGasesDetallados(texto) {
     }
   }
 
-  // Formato OFF con gases (ej. OFF | 5.00 | 4.00 | CLOSED)
   const mOffGases = texto.match(/\bOFF\b[\s|]+([0-5]\.\d{1,2})[\s|]+([0-9]\.\d{1,2})(?=\s*\||\s+(?:CLOSED|OPEN|YES|NO)\b)/i);
   if (mOffGases) {
     if (!o2) o2 = mOffGases[1].replace(',', '.');
@@ -1318,18 +1291,14 @@ function extraerGasesDetallados(texto) {
 
   return {
     tieneGasesCA,
-    o2: o2 ? `${Number(o2)}%` : '—',
-    co2: co2 ? `${Number(co2)}%` : '—'
+    o2: o2 !== null ? `${Number(o2)}%` : '—',
+    co2: co2 !== null ? `${Number(co2)}%` : '—'
   };
 }
 
 function extraerCbmVentilacion(texto) {
   const hallazgos = [];
 
-  if (/\bSTARCOOL\b/i.test(texto)) hallazgos.push('STARCOOL');
-  if (/\bOFF\b/i.test(texto)) hallazgos.push('OFF');
-
-  // 1) Unidad explícita de caudal (0 CMH, 30 CMH, 25 CMH, 15 CMH, 30 cbm/h, 0 cbm)
   const mCbm = texto.match(/\b(\d{1,3}(?:[.,]\d+)?)\s*(cbm\/h|m3\/h|cmh|cbm)\b/i);
   if (mCbm) {
     const num = mCbm[1].replace(',', '.');
@@ -1337,25 +1306,25 @@ function extraerCbmVentilacion(texto) {
     const unitFmt = unitRaw === 'CBM/H' ? 'cbm/h' : unitRaw;
     hallazgos.push(`${num} ${unitFmt}`);
   } else {
-    // 2) Valor numérico tras CF (ej. "CF | 30" o "CF 25")
     const mTrasCF = texto.match(/\bCF\b[\s|]+(\d{1,3})(?=[\s|]|$)/i);
     if (mTrasCF) {
       hallazgos.push(`${mTrasCF[1]} cbm/h`);
     }
   }
 
-  // 3) Ventila con porcentaje o estado
+  if (/\bSTARCOOL\b/i.test(texto)) hallazgos.push('STARCOOL');
+  if (/\bOFF\b/i.test(texto)) hallazgos.push('OFF');
+
   const mVent = texto.match(/\b(?:VENT(?:ILATION)?|AIR\s*EXCHANGE)\s*[:=]?\s*(\d{1,3}(?:[.,]\d+)?\s*%|\b(?:CLOSED|OPEN)\b)/i);
   if (mVent) {
     const val = mVent[1].trim();
     if (/^(CLOSED|OPEN)$/i.test(val)) {
-      hallazgos.push(val.toUpperCase());
+      if (!hallazgos.includes(val.toUpperCase())) hallazgos.push(val.toUpperCase());
     } else {
       hallazgos.push(`Vent ${val}`);
     }
   }
 
-  // 4) Estado OPEN / CLOSED suelto en otra columna
   const mEstado = texto.match(/\b(CLOSED|OPEN)\b/i);
   if (mEstado && !hallazgos.some(h => h.toUpperCase().includes(mEstado[1].toUpperCase()))) {
     hallazgos.push(mEstado[1].toUpperCase());
@@ -1372,7 +1341,6 @@ function construirBloquesPorContenedor(lineas) {
   const regexContenedor = /\b([A-Z]{4})\s*-?\s*(\d{7})\b/g;
   const bloques = [];
 
-  // Si las líneas ya vienen pre-agrupadas por registro espacial de PDF ([REGISTRO_PDF])
   const hayRegistrosPdf = lineas.some(l => l.startsWith('[REGISTRO_PDF]'));
   if (hayRegistrosPdf) {
     for (let i = 0; i < lineas.length; i++) {
@@ -1392,7 +1360,6 @@ function construirBloquesPorContenedor(lineas) {
     if (bloques.length > 0) return bloques;
   }
 
-  // Fallback para Excel / CSV / texto plano
   const apariciones = [];
   for (let i = 0; i < lineas.length; i++) {
     const linea = lineas[i] || '';
@@ -1438,11 +1405,6 @@ function construirBloquesPorContenedor(lineas) {
   return bloques;
 }
 
-/**
- * ETAPA 1: Extrae TODOS los registros de un archivo con Booking/B·L, Contenedor,
- * Set Point/Temp, O2, CO2 y CBM/Ventilación.
- * ETAPA 2: Clasifica cada registro en CA, COLD, MIXTO o NONE.
- */
 function extraerYClasificarArchivo(texto, fileName, lineaUsuario) {
   const lineas = texto.split(/\r?\n/);
   const esLoadReeferManifest = /\b(load\s+reefer\s+manifest|shipment\s+no\b.*\btemp\s+deg\s*c)\b/i.test(texto);
@@ -1458,7 +1420,6 @@ function extraerYClasificarArchivo(texto, fileName, lineaUsuario) {
     const contextoLimpio = normalizarTextoBusqueda(contextoOriginal);
     const gases = extraerGasesDetallados(contextoOriginal);
 
-    // Etapa 2: revisión CA / COLD
     const tieneCA = regexCAEtiqueta.test(contextoLimpio) || gases.tieneGasesCA;
     const tieneCOLD = regexCOLDExplicito.test(contextoLimpio) || regexCeldaYesCold.test(contextoOriginal);
 
@@ -1548,7 +1509,7 @@ Para cada contenedor detectado, devuelve un JSON array con:
 - "o2": O2 si aparece, o "—"
 - "co2": CO2 si aparece, o "—"
 - "cbmVent": CBM o ventilación (ej. "0 CMH", "30 CMH", "Closed", "Open", "25 cbm/h", "STARCOOL", "OFF"), o "—"
-- "tipo": "CA" | "COLD" | "MIXTO" | "NONE" (solo "CA" si tiene gases reales CO2/O2 o STARCOOL/EXTRA FRESH; solo "COLD" si tiene Cold Treatment / cuarentena en frío; "MIXTO" si ambos; "NONE" si no es CA ni COLD)
+- "tipo": "CA" | "COLD" | "MIXTO" | "NONE"
 
 Texto:
 ${bloques[b]}`;
