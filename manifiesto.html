@@ -1371,6 +1371,28 @@ function parsearPaginaHapag(items) {
     return `${s}°C`;
   };
 
+  const tieneDatoColdTreatmentEnFila = (filaItems, xCntr, lineaTxt) => {
+    if (/\b(COLD\s*TREATMENT|COLD\s*TRMT|COLD\s*TMT|USDA|APHIS)\b/i.test(lineaTxt)) {
+      return true;
+    }
+    // En el manifiesto HLC, la columna Cold Treatment está entre Temperature y Fresh air supply
+    // (a la derecha de Container No. / 45RT y antes de "cbm/h" o "Closed")
+    if (Array.isArray(filaItems) && filaItems.length > 0) {
+      const ordenados = [...filaItems].sort((a, b) => a.x - b.x);
+      const candidatos = ordenados.filter(it => {
+        if (it.x <= xCntr + 35) return false;
+        const t = String(it.str || '').trim();
+        if (!t) return false;
+        if (/^(45RT|40RH|40RC|20RF|PLUS|MINUS|[+-]?\d+(?:\.\d+)?|O?C|cbm\/h|cbm|\/h|Closed|Open|NONE|FRESH|BANANAS?|PINEAPPLES?|FLOWERS?|PLANTAINS?|HOJAS|CONGELADAS|CLSAI|\[PCE\])$/i.test(t)) {
+          return false;
+        }
+        return true;
+      });
+      if (candidatos.length > 0) return true;
+    }
+    return false;
+  };
+
   for (const line of lines) {
     if (/^(SHIPMENT\s*NO\.?|CONTAINER\s*NO\.?|POD\s*\[SMDG|UNIT\s*TYPE|REEFER\s+MANIFEST|VESSEL\s+LONG\s+NAME|SCHEDULE\s+VOYAGE|DEPARTURE\s+DATE|ARRIVAL\s+DATE|CREATED:|PAGE\s+\d+\s+OF\s+\d+|TOTAL\s+CONTAINERS)/i.test(line)) {
       continue;
@@ -1389,7 +1411,7 @@ function parsearPaginaHapag(items) {
       const filaItems = refCntr ? items.filter(it => Math.abs(it.y - refCntr.y) <= 4.5) : [];
       const xCntr = refCntr ? refCntr.x : 140;
 
-      // 1. Shipment No. (Booking) a la izquierda del contenedor en la misma fila
+      // 1. Shipment No. (Booking)
       let bl = '—';
       const leftNums = filaItems
         .filter(it => it.x < xCntr - 10)
@@ -1398,7 +1420,7 @@ function parsearPaginaHapag(items) {
         .match(/\b\d{6,12}\b/g) || [];
       if (leftNums.length) bl = leftNums[0];
 
-      // 2. Temperatura en la misma fila (ej. PLUS +13.5 C, PLUS +6. 0 C, MINUS -22.0 C)
+      // 2. Temperatura (ej. PLUS +13.3 C, PLUS +13.5 C)
       let temp = '—';
       const mTempCompleta = line.match(/(?:PLUS|MINUS)?\s*([+-]?\d{1,2}(?:\s*\.\s*\d{1,2})?)\s*O?\s*C\b/i);
       if (mTempCompleta) {
@@ -1410,7 +1432,7 @@ function parsearPaginaHapag(items) {
         }
       }
 
-      // 3. Fresh air supply (Ventilación) en la misma fila
+      // 3. Fresh air supply (Ventilación)
       let vent = '—';
       if (/\bCLOSED\b/i.test(line)) {
         vent = 'Closed';
@@ -1432,8 +1454,8 @@ function parsearPaginaHapag(items) {
       const co2 = mCo2 ? `${Number(mCo2[1].replace(',', '.'))}%` : '—';
       const o2 = mO2 ? `${Number(mO2[1].replace(',', '.'))}%` : '—';
 
-      // 5. Cold Treatment / CA
-      const tieneCold = /\b(COLD\s*TREATMENT|COLD\s*TRMT|USDA|APHIS)\b/i.test(line);
+      // 5. Cold Treatment y CA
+      const tieneCold = tieneDatoColdTreatmentEnFila(filaItems, xCntr, line);
       const tieneGas = (parseFloat(co2) > 0) || (parseFloat(o2) > 0);
       const ca = tieneGas || /\b(CA|CONTROLLED\s*ATMOSPHERE)\b/i.test(line);
 
@@ -1452,7 +1474,7 @@ function parsearPaginaHapag(items) {
     } else if (current) {
       current.rawLines.push(line);
 
-      // Continuación de temperatura partida (ej. "0 C" o "OC" tras "PLUS +7.")
+      // Continuación de temperatura partida (ej. "3 C" tras "PLUS +13.")
       if (current.temp === '—') {
         if (tempParcial) {
           const mDec = line.match(/^(\d{1,2})\s*O?\s*C\b/i);
@@ -1507,6 +1529,7 @@ function parsearPaginaHapag(items) {
     return formatearBloqueNormalizado({ ...c, raw: raw + coldTag });
   });
 }
+
  
 function parsearPaginaMaersk(items) {
   const lines = reconstruirLineasPagina(items);
