@@ -1048,8 +1048,9 @@ async function extraerTextoArchivo(file) {
         // Margen de 7pt para mantener en la misma fila celdas ligeramente desfasadas
        // const y = Math.round(item.transform[5] / 7) * 7;
        // En extraerTextoArchivo(): usar margen de 4pt en lugar de 7pt
-const y = Math.round(item.transform[5] / 4) * 4;
-
+//const y = Math.round(item.transform[5] / 4) * 4;
+const y = Math.round(item.transform[5] / 5) * 5;
+       
         if (!filasMap.has(y)) filasMap.set(y, []);
         filasMap.get(y).push({ x: item.transform[4], str: item.str.trim() });
       }
@@ -1325,6 +1326,7 @@ function construirBloquesPorContenedor(lineas) {
   }
   return bloques;
 }
+
 
 /**
  * ETAPA 1: Extrae TODOS los registros de un archivo con Booking/B·L, Contenedor,
