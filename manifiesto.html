@@ -1984,7 +1984,7 @@ function construirBloquesPorContenedor(lineas) {
 function extraerYClasificarArchivo(texto, fileName, lineaUsuario) {
   const lineas = texto.split(/\r?\n/);
   const regexCAEtiqueta = /\b(controlled\s*atmosphere|atmosfera\s*controlada|starcool|everfresh|liventus|maxtend|extra\s*fresh|coa|ca=si)\b/i;
-  const regexCOLDExplicito = /(cold\s*treatmen[t]?|cold\s*trmt|cold\s*tmt|tratamiento\s*(en\s*)?frio|usda\s*cold|aphis|quarantine|cuarentena|pulp\s*probe|in\s*transit\s*cold)/i;
+  const regexCOLDExplicito = /(cold\s*treatmen[t]?|cold\s*trmt|cold\s*tmt|cold=si|tratamiento\s*(en\s*)?frio|usda\s*cold|aphis|quarantine|cuarentena|pulp\s*probe|in\s*transit\s*cold)/i;
 
   const bloques = construirBloquesPorContenedor(lineas);
   const todosExtraidosMap = new Map();
@@ -2031,7 +2031,6 @@ function extraerYClasificarArchivo(texto, fileName, lineaUsuario) {
 
   return Array.from(todosExtraidosMap.values());
 }
-
 function dividirEnBloques(texto, tamanoBloque = 24000) {
   if (!texto || texto.length <= tamanoBloque) return [texto];
   const bloques = [];
