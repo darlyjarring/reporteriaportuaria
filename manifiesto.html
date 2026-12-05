@@ -1118,24 +1118,41 @@ function extraerBookingEnBloque(texto, lineas, lineIdx) {
 }
 
 function extraerTemperaturaBloque(texto) {
-  const mPartida = texto.match(/\b(?:PLUS|MINUS)\s*([+-]?\d{1,2})\.\s*(\d)\s*°?\s*([CF])\b/i);
-  if (mPartida) return `${mPartida[1]}.${mPartida[2]}°${mPartida[3].toUpperCase()}`;
+  // 1) Formato "MINUS 23", "MINUS 21.5", "PLUS 13.5" (con o sin °C/°F, típico de Yang Ming)
+  const mMinusPlus = texto.match(/\b(MINUS|PLUS)\s*(\d{1,2}(?:[.,]\d{1,2})?)\s*(?:°?\s*([CF]))?\b/i);
+  if (mMinusPlus) {
+    const signo = mMinusPlus[1].toUpperCase() === 'MINUS' ? '-' : '+';
+    const valor = mMinusPlus[2].replace(',', '.');
+    const unidad = mMinusPlus[3] ? `°${mMinusPlus[3].toUpperCase()}` : '°C';
+    return `${signo}${valor}${unidad}`;
+  }
 
+  // 2) Temperatura partida tipo "MINUS 23. 0 C"
+  const mPartida = texto.match(/\b(MINUS|PLUS)\s*(\d{1,2})\.\s*(\d)\s*°?\s*([CF])?\b/i);
+  if (mPartida) {
+    const signo = mPartida[1].toUpperCase() === 'MINUS' ? '-' : '+';
+    const unidad = mPartida[4] ? `°${mPartida[4].toUpperCase()}` : '°C';
+    return `${signo}${mPartida[2]}.${mPartida[3]}${unidad}`;
+  }
+
+  // 3) Etiquetas explícitas SET PT / SETPOINT / TEMP
   const mSetPt = texto.match(/\b(?:SET\s*PT|SETPOINT|TEMP(?:ERATURE)?|TMP)\s*[:=]?\s*([+-]?\d{1,2}(?:[.,]\d{1,2})?)\s*°?\s*([CF])?\b/i);
   if (mSetPt) {
     const unit = mSetPt[2] ? `°${mSetPt[2].toUpperCase()}` : '°C';
     return `${mSetPt[1].replace(',', '.')}${unit}`;
   }
 
-  // En formatos como ".00C" o "13.70C"
+  // 4) Formato decimal pegado a C (ej. ".00C", "13.70C")
   const mTempC = texto.match(/(?:^|[\s|])([+-]?\d{0,2}\.\d{1,2})\s*°?\s*C\b/i);
   if (mTempC) {
     const num = mTempC[1].startsWith('.') ? `0${mTempC[1]}` : mTempC[1];
     return `${num}°C`;
   }
 
+  // 5) Temperatura estándar con °C o °F
   const mNormal = texto.match(/([+-]?\d{1,2}(?:[.,]\d{1,2})?)\s*°?\s*([CF])\b/i);
   if (mNormal) return `${mNormal[1].replace(',', '.')}°${mNormal[2].toUpperCase()}`;
+
   return '—';
 }
 
