@@ -1236,71 +1236,132 @@ function parsearPaginaHMM(items) {
 
 function parsearPaginaYML(items) {
   const lines = reconstruirLineasPagina(items);
+
+  // Detectar posiciones X aproximadas de encabezados en la página si existen
+  const colX = { booking: null, cntr: null, vents: null, dgc: null, comm: null };
+  for (const it of items) {
+    const s = it.str.trim().toUpperCase();
+    if (/^BOOKING(\s*NO\.?)?$/.test(s)) colX.booking = it.x;
+    else if (/^CONTAINER(\s*NO\.?)?$/.test(s)) colX.cntr = it.x;
+    else if (/^VENTS?$/.test(s)) colX.vents = it.x;
+    else if (/^DGC$/.test(s)) colX.dgc = it.x;
+    else if (/^COMMODITY(\s*NAME)?$/.test(s)) colX.comm = it.x;
+  }
+
+  // Agrupar items por fila Y (tolerancia 4 px) para leer columnas de forma posicional
+  const filas = [];
+  for (const it of [...items].sort((a, b) => (Math.abs(b.y - a.y) > 4 ? b.y - a.y : a.x - b.x))) {
+    let fila = filas.find(f => Math.abs(f.y - it.y) <= 4);
+    if (!fila) {
+      fila = { y: it.y, tokens: [] };
+      filas.push(fila);
+    }
+    fila.tokens.push(it);
+  }
+
   const out = [];
   let current = null;
   let enResumen = false;
 
-  for (const line of lines) {
-    if (/^(SUMMARY|TOTAL\s+CONTAINERS|GRAND\s+TOTAL)\b/i.test(line)) {
-      enResumen = true;
+  for (const fila of filas) {
+    fila.tokens.sort((a, b) => a.x - b.x);
+    const line = fila.tokens.map(t => t.str).join(' ').replace(/\s+/g, ' ').trim();
+    if (!line) continue;
+
+    if (/^(SUMMARY|TOTAL\s+CONTAINERS|GRAND\s+TOTAL|PAGE\s+NO\s*:)/i.test(line)) {
+      if (/^SUMMARY|TOTAL\s+CONTAINERS|GRAND\s+TOTAL/i.test(line)) enResumen = true;
       continue;
     }
     if (enResumen) continue;
+    if (/^(BOOKING\s+NO\.|VESSEL\s*\/\s*VOYAGE|REEFER\s+CARGO\s+LIST)/i.test(line)) continue;
 
     const mCntr = line.match(CONTAINER_REGEX);
     if (mCntr) {
       if (current) out.push(current);
-      current = {
-        contenedor: `${mCntr[1]}${mCntr[2]}`.toUpperCase(),
-        temp: '—',
-        co2: '—',
-        o2: '—',
-        bl: '—',
-        vent: '—',
-        ca: false,
-        rawLines: [line]
-      };
-      const t1 = line.match(/([+-]?\d{1,2}(?:[.,]\d{1,2})?)\s*°?\s*C\b/i);
-      if (t1) current.temp = normalizarTempDecimal(t1[1], '°C');
-      const v1 = line.match(/(\d{1,3}(?:[.,]\d+)?\s*%|\bOPEN\b|\bCLOSED\b)/i);
-      if (v1) current.vent = v1[1].trim();
-      const bk1 = line.match(/\b([A-Z]{2,6}\d{6,14})\b/g) || [];
-      for (const tk of bk1) {
-        if (tk !== current.contenedor && !/^[A-Z]{4}\d{7}$/.test(tk)) {
-          current.bl = tk.toUpperCase();
+      const cntrStr = `${mCntr[1]}${mCntr[2]}`.toUpperCase();
+      const cntrTok = fila.tokens.find(t => CONTAINER_REGEX.test(t.str));
+      const xCntr = cntrTok ? cntrTok.x : (colX.cntr ?? 260);
+
+      // 1) Booking No.: tokens a la izquierda del contenedor en la misma fila
+      let booking = '—';
+      const leftTokens = fila.tokens
+        .filter(t => t.x < xCntr - 10)
+        .map(t => t.str.trim());
+      for (const tk of leftTokens) {
+        if (/^[A-Z]{1,5}\d{5,14}$/i.test(tk) && tk.toUpperCase() !== cntrStr) {
+          booking = tk.toUpperCase();
           break;
         }
       }
+
+      // 2) Vents y DGC (MINUS / PLUS / Temp): tokens a la derecha del contenedor
+      const rightTokens = fila.tokens.filter(t => t.x > xCntr + 15);
+      const rightText = rightTokens.map(t => t.str).join(' ');
+
+      let vent = '—';
+      const mVent = rightText.match(/\b(CLOSED|OPEN|\d{1,3}(?:[.,]\d+)?\s*(?:%|CMH|CBM\/H))\b/i);
+      if (mVent) vent = mVent[1].toUpperCase().replace(/\s+/g, '');
+
+      let temp = '—';
+      const mMinPlus = rightText.match(/\b(MINUS|PLUS)\s*([+-]?\d{1,2}(?:[.,]\d{1,2})?)\s*(?:°?\s*([CF]))?\b/i);
+      if (mMinPlus) {
+        const signo = mMinPlus[1].toUpperCase() === 'MINUS' ? '-' : '+';
+        const valNum = Math.abs(Number(mMinPlus[2].replace(',', '.')));
+        const unidad = mMinPlus[3] ? `°${mMinPlus[3].toUpperCase()}` : '°C';
+        temp = `${signo}${valNum}${unidad}`;
+      } else {
+        const mTempC = rightText.match(/(?:^|\s)([+-]?\d{1,2}(?:[.,]\d{1,2})?)\s*°?\s*C\b/i);
+        if (mTempC) temp = normalizarTempDecimal(mTempC[1], '°C');
+      }
+
+      // 3) O2 / CO2 solo si vienen explícitos en la fila o commodity
+      const mCo2 = line.match(/\bCO2\s*[:=]?\s*(\d{1,2}(?:[.,]\d{1,2})?)\s*%?/i);
+      const mO2 = line.match(/\b(?:O2|02)\s*[:=]?\s*(\d{1,2}(?:[.,]\d{1,2})?)\s*%?/i);
+      const co2 = mCo2 ? `${Number(mCo2[1].replace(',', '.'))}%` : '—';
+      const o2 = mO2 ? `${Number(mO2[1].replace(',', '.'))}%` : '—';
+
+      current = {
+        contenedor: cntrStr,
+        temp,
+        co2,
+        o2,
+        bl: booking,
+        vent,
+        ca: false,
+        rawLines: [line]
+      };
     } else if (current) {
+      // Continuación de commodity u observaciones en líneas siguientes del mismo contenedor
       current.rawLines.push(line);
       if (current.temp === '—') {
-        const t2 = line.match(/([+-]?\d{1,2}(?:[.,]\d{1,2})?)\s*°?\s*C\b/i);
-        if (t2) current.temp = normalizarTempDecimal(t2[1], '°C');
-      }
-      if (current.vent === '—') {
-        const v2 = line.match(/(\d{1,3}(?:[.,]\d+)?\s*%|\bOPEN\b|\bCLOSED\b)/i);
-        if (v2) current.vent = v2[1].trim();
-      }
-      if (current.bl === '—') {
-        const bk2 = line.match(/\b([A-Z]{2,6}\d{6,14})\b/g) || [];
-        for (const tk of bk2) {
-          if (tk !== current.contenedor && !/^[A-Z]{4}\d{7}$/.test(tk)) {
-            current.bl = tk.toUpperCase();
-            break;
-          }
+        const mMinPlus2 = line.match(/\b(MINUS|PLUS)\s*([+-]?\d{1,2}(?:[.,]\d{1,2})?)\s*(?:°?\s*([CF]))?\b/i);
+        if (mMinPlus2) {
+          const signo = mMinPlus2[1].toUpperCase() === 'MINUS' ? '-' : '+';
+          const valNum = Math.abs(Number(mMinPlus2[2].replace(',', '.')));
+          const unidad = mMinPlus2[3] ? `°${mMinPlus2[3].toUpperCase()}` : '°C';
+          current.temp = `${signo}${valNum}${unidad}`;
         }
       }
+      if (current.vent === '—') {
+        const mVent2 = line.match(/\b(CLOSED|OPEN)\b/i);
+        if (mVent2) current.vent = mVent2[1].toUpperCase();
+      }
+      const mCo2Extra = line.match(/\bCO2\s*[:=]?\s*(\d{1,2}(?:[.,]\d{1,2})?)\s*%?/i);
+      const mO2Extra = line.match(/\b(?:O2|02)\s*[:=]?\s*(\d{1,2}(?:[.,]\d{1,2})?)\s*%?/i);
+      if (mCo2Extra && current.co2 === '—') current.co2 = `${Number(mCo2Extra[1].replace(',', '.'))}%`;
+      if (mO2Extra && current.o2 === '—') current.o2 = `${Number(mO2Extra[1].replace(',', '.'))}%`;
     }
   }
   if (current) out.push(current);
 
   return out.map(c => {
-    const raw = c.rawLines.join(' | ').slice(0, 360);
-    return formatearBloqueNormalizado({ ...c, ca: /\b(CA|CONTROLLED\s*ATMOSPHERE)\b/i.test(raw), raw });
+    const raw = c.rawLines.join(' | ').slice(0, 380);
+    const tieneGas = (c.co2 !== '—' && parseFloat(c.co2) > 0) || (c.o2 !== '—' && parseFloat(c.o2) > 0);
+    const ca = tieneGas || /\b(CONTROLLED\s*ATMOSPHERE|CA)\b/i.test(raw);
+    return formatearBloqueNormalizado({ ...c, ca, raw });
   });
 }
-
-function parsearPaginaHapag(items) {
+ function parsearPaginaHapag(items) {
   const lines = reconstruirLineasPagina(items);
   const out = [];
   let current = null;
@@ -1556,7 +1617,6 @@ function enrutarExtraccionPaginaPorLinea(lineaUsuario, items, cntrAnchors, p) {
     if (parsed.length) return `--- PAGINA ${p} ---\n` + parsed.join('\n');
   }
 
-  // ONE / SIN_ASIGNAR / otras líneas: lectura por ancla de contenedor
   if (cntrAnchors.length > 0) {
     const lineasPagina = [`--- PAGINA ${p} ---`];
 
@@ -1590,6 +1650,19 @@ function enrutarExtraccionPaginaPorLinea(lineaUsuario, items, cntrAnchors, p) {
     return lineasPagina.join('\n');
   }
 
+  const filasMap = new Map();
+  for (const it of items) {
+    const y = Math.round(it.y / 5) * 5;
+    if (!filasMap.has(y)) filasMap.set(y, []);
+    filasMap.get(y).push(it);
+  }
+  const ys = Array.from(filasMap.keys()).sort((a, b) => b - a);
+  const lineas = ys.map(y =>
+    filasMap.get(y).sort((a, b) => a.x - b.x).map(i => i.str).join(' | ')
+  );
+  return `--- PAGINA ${p} ---\n` + lineas.join('\n');
+}
+ 
   const filasMap = new Map();
   for (const it of items) {
     const y = Math.round(it.y / 5) * 5;
@@ -1690,14 +1763,14 @@ function extraerGasesDetallados(texto) {
   const mEtCo2 = texto.match(/\bCO2=([^\s|]+)/i);
   const mEtO2 = texto.match(/\bO2=([^\s|]+)/i);
   if (mEtCo2 || mEtO2) {
-    const co2Val = mEtCo2 ? mEtCo2[1] : '—';
-    const o2Val = mEtO2 ? mEtO2[1] : '—';
-    const numCo2 = parseFloat(String(co2Val).replace('%', ''));
-    const numO2 = parseFloat(String(o2Val).replace('%', ''));
+    const co2Val = mEtCo2 ? mEtCo2[1].trim() : '—';
+    const o2Val = mEtO2 ? mEtO2[1].trim() : '—';
+    const numCo2 = co2Val !== '—' ? parseFloat(String(co2Val).replace('%', '')) : NaN;
+    const numO2 = o2Val !== '—' ? parseFloat(String(o2Val).replace('%', '')) : NaN;
     return {
       tieneGasesCA: (!Number.isNaN(numCo2) && numCo2 > 0) || (!Number.isNaN(numO2) && numO2 > 0),
-      co2: co2Val,
-      o2: o2Val
+      co2: co2Val || '—',
+      o2: o2Val || '—'
     };
   }
 
@@ -1720,7 +1793,7 @@ function extraerGasesDetallados(texto) {
     co2: co2 !== null ? `${Number(co2)}%` : '—'
   };
 }
-
+ 
 function extraerBookingEnBloque(texto) {
   const mEtBl = texto.match(/\bBL=([^\s|]+)/i);
   if (mEtBl && mEtBl[1] && mEtBl[1] !== '—') return mEtBl[1].toUpperCase();
@@ -1853,7 +1926,7 @@ function extraerYClasificarArchivo(texto, fileName, lineaUsuario) {
 
   return Array.from(todosExtraidosMap.values());
 }
-
+ 
 function dividirEnBloques(texto, tamanoBloque = 24000) {
   if (!texto || texto.length <= tamanoBloque) return [texto];
   const bloques = [];
