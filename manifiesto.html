@@ -317,7 +317,7 @@
           <input type="text" id="inputLineaPersonalizada" placeholder="Escribe código de línea (ej: ZIM, PIL, EMC)..."
             class="hidden w-full px-2.5 py-1.5 rounded-lg border border-cyan-500 bg-white text-xs font-semibold uppercase focus:outline-none">
           <p class="text-[11px] text-slate-500">
-            Revisa primero Contenedor, Temperatura, CO₂/O₂, luego Booking/B·L y Ventilación.
+            Lee por bloque de contenedor: Contenedor → Temperatura → CO₂/O₂ → Booking/B·L → Ventilación.
           </p>
         </div>
 
@@ -466,7 +466,7 @@
 
     <div id="chatCopiloto" class="min-h-[130px] max-h-[220px] overflow-y-auto bg-slate-50 border border-slate-200 rounded-lg p-3 space-y-2.5 text-xs mb-2.5">
       <div class="bg-white border border-slate-200 rounded-lg p-2.5 text-slate-700">
-        <strong>Reefer AI:</strong> Listo. Revisa primero contenedor, temperatura, CO₂, O₂, luego booking y ventilación.
+        <strong>Reefer AI:</strong> Listo. Lectura coherente por bloque: Contenedor → Temperatura → CO₂/O₂ → Booking/B·L → Ventilación.
       </div>
     </div>
 
@@ -586,7 +586,7 @@ if (window.pdfjsLib) {
   pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
 }
 
-const STORAGE_KEY_MANIFIESTOS = 'reeferscan_acumulado_v10';
+const STORAGE_KEY_MANIFIESTOS = 'reeferscan_acumulado_v11';
 const STORAGE_KEY_APIKEY = 'reeferscan_gemini_key_v1';
 
 let NAVES_DATA = [];
@@ -1033,6 +1033,78 @@ async function calcularHuellaContenido(textoNormalizado) {
   return 'H_' + hash + '_' + clean.length;
 }
 
+/* =====================================================================
+   LECTURA COHERENTE POR BLOQUE PARA ESTE MODELO DE MANIFIESTO (ONE PDF)
+   Orden por bloque: Contenedor -> Temperatura -> CO2/O2 -> Booking/BL -> Ventilación
+   ===================================================================== */
+function extraerCamposCoherentesBloqueONE(itemsBloque, cntr) {
+  const ordenados = [...itemsBloque].sort((a, b) => (Math.abs(b.y - a.y) > 3 ? b.y - a.y : a.x - b.x));
+  const textoSinRemarkTemp = ordenados
+    .map(i => i.str)
+    .join(' ')
+    .replace(/\bSTARCOOL\s*\/\s*[+-]?\d+(?:[.,]\d+)?\s*\/\s*CO2[^\n|]*/gi, ' ');
+
+  // 1) Contenedor: ya identificado como `cntr`
+  const contenedor = cntr;
+
+  // 2) Temperatura: buscar X C o X F fuera de STARCOOL / temp / CO2
+  let temperatura = '—';
+  const mTempC = textoSinRemarkTemp.match(/(?:^|\s)([+-]?\d{1,2}(?:[.,]\d{1,2})?)\s*C\b/i);
+  const mTempF = textoSinRemarkTemp.match(/(?:^|\s)([+-]?\d{1,3}(?:[.,]\d{1,2})?)\s*F\b/i);
+  if (mTempC) {
+    const n = Number(mTempC[1].replace(',', '.'));
+    temperatura = `${n > 0 ? `+${n}` : n}°C`;
+  } else if (mTempF) {
+    const n = Number(mTempF[1].replace(',', '.'));
+    temperatura = `${n > 0 ? `+${n}` : n}°F`;
+  }
+
+  // 3) CO2 y O2: leer valores explícitos en el bloque completo
+  const textoCompleto = ordenados.map(i => i.str).join(' ');
+  const mCo2 = textoCompleto.match(/\bCO2\s*[:=]?\s*(\d{1,2}(?:[.,]\d{1,2})?)\s*%?/i);
+  const mO2 = textoCompleto.match(/\b(?:O2|02)\s*[:=]?\s*(\d{1,2}(?:[.,]\d{1,2})?)\s*%?/i);
+  const co2 = mCo2 ? `${Number(mCo2[1].replace(',', '.'))}%` : '—';
+  const o2 = mO2 ? `${Number(mO2[1].replace(',', '.'))}%` : '—';
+
+  // 4) Booking / B·L: código alfanumérico distinto al contenedor (ej. GYEG30129900)
+  let booking = '—';
+  const candidatosBL = textoCompleto.match(/\b[A-Z]{2,6}\d{6,14}\b/g) || [];
+  for (const tk of candidatosBL) {
+    const cleanTk = tk.toUpperCase();
+    if (cleanTk !== contenedor && !/^[A-Z]{4}\d{7}$/.test(cleanTk)) {
+      booking = cleanTk;
+      break;
+    }
+  }
+
+  // 5) Ventilación: leer valor con CMH o % de ventilación (ignora "0 %" de Humidity y "0" de Voltage)
+  let ventilacion = '—';
+  const mCmh = textoCompleto.match(/\b(\d{1,3}(?:[.,]\d+)?)\s*CMH\b/i);
+  if (mCmh) {
+    ventilacion = `${Number(mCmh[1].replace(',', '.'))} CMH`;
+  } else {
+    const mVent = textoCompleto.match(/\bVENT(?:ILATION)?\s*[:=]?\s*(\d{1,3}(?:[.,]\d+)?\s*%|\b(?:CLOSED|OPEN)\b)/i);
+    if (mVent) ventilacion = mVent[1].trim();
+  }
+
+  const tieneCA = Boolean(
+    (mCo2 && parseFloat(mCo2[1].replace(',', '.')) > 0) ||
+    (mO2 && parseFloat(mO2[1].replace(',', '.')) > 0) ||
+    /\bSTARCOOL\b/i.test(textoCompleto)
+  );
+
+  return {
+    contenedor,
+    temperatura,
+    co2,
+    o2,
+    booking,
+    ventilacion,
+    tieneCA,
+    evidencia: `[CONTENEDOR: ${contenedor}] [TEMP: ${temperatura}] [CO2: ${co2} | O2: ${o2}] [B/L: ${booking}] [VENT: ${ventilacion}] | ${textoCompleto.slice(0, 320)}`
+  };
+}
+
 async function extraerTextoArchivo(file) {
   const nombre = file.name.toLowerCase();
   if (nombre.endsWith('.pdf')) {
@@ -1085,9 +1157,17 @@ async function extraerTextoArchivo(file) {
             return true;
           });
 
-          bandItems.sort((a, b) => (Math.abs(b.y - a.y) > 3 ? b.y - a.y : a.x - b.x));
-          const textoRegistro = bandItems.map(i => i.str).join(' | ');
-          lineasPagina.push(`[REGISTRO_PDF] ${textoRegistro}`);
+          const esFormatoONE = bandItems.some(i => /\b(KGS|LBS|CMH|CO2|O2|STARCOOL)\b/i.test(i.str));
+          if (esFormatoONE) {
+            const c = extraerCamposCoherentesBloqueONE(bandItems, curr.cntr);
+            lineasPagina.push(
+              `[REGISTRO_ONE] CNTR=${c.contenedor} | TEMP=${c.temperatura} | CO2=${c.co2} | O2=${c.o2} | BL=${c.booking} | VENT=${c.ventilacion} | CA=${c.tieneCA ? 'SI' : 'NO'} | RAW=${c.evidencia}`
+            );
+          } else {
+            bandItems.sort((a, b) => (Math.abs(b.y - a.y) > 3 ? b.y - a.y : a.x - b.x));
+            const textoRegistro = bandItems.map(i => i.str).join(' | ');
+            lineasPagina.push(`[REGISTRO_PDF] ${textoRegistro}`);
+          }
         }
 
         paginasTexto.push(lineasPagina.join('\n'));
@@ -1156,46 +1236,37 @@ function normalizarTempDecimal(numStr, unit = '°C') {
 }
 
 function extraerTemperaturaBloque(texto) {
-  const plano = String(texto || '')
-    .replace(/\s*\|\s*/g, ' ')
-    .replace(/\s+/g, ' ')
-    .trim();
+  const mEtiqueta = texto.match(/\bTEMP=([^\s|]+)/i);
+  if (mEtiqueta && mEtiqueta[1] && mEtiqueta[1] !== '—') return mEtiqueta[1];
 
+  const plano = String(texto || '').replace(/\s*\|\s*/g, ' ').replace(/\s+/g, ' ').trim();
   const mCel = plano.match(/(?:^|\s)([+-]?\d{1,2}(?:[.,]\d{1,2})?)\s*°?\s*C\b/i);
   if (mCel) return normalizarTempDecimal(mCel[1], '°C');
-
   const mFah = plano.match(/(?:^|\s)([+-]?\d{1,3}(?:[.,]\d{1,2})?)\s*°?\s*F\b/i);
   if (mFah) return normalizarTempDecimal(mFah[1], '°F');
-
-  const mAreaSigno = plano.match(/\b(PLUS|MINUS)\s*([+-]?\d{1,2})(?:\s*\.\s*|\s+)(\d{1,2})?\s*°?\s*([CF])?\b/i);
-  if (mAreaSigno) {
-    const pref = mAreaSigno[1].toUpperCase();
-    const enteroRaw = mAreaSigno[2].replace(/\s+/g, '');
-    const dec = mAreaSigno[3] || '';
-    const unidad = mAreaSigno[4] ? `°${mAreaSigno[4].toUpperCase()}` : '°C';
-    const numBase = dec ? `${enteroRaw}.${dec}` : enteroRaw;
-    if (/^[+-]/.test(numBase)) return normalizarTempDecimal(numBase, unidad);
-    const signo = pref === 'MINUS' ? '-' : '+';
-    return normalizarTempDecimal(`${signo}${numBase}`, unidad);
-  }
-
-  const mSetPt = plano.match(/\b(?:SET\s*PT|SETPOINT|TEMP(?:ERATURE)?(?:\s*DEG\s*C)?|TMP)\s*[:=]?\s*([+-]?\d{1,2}(?:[.,]\d{1,2})?)\s*°?\s*([CF])?\b/i);
-  if (mSetPt) {
-    const unit = mSetPt[2] ? `°${mSetPt[2].toUpperCase()}` : '°C';
-    return normalizarTempDecimal(mSetPt[1], unit);
-  }
-
   return '—';
 }
 
 function extraerGasesDetallados(texto) {
+  const mEtCo2 = texto.match(/\bCO2=([^\s|]+)/i);
+  const mEtO2 = texto.match(/\bO2=([^\s|]+)/i);
+  if (mEtCo2 || mEtO2) {
+    const co2Val = mEtCo2 ? mEtCo2[1] : '—';
+    const o2Val = mEtO2 ? mEtO2[1] : '—';
+    const numCo2 = parseFloat(String(co2Val).replace('%', ''));
+    const numO2 = parseFloat(String(o2Val).replace('%', ''));
+    return {
+      tieneGasesCA: (!Number.isNaN(numCo2) && numCo2 > 0) || (!Number.isNaN(numO2) && numO2 > 0),
+      co2: co2Val,
+      o2: o2Val
+    };
+  }
+
   let o2 = null;
   let co2 = null;
   let tieneGasesCA = false;
-
   const colCo2 = texto.match(/\bCO2\s*%?\s*[:=]?\s*(\d{1,2}(?:[.,]\d{1,2})?)\s*%?/i);
   const colO2 = texto.match(/\b(?:O2|02)\s*%?\s*[:=]?\s*(\d{1,2}(?:[.,]\d{1,2})?)\s*%?/i);
-
   if (colCo2) {
     co2 = colCo2[1].replace(',', '.');
     if (parseFloat(co2) > 0) tieneGasesCA = true;
@@ -1204,16 +1275,6 @@ function extraerGasesDetallados(texto) {
     o2 = colO2[1].replace(',', '.');
     if (parseFloat(o2) > 0) tieneGasesCA = true;
   }
-
-  const mPctPair = texto.match(/\b(\d{1,2}(?:[.,]\d+)?)\s*%\s+[\s|]*(\d{1,2}(?:[.,]\d+)?)\s*%/);
-  if (mPctPair) {
-    if (!co2) co2 = mPctPair[1].replace(',', '.');
-    if (!o2) o2 = mPctPair[2].replace(',', '.');
-    if (parseFloat(mPctPair[1].replace(',', '.')) > 0 || parseFloat(mPctPair[2].replace(',', '.')) > 0) {
-      tieneGasesCA = true;
-    }
-  }
-
   return {
     tieneGasesCA,
     o2: o2 !== null ? `${Number(o2)}%` : '—',
@@ -1221,87 +1282,60 @@ function extraerGasesDetallados(texto) {
   };
 }
 
-function extraerBookingEnBloque(texto, lineas, lineIdx) {
-  const mExplicit = texto.match(/\b(?:SHIPMENT(?:\s*(?:NO\.?|#|NUMBER))?|BOOKING(?:\s*(?:NO\.?|#|NUMBER|REF))?|B\/L(?:\s*(?:NO\.?|#))?|BK[GN]?)\s*[:#-]?\s*([A-Z0-9]{5,18})\b/i);
-  if (mExplicit) return mExplicit[1].toUpperCase();
+function extraerBookingEnBloque(texto) {
+  const mEtBl = texto.match(/\bBL=([^\s|]+)/i);
+  if (mEtBl && mEtBl[1] && mEtBl[1] !== '—') return mEtBl[1].toUpperCase();
 
   const tokensBloque = texto.match(/\b[A-Z]{2,6}\d{6,14}\b/g) || [];
   for (const tk of tokensBloque) {
-    if (!/^[A-Z]{4}\d{7}$/.test(tk)) {
-      return tk.toUpperCase();
-    }
+    if (!/^[A-Z]{4}\d{7}$/.test(tk)) return tk.toUpperCase();
   }
-
-  if (!texto.includes('[REGISTRO_PDF]')) {
-    for (let offset = -1; offset <= 2; offset++) {
-      const idx = lineIdx + offset;
-      if (idx < 0 || idx >= lineas.length) continue;
-      const ln = lineas[idx] || '';
-      if (offset !== 0 && /\b[A-Z]{4}\s*-?\s*\d{7}\b/.test(ln)) continue;
-      const tokens = ln.match(/\b[A-Z]{2,6}\d{6,14}\b/g) || [];
-      for (const tk of tokens) {
-        if (!/^[A-Z]{4}\d{7}$/.test(tk)) return tk.toUpperCase();
-      }
-    }
-  }
-
   return '—';
 }
 
 function extraerCbmVentilacion(texto) {
-  const hallazgos = [];
-
-  const mCbm = texto.match(/\b(\d{1,3}(?:[.,]\d+)?)\s*(CMH|CBM\/H|M3\/H|CBM)\b/i);
-  if (mCbm) {
-    const num = mCbm[1].replace(',', '.');
-    const unitRaw = mCbm[2].toUpperCase();
-    const unitFmt = unitRaw === 'CMH' ? 'CMH' : (unitRaw === 'CBM/H' ? 'cbm/h' : unitRaw);
-    hallazgos.push(`${num} ${unitFmt}`);
+  const mEtVent = texto.match(/\bVENT=([^|]+?)(?=\s*\||$)/i);
+  if (mEtVent && mEtVent[1].trim() && mEtVent[1].trim() !== '—') {
+    return mEtVent[1].trim();
   }
 
-  const mVentPct = texto.match(/\b(?:VENT(?:ILATION)?|AIR\s*EXCHANGE)\s*[:=]?\s*(\d{1,3}(?:[.,]\d+)?\s*%|\b(?:CLOSED|OPEN)\b)/i);
-  if (mVentPct) {
-    const val = mVentPct[1].trim();
-    if (/^(CLOSED|OPEN)$/i.test(val)) {
-      if (!hallazgos.includes(val.toUpperCase())) hallazgos.push(val.toUpperCase());
-    } else {
-      hallazgos.push(`Vent ${val}`);
-    }
-  }
+  const mCmh = texto.match(/\b(\d{1,3}(?:[.,]\d+)?)\s*CMH\b/i);
+  if (mCmh) return `${Number(mCmh[1].replace(',', '.'))} CMH`;
 
-  if (/\bSTARCOOL\b/i.test(texto) && !hallazgos.length) hallazgos.push('STARCOOL');
-  if (/\bOFF\b/i.test(texto) && !hallazgos.length) hallazgos.push('OFF');
+  const mVent = texto.match(/\bVENT(?:ILATION)?\s*[:=]?\s*(\d{1,3}(?:[.,]\d+)?\s*%|\b(?:CLOSED|OPEN)\b)/i);
+  if (mVent) return mVent[1].trim();
 
-  if (!hallazgos.length) {
-    return 'CLOSED';
-  }
-
-  return hallazgos.join(' · ');
+  return '—';
 }
 
 function construirBloquesPorContenedor(lineas) {
-  const regexContenedor = /\b([A-Z]{4})\s*-?\s*(\d{7})\b/g;
   const bloques = [];
-
-  const hayRegistrosPdf = lineas.some(l => l.startsWith('[REGISTRO_PDF]'));
-  if (hayRegistrosPdf) {
-    for (let i = 0; i < lineas.length; i++) {
-      const ln = lineas[i] || '';
-      if (!ln.startsWith('[REGISTRO_PDF]')) continue;
-      const cuerpo = ln.replace(/^\[REGISTRO_PDF\]\s*/, '').trim();
-      regexContenedor.lastIndex = 0;
-      const m = regexContenedor.exec(cuerpo);
-      if (m) {
+  for (let i = 0; i < lineas.length; i++) {
+    const ln = lineas[i] || '';
+    if (ln.startsWith('[REGISTRO_ONE]')) {
+      const mCntr = ln.match(/\bCNTR=([A-Z]{4}\d{7})\b/i);
+      if (mCntr) {
         bloques.push({
-          cntr: `${m[1]}${m[2]}`.toUpperCase(),
+          cntr: mCntr[1].toUpperCase(),
+          lineIdx: i,
+          textoBloque: ln.replace(/^\[REGISTRO_ONE\]\s*/, '')
+        });
+      }
+    } else if (ln.startsWith('[REGISTRO_PDF]')) {
+      const cuerpo = ln.replace(/^\[REGISTRO_PDF\]\s*/, '').trim();
+      const mCntr = cuerpo.match(/\b([A-Z]{4})\s*-?\s*(\d{7})\b/);
+      if (mCntr) {
+        bloques.push({
+          cntr: `${mCntr[1]}${mCntr[2]}`.toUpperCase(),
           lineIdx: i,
           textoBloque: cuerpo
         });
       }
     }
-    if (bloques.length > 0) return bloques;
   }
+  if (bloques.length > 0) return bloques;
 
+  const regexContenedor = /\b([A-Z]{4})\s*-?\s*(\d{7})\b/g;
   const apariciones = [];
   for (let i = 0; i < lineas.length; i++) {
     const linea = lineas[i] || '';
@@ -1315,29 +1349,12 @@ function construirBloquesPorContenedor(lineas) {
 
   for (let idx = 0; idx < apariciones.length; idx++) {
     const actual = apariciones[idx];
-    const prevLine = idx > 0 ? apariciones[idx - 1].lineIdx : -1;
-    const nextLine = idx + 1 < apariciones.length ? apariciones[idx + 1].lineIdx : lineas.length;
-
-    let inicio = actual.lineIdx;
-    if (actual.lineIdx - 1 > prevLine && actual.lineIdx - 1 >= 0) {
-      const candArriba = (lineas[actual.lineIdx - 1] || '').trim();
-      if (candArriba && candArriba.length <= 50 && !/container\s*no/i.test(candArriba)) {
-        inicio = actual.lineIdx - 1;
-      }
-    }
-
-    const fin = Math.max(actual.lineIdx, Math.min(lineas.length - 1, Math.min(actual.lineIdx + 3, nextLine - 1)));
+    const fin = Math.max(actual.lineIdx, Math.min(lineas.length - 1, actual.lineIdx + 2));
     const trozos = [];
-    for (let k = inicio; k <= fin; k++) {
+    for (let k = actual.lineIdx; k <= fin; k++) {
       const txt = (lineas[k] || '').trim();
-      if (!txt) continue;
-      if (/^---\s*PAGINA|^---\s*HOJA|^Page\s+\d+\s+of|^Shipment\s+No\.|^Total\s+containers/i.test(txt)) {
-        if (k > actual.lineIdx) break;
-        continue;
-      }
-      trozos.push(txt);
+      if (txt) trozos.push(txt);
     }
-
     bloques.push({
       cntr: actual.cntr,
       lineIdx: actual.lineIdx,
@@ -1349,42 +1366,32 @@ function construirBloquesPorContenedor(lineas) {
 
 function extraerYClasificarArchivo(texto, fileName, lineaUsuario) {
   const lineas = texto.split(/\r?\n/);
-  const esLoadReeferManifest = /\b(load\s+reefer\s+manifest|shipment\s+no\b.*\btemp\s+deg\s*c)\b/i.test(texto);
-  const regexCAEtiqueta = /\b(controlled\s*atmosphere|atmosfera\s*controlada|starcool|everfresh|liventus|maxtend|extra\s*fresh|coa)\b/i;
+  const regexCAEtiqueta = /\b(controlled\s*atmosphere|atmosfera\s*controlada|starcool|everfresh|liventus|maxtend|extra\s*fresh|coa|ca=si)\b/i;
   const regexCOLDExplicito = /(cold\s*treatmen[t]?|cold\s*trmt|cold\s*tmt|tratamiento\s*(en\s*)?frio|usda\s*cold|aphis|quarantine|cuarentena|pulp\s*probe|in\s*transit\s*cold)/i;
-  const regexCeldaYesCold = /(?:^|\|\s*|\s+|:\s*)YES(?:\s*\||\s|$)/i;
 
   const bloques = construirBloquesPorContenedor(lineas);
   const todosExtraidosMap = new Map();
 
   for (const b of bloques) {
-    const contextoOriginal = esLoadReeferManifest ? `${b.textoBloque} | [LRM]` : b.textoBloque;
+    const contextoOriginal = b.textoBloque;
     const contextoLimpio = normalizarTextoBusqueda(contextoOriginal);
 
     const contenedor = b.cntr;
     const tempSetPoint = extraerTemperaturaBloque(contextoOriginal);
     const gases = extraerGasesDetallados(contextoOriginal);
-    const booking = extraerBookingEnBloque(contextoOriginal, lineas, b.lineIdx);
+    const booking = extraerBookingEnBloque(contextoOriginal);
     const cbmVent = extraerCbmVentilacion(contextoOriginal);
 
     const tieneCA = regexCAEtiqueta.test(contextoLimpio) || gases.tieneGasesCA;
-    const tieneCOLD = regexCOLDExplicito.test(contextoLimpio) || regexCeldaYesCold.test(contextoOriginal);
+    const tieneCOLD = regexCOLDExplicito.test(contextoLimpio);
 
     let tipo = 'NONE';
     if (tieneCA && tieneCOLD) tipo = 'MIXTO';
     else if (tieneCA) tipo = 'CA';
     else if (tieneCOLD) tipo = 'COLD';
 
-    const coldMatch = contextoOriginal.match(/(cold\s*treatmen[t]?[^\n|;]{0,45}|usda\s*[a-z0-9-]+|\d{1,2}(?:[.,]\d)?\s*°?c\s*(?:for|x)\s*\d+\s*days?)/i);
-
-    const params = [
-      tempSetPoint !== '—' ? `Temp ${tempSetPoint}` : null,
-      gases.co2 !== '—' ? `CO2 ${gases.co2}` : null,
-      gases.o2 !== '—' ? `O2 ${gases.o2}` : null,
-      booking !== '—' ? `BK ${booking}` : null,
-      cbmVent !== '—' ? `Vent ${cbmVent}` : null,
-      coldMatch ? coldMatch[1].trim() : (tieneCOLD ? 'Cold Treatment: YES' : null)
-    ].filter(Boolean);
+    const mRaw = contextoOriginal.match(/RAW=(.+)$/);
+    const evidenciaLimpia = mRaw ? mRaw[1].trim() : contextoOriginal.trim().slice(0, 480);
 
     const registro = {
       contenedor,
@@ -1396,23 +1403,12 @@ function extraerYClasificarArchivo(texto, fileName, lineaUsuario) {
       cbmVent,
       tipo,
       esCaCold: tipo !== 'NONE',
-      parametros: params.join(' · ') || 'Estándar',
       archivo: fileName,
-      evidencia: contextoOriginal.trim().slice(0, 480)
+      evidencia: evidenciaLimpia
     };
 
     if (!todosExtraidosMap.has(contenedor)) {
       todosExtraidosMap.set(contenedor, registro);
-    } else {
-      const prev = todosExtraidosMap.get(contenedor);
-      if (prev.tipo === 'NONE' && tipo !== 'NONE') prev.tipo = tipo;
-      else if (prev.tipo !== 'NONE' && tipo !== 'NONE' && prev.tipo !== tipo) prev.tipo = 'MIXTO';
-      prev.esCaCold = prev.tipo !== 'NONE';
-      if (prev.tempSetPoint === '—' && tempSetPoint !== '—') prev.tempSetPoint = tempSetPoint;
-      if (prev.co2 === '—' && gases.co2 !== '—') prev.co2 = gases.co2;
-      if (prev.o2 === '—' && gases.o2 !== '—') prev.o2 = gases.o2;
-      if (prev.booking === '—' && booking !== '—') prev.booking = booking;
-      if (prev.cbmVent === '—' && cbmVent !== '—') prev.cbmVent = cbmVent;
     }
   }
 
@@ -1446,15 +1442,14 @@ async function refinarClasificacionConGemini(texto, fileName, extraidosBase) {
 
   for (let b = 0; b < bloques.length; b++) {
     try {
-      const prompt = `Revisa este fragmento (${b + 1}/${bloques.length}) de "${fileName}".
-Revisa en este orden: 1) contenedor, 2) temperatura, 3) CO2 y O2, 4) booking/BL, 5) ventilación.
+      const prompt = `Revisa este fragmento (${b + 1}/${bloques.length}) de "${fileName}" en este orden: 1) contenedor, 2) temperatura, 3) CO2 y O2, 4) booking/BL, 5) ventilación.
 Devuelve un JSON array con:
-- "contenedor": string ISO (ej. "BMOU9869609")
-- "tempSetPoint": temperatura o set point, o "—"
-- "co2": CO2 si aparece, o "—"
-- "o2": O2 si aparece, o "—"
-- "booking": booking, shipment no o B/L si aparece, o "—"
-- "cbmVent": ventilación o CBM (ej. "0 CMH", "30 CMH", "Closed", "Open", "25 cbm/h"), o "—"
+- "contenedor": string ISO
+- "tempSetPoint": temperatura o "—"
+- "co2": CO2 o "—"
+- "o2": O2 o "—"
+- "booking": booking/BL o "—"
+- "cbmVent": ventilación o "—"
 - "tipo": "CA" | "COLD" | "MIXTO" | "NONE"
 
 Texto:
