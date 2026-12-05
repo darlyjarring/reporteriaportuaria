@@ -397,7 +397,7 @@
     </section>
   </div>
 
-  <!-- INSPECTOR COMPLETO POR ARCHIVO (TODO LO EXTRAÍDO EN ETAPA 1 + ESTADO CA/COLD DE ETAPA 2) -->
+  <!-- INSPECTOR COMPLETO POR ARCHIVO -->
   <section class="bg-white rounded-xl border border-slate-200 shadow-sm p-4">
     <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
       <div>
@@ -1103,16 +1103,25 @@ function extraerBookingEnBloque(texto, lineas, lineIdx) {
   const mExplicit = texto.match(/\b(?:SHIPMENT(?:\s*(?:NO\.?|#|NUMBER))?|BOOKING(?:\s*(?:NO\.?|#|NUMBER|REF))?|B\/L(?:\s*(?:NO\.?|#))?|BK[GN]?)\s*[:#-]?\s*([A-Z0-9]{5,18})\b/i);
   if (mExplicit) return mExplicit[1].toUpperCase();
 
-  // 2) Código alfanumérico de booking/BL en la línea actual o inmediata anterior (sin invadir la siguiente fila)
-  for (let offset = -1; offset <= 0; offset++) {
+  // 2) Código alfanumérico de booking/BL (ej. GYEG28731800) en la línea actual o líneas siguientes del bloque
+  for (let offset = -1; offset <= 2; offset++) {
     const idx = lineIdx + offset;
     if (idx < 0 || idx >= lineas.length) continue;
     const ln = lineas[idx] || '';
+    if (offset > 0 && /\b[A-Z]{4}\s*-?\s*\d{7}\b/.test(ln)) break;
     const tokens = ln.match(/\b[A-Z]{2,6}\d{6,13}\b/g) || [];
     for (const tk of tokens) {
       if (!/^[A-Z]{4}\d{7}$/.test(tk)) {
         return tk.toUpperCase();
       }
+    }
+  }
+
+  // También buscar dentro del texto ya armado del bloque (por si hubo salto de fila)
+  const mTokensBloque = texto.match(/\b[A-Z]{2,6}\d{6,13}\b/g) || [];
+  for (const tk of mTokensBloque) {
+    if (!/^[A-Z]{4}\d{7}$/.test(tk)) {
+      return tk.toUpperCase();
     }
   }
 
@@ -1185,11 +1194,14 @@ function extraerTemperaturaBloque(texto) {
     return normalizarTempDecimal(num, '°C');
   }
 
-  // Temperatura estándar con °C o °F
+  // Temperatura estándar con °C o °F (prioriza °C si existe)
+  const mTempCel = plano.match(/([+-]?\d{1,2}(?:[.,]\d{1,2})?)\s*°?\s*C\b/i);
+  if (mTempCel) return normalizarTempDecimal(mTempCel[1], '°C');
+
   const mNormal = plano.match(/([+-]?\d{1,2}(?:[.,]\d{1,2})?)\s*°?\s*([CF])\b/i);
   if (mNormal) return normalizarTempDecimal(mNormal[1], `°${mNormal[2].toUpperCase()}`);
 
-  // Temperatura decimal en manifiestos tabulares tipo "14.00 | CLOSED" o "-20.00 | 0.00" (evitando Shipment No de 9 dígitos)
+  // Temperatura decimal en manifiestos tabulares tipo "14.00 | CLOSED"
   const sinBooking9 = plano.replace(/\b\d{9}\b/g, ' ');
   const mDecTemp = sinBooking9.match(/(?:^|\s)([+-]?\d{1,2}\.\d{2})(?=\s+(?:CLOSED|OPEN|\d{1,2}\.\d{2}|OFF)\b)/i);
   if (mDecTemp) {
@@ -1204,8 +1216,8 @@ function extraerGasesDetallados(texto) {
   let co2 = null;
   let tieneGasesCA = false;
 
-  // STARCOOL con CO2 y O2/02
-  const mStarcool = texto.match(/STARCOOL[^\n|]{0,65}?CO2\s*(\d{1,2}(?:[.,]\d+)?)\s*%[\s\S]{0,25}?(?:O2|02)\s*(\d{1,2}(?:[.,]\d+)?)\s*%/i);
+  // STARCOOL con CO2 y O2/02 (ej. "STARCOOL / 14.0 / CO2 5% AND 02 3%")
+  const mStarcool = texto.match(/STARCOOL[^\n|]{0,75}?CO2\s*(\d{1,2}(?:[.,]\d+)?)\s*%[\s\S]{0,25}?(?:O2|02)\s*(\d{1,2}(?:[.,]\d+)?)\s*%/i);
   if (mStarcool) {
     co2 = mStarcool[1].replace(',', '.');
     o2 = mStarcool[2].replace(',', '.');
@@ -1231,7 +1243,7 @@ function extraerGasesDetallados(texto) {
     }
   }
 
-  // Formato OFF con gases (ej. OFF | 5.00 | 4.00 | CLOSED) — no confundir con Probes (0)
+  // Formato OFF con gases (ej. OFF | 5.00 | 4.00 | CLOSED)
   const mOffGases = texto.match(/\bOFF\b[\s|]+([0-5]\.\d{1,2})[\s|]+([0-9]\.\d{1,2})(?=\s*\||\s+(?:CLOSED|OPEN|YES|NO)\b)/i);
   if (mOffGases) {
     if (!o2) o2 = mOffGases[1].replace(',', '.');
@@ -1254,10 +1266,10 @@ function extraerCbmVentilacion(texto) {
   if (/\bSTARCOOL\b/i.test(texto)) hallazgos.push('STARCOOL');
   if (/\bOFF\b/i.test(texto)) hallazgos.push('OFF');
 
-  // 1) Unidad explícita de caudal (ej. 30 cbm/h, 25 cmh, 20 m3/h)
+  // 1) Unidad explícita de caudal (ej. 0 CMH, 30 CMH, 25 CMH, 15 CMH, 30 cbm/h)
   const mCbm = texto.match(/\b(\d{1,3}(?:[.,]\d+)?\s*(?:cbm\/h|m3\/h|cmh|cbm))\b/i);
   if (mCbm) {
-    hallazgos.push(mCbm[1].trim());
+    hallazgos.push(mCbm[1].replace(/\s+/g, ' ').trim().toUpperCase().replace('CBM/H', 'cbm/h'));
   } else {
     // 2) Valor numérico tras CF (ej. "CF | 30" o "CF 25")
     const mTrasCF = texto.match(/\bCF\b[\s|]+(\d{1,3})(?=[\s|]|$)/i);
@@ -1266,7 +1278,7 @@ function extraerCbmVentilacion(texto) {
     }
   }
 
-  // 3) Ventila con porcentaje o estado dentro de temperatura u otra columna
+  // 3) Ventila con porcentaje o estado
   const mVent = texto.match(/\b(?:VENT(?:ILATION)?|AIR\s*EXCHANGE)\s*[:=]?\s*(\d{1,3}(?:[.,]\d+)?\s*%|\b(?:CLOSED|OPEN)\b)/i);
   if (mVent) {
     const val = mVent[1].trim();
@@ -1283,7 +1295,6 @@ function extraerCbmVentilacion(texto) {
     hallazgos.push(mEstado[1].toUpperCase());
   }
 
-  // 5) Si no hay dato de CBM, porcentaje ni OPEN, queda como CLOSED
   if (!hallazgos.length) {
     return 'CLOSED';
   }
@@ -1320,8 +1331,8 @@ function construirBloquesPorContenedor(lineas) {
       }
     }
 
-    // Limitar el alcance para evitar tomar la siguiente fila cuando no hay otro contenedor cercano
-    const limiteDesplazamiento = Math.min(actual.lineIdx + 3, nextLine - 1);
+    // Incluye la fila inferior del registro (B/L GYEG..., LBS, CMH, STARCOOL/CO2/O2) sin cruzar al siguiente contenedor
+    const limiteDesplazamiento = Math.min(actual.lineIdx + 4, nextLine - 1);
     const fin = Math.max(actual.lineIdx, Math.min(lineas.length - 1, limiteDesplazamiento));
 
     const trozos = [];
@@ -1457,7 +1468,7 @@ Para cada contenedor detectado, devuelve un JSON array con:
 - "tempSetPoint": temperatura o set point, o "—"
 - "o2": O2 si aparece, o "—"
 - "co2": CO2 si aparece, o "—"
-- "cbmVent": CBM o ventilación (ej. "Closed", "Open", "25 cbm/h", "STARCOOL", "OFF"), o "—"
+- "cbmVent": CBM o ventilación (ej. "Closed", "Open", "25 cbm/h", "30 CMH", "STARCOOL", "OFF"), o "—"
 - "tipo": "CA" | "COLD" | "MIXTO" | "NONE" (solo "CA" si tiene gases reales CO2/O2 o STARCOOL/EXTRA FRESH; solo "COLD" si tiene Cold Treatment / cuarentena en frío; "MIXTO" si ambos; "NONE" si no es CA ni COLD)
 
 Texto:
