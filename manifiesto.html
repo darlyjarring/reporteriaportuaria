@@ -593,7 +593,7 @@ const CONTAINER_REGEX = /\b([A-Z]{4})\s?-?\s?(\d{7})\b/;
 const AYUDA_POR_LINEA = {
   ONE: 'Parser ONE: lee bloque por contenedor (Temp, CO2/O2, B/L inferior, CMH/Vent y STARCOOL).',
   HMM: 'Parser HMM: separa celdas combinadas de contenedor/tipo y extrae TEMP + vent desde la misma línea.',
-  YML: 'Parser YML/MNR: omite tablas de resumen finales y extrae tipo, ventilación, humedad/CA y booking.',
+  YML: 'Parser YML/MNR: lee Booking No., Vents (CLOSED/OPEN) y DGC (MINUS/PLUS) por posición y extrae O2/CO2 si existen.',
   MAE: 'Parser MAE (Maersk): conserva POD por sección y agrupa múltiples precintos (SEAL) sin desplazar campos.',
   HLC: 'Parser HLC (Hapag-Lloyd): recompone temperaturas partidas en 2 líneas (ej. PLUS +12. / 8 C) y carga multilínea.',
   CMA: 'Parser CMA CGM: separa Min/Max/Carriage, CBM/Hr o %, Dehumidity/CA y descripciones en varias líneas.'
@@ -1235,9 +1235,6 @@ function parsearPaginaHMM(items) {
 }
 
 function parsearPaginaYML(items) {
-  const lines = reconstruirLineasPagina(items);
-
-  // Detectar posiciones X aproximadas de encabezados en la página si existen
   const colX = { booking: null, cntr: null, vents: null, dgc: null, comm: null };
   for (const it of items) {
     const s = it.str.trim().toUpperCase();
@@ -1248,7 +1245,6 @@ function parsearPaginaYML(items) {
     else if (/^COMMODITY(\s*NAME)?$/.test(s)) colX.comm = it.x;
   }
 
-  // Agrupar items por fila Y (tolerancia 4 px) para leer columnas de forma posicional
   const filas = [];
   for (const it of [...items].sort((a, b) => (Math.abs(b.y - a.y) > 4 ? b.y - a.y : a.x - b.x))) {
     let fila = filas.find(f => Math.abs(f.y - it.y) <= 4);
@@ -1282,7 +1278,6 @@ function parsearPaginaYML(items) {
       const cntrTok = fila.tokens.find(t => CONTAINER_REGEX.test(t.str));
       const xCntr = cntrTok ? cntrTok.x : (colX.cntr ?? 260);
 
-      // 1) Booking No.: tokens a la izquierda del contenedor en la misma fila
       let booking = '—';
       const leftTokens = fila.tokens
         .filter(t => t.x < xCntr - 10)
@@ -1294,7 +1289,6 @@ function parsearPaginaYML(items) {
         }
       }
 
-      // 2) Vents y DGC (MINUS / PLUS / Temp): tokens a la derecha del contenedor
       const rightTokens = fila.tokens.filter(t => t.x > xCntr + 15);
       const rightText = rightTokens.map(t => t.str).join(' ');
 
@@ -1314,7 +1308,6 @@ function parsearPaginaYML(items) {
         if (mTempC) temp = normalizarTempDecimal(mTempC[1], '°C');
       }
 
-      // 3) O2 / CO2 solo si vienen explícitos en la fila o commodity
       const mCo2 = line.match(/\bCO2\s*[:=]?\s*(\d{1,2}(?:[.,]\d{1,2})?)\s*%?/i);
       const mO2 = line.match(/\b(?:O2|02)\s*[:=]?\s*(\d{1,2}(?:[.,]\d{1,2})?)\s*%?/i);
       const co2 = mCo2 ? `${Number(mCo2[1].replace(',', '.'))}%` : '—';
@@ -1331,7 +1324,6 @@ function parsearPaginaYML(items) {
         rawLines: [line]
       };
     } else if (current) {
-      // Continuación de commodity u observaciones en líneas siguientes del mismo contenedor
       current.rawLines.push(line);
       if (current.temp === '—') {
         const mMinPlus2 = line.match(/\b(MINUS|PLUS)\s*([+-]?\d{1,2}(?:[.,]\d{1,2})?)\s*(?:°?\s*([CF]))?\b/i);
@@ -1361,7 +1353,8 @@ function parsearPaginaYML(items) {
     return formatearBloqueNormalizado({ ...c, ca, raw });
   });
 }
- function parsearPaginaHapag(items) {
+
+function parsearPaginaHapag(items) {
   const lines = reconstruirLineasPagina(items);
   const out = [];
   let current = null;
@@ -1662,19 +1655,6 @@ function enrutarExtraccionPaginaPorLinea(lineaUsuario, items, cntrAnchors, p) {
   );
   return `--- PAGINA ${p} ---\n` + lineas.join('\n');
 }
- 
-  const filasMap = new Map();
-  for (const it of items) {
-    const y = Math.round(it.y / 5) * 5;
-    if (!filasMap.has(y)) filasMap.set(y, []);
-    filasMap.get(y).push(it);
-  }
-  const ys = Array.from(filasMap.keys()).sort((a, b) => b - a);
-  const lineas = ys.map(y =>
-    filasMap.get(y).sort((a, b) => a.x - b.x).map(i => i.str).join(' | ')
-  );
-  return `--- PAGINA ${p} ---\n` + lineas.join('\n');
-}
 
 async function extraerTextoArchivo(file, lineaUsuario = '') {
   const nombre = file.name.toLowerCase();
@@ -1793,7 +1773,7 @@ function extraerGasesDetallados(texto) {
     co2: co2 !== null ? `${Number(co2)}%` : '—'
   };
 }
- 
+
 function extraerBookingEnBloque(texto) {
   const mEtBl = texto.match(/\bBL=([^\s|]+)/i);
   if (mEtBl && mEtBl[1] && mEtBl[1] !== '—') return mEtBl[1].toUpperCase();
@@ -1926,7 +1906,7 @@ function extraerYClasificarArchivo(texto, fileName, lineaUsuario) {
 
   return Array.from(todosExtraidosMap.values());
 }
- 
+
 function dividirEnBloques(texto, tamanoBloque = 24000) {
   if (!texto || texto.length <= tamanoBloque) return [texto];
   const bloques = [];
@@ -2428,10 +2408,3 @@ cargarDatosFlotante();
 </script>
 </body>
 </html>
-```[cite: 106]
-
-### Cómo probarlo paso a paso
-
-1. Selecciona la **línea naviera** en el selector de carga (`ONE`, `HMM`, `YML`, `MAE`, `HLC`, `CMA` u `OTRA`) y sube el PDF correspondiente[cite: 106].
-2. Revisa la tabla **"3. Todo lo Extraído por Archivo"** y haz clic en **"Ver"** en cualquier fila para comprobar que `TEMP`, `CO2`, `O2`, `BL` y `VENT` salen en su columna sin desplazarse[cite: 106].
-3. Si en alguna línea específica (por ejemplo **HMM**, **YML**, **CMA**, **HLC** o **MAE**) un campo queda en `—` por la posición de columnas de un PDF puntual, dime cuál línea y qué valor te falta y ajustamos esa función en el acto.
