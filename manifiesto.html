@@ -1210,14 +1210,13 @@ function extraerGasesDetallados(texto) {
 
 
 
- function extraerCbmVentilacion(texto) {
+function extraerCbmVentilacion(texto) {
   const hallazgos = [];
-  const tieneClosedOpen = /\b(CLOSED|OPEN)\b/i.test(texto);
 
   if (/\bSTARCOOL\b/i.test(texto)) hallazgos.push('STARCOOL');
   if (/\bOFF\b/i.test(texto)) hallazgos.push('OFF');
 
-  // 1) Unidad explícita (30 cbm/h, 25 cmh, 20 m3/h)
+  // 1) Unidad explícita de caudal (ej. 30 cbm/h, 25 cmh, 20 m3/h)
   const mCbm = texto.match(/\b(\d{1,3}(?:[.,]\d+)?\s*(?:cbm\/h|m3\/h|cmh|cbm))\b/i);
   if (mCbm) {
     hallazgos.push(mCbm[1].trim());
@@ -1226,31 +1225,32 @@ function extraerGasesDetallados(texto) {
     const mTrasCF = texto.match(/\bCF\b[\s|]+(\d{1,3})(?=[\s|]|$)/i);
     if (mTrasCF) {
       hallazgos.push(`${mTrasCF[1]} cbm/h`);
-    } else if (!tieneClosedOpen) {
-      // 3) Solo si NO dice CLOSED/OPEN: buscar celda numérica válida evitando Page/Total/tamaño
-      const celdas = texto.split('|').map(s => s.trim()).filter(Boolean);
-      for (let i = 0; i < celdas.length; i++) {
-        const cel = celdas[i];
-        if (/^(?:0|[1-9]\d?|1\d\d|2[0-4]\d|250)$/.test(cel)) {
-          const prev = (celdas[i - 1] || '').toUpperCase();
-          const next = (celdas[i + 1] || '').toUpperCase();
-          if (/^(20RF|40RH|40RA|40RC|40RQ|20|40|PAGE)$/.test(prev) || /^OF\b/.test(next)) continue;
-          hallazgos.push(`${cel} cbm/h`);
-          break;
-        }
-      }
     }
   }
 
-  const mVent = texto.match(/\b(?:VENT(?:ILATION)?|AIR\s*EXCHANGE)\s*[:=]?\s*(\d{1,3}(?:[.,]\d+)?\s*%?|\b(?:CLOSED|OPEN)\b)/i);
-  if (mVent) hallazgos.push(`Vent ${mVent[1].trim()}`);
-
-  const mClosedOpen = texto.match(/\b(CLOSED|OPEN)\b/i);
-  if (mClosedOpen && !hallazgos.some(h => h.toUpperCase().includes(mClosedOpen[1].toUpperCase()))) {
-    hallazgos.push(mClosedOpen[1].toUpperCase());
+  // 3) Ventila con porcentaje o estado dentro de temperatura u otra columna (ej. "vent 15%", "VENT: 20%", "VENT OPEN")
+  const mVent = texto.match(/\b(?:VENT(?:ILATION)?|AIR\s*EXCHANGE)\s*[:=]?\s*(\d{1,3}(?:[.,]\d+)?\s*%|\b(?:CLOSED|OPEN)\b)/i);
+  if (mVent) {
+    const val = mVent[1].trim();
+    if (/^(CLOSED|OPEN)$/i.test(val)) {
+      hallazgos.push(val.toUpperCase());
+    } else {
+      hallazgos.push(`Vent ${val}`);
+    }
   }
 
-  return hallazgos.length ? hallazgos.join(' · ') : '—';
+  // 4) Estado OPEN / CLOSED suelto en otra columna
+  const mEstado = texto.match(/\b(CLOSED|OPEN)\b/i);
+  if (mEstado && !hallazgos.some(h => h.toUpperCase().includes(mEstado[1].toUpperCase()))) {
+    hallazgos.push(mEstado[1].toUpperCase());
+  }
+
+  // 5) Si no hay dato de CBM, porcentaje ni OPEN (ej. "TEMP: -22°C"), queda como CLOSED
+  if (!hallazgos.length) {
+    return 'CLOSED';
+  }
+
+  return hallazgos.join(' · ');
 }
 
 function construirBloquesPorContenedor(lineas) {
