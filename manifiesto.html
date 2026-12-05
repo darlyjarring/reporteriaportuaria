@@ -1137,49 +1137,53 @@ function extraerBookingEnBloque(texto, lineas, lineIdx) {
 }
 
 function extraerTemperaturaBloque(texto) {
-  // Normalizar separadores y unir temperatura partida: "PLUS +12. ... 8 C" -> "PLUS +12.8 C"
-  let limp = String(texto || '')
+  const plano = String(texto || '')
     .replace(/\s*\|\s*/g, ' ')
     .replace(/\s+/g, ' ')
     .trim();
 
-  limp = limp
-    .replace(
-      /\b((?:MINUS|PLUS)\s+[+-]?\d{1,2})\.\s+(?:[A-Z0-9\s/%·()-]{0,50}?\s+)?(\d{1,2})\s*°?\s*([CF])\b/gi,
-      '$1.$2 $3'
-    )
-    .replace(/\b(MINUS|PLUS)\s+([+-])\s+(\d)/gi, '$1 $2$3');
+  // Condición específica cuando el bloque contiene PLUS o MINUS:
+  // lee el valor tras PLUS/MINUS y busca su decimal + C/F en el área del bloque
+  const mAreaSigno = plano.match(/\b(PLUS|MINUS)\s*([+-]?\d{1,2})(?:\s*\.\s*|\s+)(\d{1,2})?\s*°?\s*([CF])?\b/i);
+  if (mAreaSigno) {
+    const pref = mAreaSigno[1].toUpperCase();
+    const enteroRaw = mAreaSigno[2].replace(/\s+/g, '');
+    let dec = mAreaSigno[3] || '';
+    let unidad = mAreaSigno[4] ? `°${mAreaSigno[4].toUpperCase()}` : '°C';
 
-  // 1) Formato "PLUS +12.8 C", "PLUS -20.4 C", "MINUS 23", "PLUS 13.5"
-  const mMinusPlus = limp.match(/\b(MINUS|PLUS)\s*([+-]?\d{1,2}(?:[.,]\d{1,2})?)\s*°?\s*([CF])?\b/i);
-  if (mMinusPlus) {
-    const pref = mMinusPlus[1].toUpperCase();
-    const rawNum = mMinusPlus[2].replace(',', '.');
-    const unidad = mMinusPlus[3] ? `°${mMinusPlus[3].toUpperCase()}` : '°C';
+    // Si el decimal quedó separado más adelante en el área del bloque (ej. "PLUS +12. ... 8 C")
+    if (!dec) {
+      const mDecArea = plano.slice(mAreaSigno.index).match(/\b(\d{1,2})\s*°?\s*([CF])\b/i);
+      if (mDecArea) {
+        dec = mDecArea[1];
+        if (mDecArea[2]) unidad = `°${mDecArea[2].toUpperCase()}`;
+      }
+    }
 
-    if (/^[+-]/.test(rawNum)) {
-      return `${rawNum}${unidad}`;
+    const numBase = dec ? `${enteroRaw}.${dec}` : enteroRaw;
+    if (/^[+-]/.test(numBase)) {
+      return `${numBase}${unidad}`;
     }
     const signo = pref === 'MINUS' ? '-' : '+';
-    return `${signo}${rawNum}${unidad}`;
+    return `${signo}${numBase}${unidad}`;
   }
 
-  // 2) Etiquetas explícitas SET PT / SETPOINT / TEMP
-  const mSetPt = limp.match(/\b(?:SET\s*PT|SETPOINT|TEMP(?:ERATURE)?|TMP)\s*[:=]?\s*([+-]?\d{1,2}(?:[.,]\d{1,2})?)\s*°?\s*([CF])?\b/i);
+  // Etiquetas explícitas SET PT / SETPOINT / TEMP
+  const mSetPt = plano.match(/\b(?:SET\s*PT|SETPOINT|TEMP(?:ERATURE)?|TMP)\s*[:=]?\s*([+-]?\d{1,2}(?:[.,]\d{1,2})?)\s*°?\s*([CF])?\b/i);
   if (mSetPt) {
     const unit = mSetPt[2] ? `°${mSetPt[2].toUpperCase()}` : '°C';
     return `${mSetPt[1].replace(',', '.')}${unit}`;
   }
 
-  // 3) Formato decimal pegado a C (ej. ".00C", "13.70C", "+12.8C")
-  const mTempC = limp.match(/(?:^|\s)([+-]?\d{0,2}\.\d{1,2})\s*°?\s*C\b/i);
+  // Decimal pegado a C (ej. ".00C", "13.70C")
+  const mTempC = plano.match(/(?:^|\s)([+-]?\d{0,2}\.\d{1,2})\s*°?\s*C\b/i);
   if (mTempC) {
     const num = mTempC[1].startsWith('.') ? `0${mTempC[1]}` : mTempC[1];
     return `${num}°C`;
   }
 
-  // 4) Temperatura estándar con °C o °F
-  const mNormal = limp.match(/([+-]?\d{1,2}(?:[.,]\d{1,2})?)\s*°?\s*([CF])\b/i);
+  // Temperatura estándar con °C o °F
+  const mNormal = plano.match(/([+-]?\d{1,2}(?:[.,]\d{1,2})?)\s*°?\s*([CF])\b/i);
   if (mNormal) return `${mNormal[1].replace(',', '.')}°${mNormal[2].toUpperCase()}`;
 
   return '—';
