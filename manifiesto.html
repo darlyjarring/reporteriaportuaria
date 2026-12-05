@@ -1371,19 +1371,27 @@ function parsearPaginaHapag(items) {
     return `${s}°C`;
   };
 
+  const limpiarVentilacion = (rawVent) => {
+    if (!rawVent) return '—';
+    const t = String(rawVent).trim();
+    if (/^closed$/i.test(t)) return 'Closed';
+    if (/^open$/i.test(t)) return 'Open';
+    const mNum = t.match(/(\d{1,3}(?:[.,]\d+)?)/);
+    if (mNum) return `${Number(mNum[1].replace(',', '.'))} cbm/h`;
+    return t;
+  };
+
   const tieneDatoColdTreatmentEnFila = (filaItems, xCntr, lineaTxt) => {
-    if (/\b(COLD\s*TREATMENT|COLD\s*TRMT|COLD\s*TMT|USDA|APHIS)\b/i.test(lineaTxt)) {
+    if (/\b(COLD\s*TREATMENT|COLD\s*TRMT|COLD\s*TMT|USDA|APHIS|COLD=SI)\b/i.test(lineaTxt)) {
       return true;
     }
-    // En el manifiesto HLC, la columna Cold Treatment está entre Temperature y Fresh air supply
-    // (a la derecha de Container No. / 45RT y antes de "cbm/h" o "Closed")
     if (Array.isArray(filaItems) && filaItems.length > 0) {
       const ordenados = [...filaItems].sort((a, b) => a.x - b.x);
       const candidatos = ordenados.filter(it => {
-        if (it.x <= xCntr + 35) return false;
+        if (it.x <= xCntr + 40) return false;
         const t = String(it.str || '').trim();
         if (!t) return false;
-        if (/^(45RT|40RH|40RC|20RF|PLUS|MINUS|[+-]?\d+(?:\.\d+)?|O?C|cbm\/h|cbm|\/h|Closed|Open|NONE|FRESH|BANANAS?|PINEAPPLES?|FLOWERS?|PLANTAINS?|HOJAS|CONGELADAS|CLSAI|\[PCE\])$/i.test(t)) {
+        if (/^(45RT|40RH|40RC|20RF|PLUS|MINUS|[+-]?\d+(?:\.\d+)?|O?C|cbm\/h|cbm|\/h|Closed|Open|NONE|FRESH|BANANAS?|PINEAPPLES?|FLOWERS?|PLANTAINS?|HOJAS|CONGELADAS|CLSAI|\[PCE\]|\d{1,2}%)$/i.test(t)) {
           return false;
         }
         return true;
@@ -1408,19 +1416,19 @@ function parsearPaginaHapag(items) {
       const refCntr = items.find(
         x => CONTAINER_REGEX.test(x.str) && x.str.replace(/[^A-Z0-9]/gi, '').toUpperCase().includes(cntrStr)
       );
-      const filaItems = refCntr ? items.filter(it => Math.abs(it.y - refCntr.y) <= 4.5) : [];
+      const filaItems = refCntr ? items.filter(it => Math.abs(it.y - refCntr.y) <= 6) : [];
       const xCntr = refCntr ? refCntr.x : 140;
 
       // 1. Shipment No. (Booking)
       let bl = '—';
       const leftNums = filaItems
-        .filter(it => it.x < xCntr - 10)
+        .filter(it => it.x < xCntr - 8)
         .map(it => it.str.trim())
         .join(' ')
         .match(/\b\d{6,12}\b/g) || [];
       if (leftNums.length) bl = leftNums[0];
 
-      // 2. Temperatura (ej. PLUS +13.3 C, PLUS +13.5 C)
+      // 2. Temperatura (ej. PLUS +13.3 C, PLUS +13.5 C, MINUS -22.0 C)
       let temp = '—';
       const mTempCompleta = line.match(/(?:PLUS|MINUS)?\s*([+-]?\d{1,2}(?:\s*\.\s*\d{1,2})?)\s*O?\s*C\b/i);
       if (mTempCompleta) {
@@ -1439,7 +1447,7 @@ function parsearPaginaHapag(items) {
       } else {
         const mVentFull = line.match(/\b(\d{1,3}(?:[.,]\d+)?)\s*cbm\s*\/\s*h\b/i);
         if (mVentFull) {
-          vent = `${Number(mVentFull[1].replace(',', '.'))} cbm/h`;
+          vent = limpiarVentilacion(mVentFull[0]);
         } else {
           const mVentNumSolo = line.match(/\b(\d{1,3}(?:[.,]\d+)?)\s*(?=cbm\b|$)/i);
           if (mVentNumSolo && !/^\d{6,}$/.test(mVentNumSolo[1])) {
@@ -1468,13 +1476,11 @@ function parsearPaginaHapag(items) {
         vent,
         ca,
         cold: tieneCold,
-        rawLines: [line],
-        xCntr
+        rawLines: [line]
       };
     } else if (current) {
       current.rawLines.push(line);
 
-      // Continuación de temperatura partida (ej. "3 C" tras "PLUS +13.")
       if (current.temp === '—') {
         if (tempParcial) {
           const mDec = line.match(/^(\d{1,2})\s*O?\s*C\b/i);
@@ -1494,7 +1500,6 @@ function parsearPaginaHapag(items) {
         }
       }
 
-      // Continuación de ventilación partida (ej. "/h" o "cbm/h")
       if (current.vent === '—') {
         if (/\bCLOSED\b/i.test(line)) {
           current.vent = 'Closed';
@@ -1503,11 +1508,10 @@ function parsearPaginaHapag(items) {
           ventParcialNum = '';
         } else {
           const mVent2 = line.match(/\b(\d{1,3}(?:[.,]\d+)?)\s*cbm\s*\/\s*h\b/i);
-          if (mVent2) current.vent = `${Number(mVent2[1].replace(',', '.'))} cbm/h`;
+          if (mVent2) current.vent = limpiarVentilacion(mVent2[0]);
         }
       }
 
-      // Gases CO2 / O2 o 02
       const mCo2_2 = line.match(/\bCO2\s*[:=]?\s*(\d{1,2}(?:[.,]\d+)?)\s*%?/i);
       const mO2_2 = line.match(/\b(?:O2|02)\s*[:=]?\s*(\d{1,2}(?:[.,]\d+)?)\s*%?/i);
       if (mCo2_2 && current.co2 === '—') current.co2 = `${Number(mCo2_2[1].replace(',', '.'))}%`;
@@ -1529,7 +1533,6 @@ function parsearPaginaHapag(items) {
     return formatearBloqueNormalizado({ ...c, raw: raw + coldTag });
   });
 }
-
  
 function parsearPaginaMaersk(items) {
   const lines = reconstruirLineasPagina(items);
@@ -2020,7 +2023,14 @@ function extraerYClasificarArchivo(texto, fileName, lineaUsuario) {
     const tempSetPoint = extraerTemperaturaBloque(contextoOriginal);
     const gases = extraerGasesDetallados(contextoOriginal);
     const booking = extraerBookingEnBloque(contextoOriginal);
-    const cbmVent = extraerCbmVentilacion(contextoOriginal);
+
+    let cbmVent = extraerCbmVentilacion(contextoOriginal);
+    if (cbmVent === '—') {
+      const mVentEt = contextoOriginal.match(/\bVENT=([^|]+?)(?=\s*\||$)/i);
+      if (mVentEt && mVentEt[1].trim() && mVentEt[1].trim() !== '—') {
+        cbmVent = mVentEt[1].trim();
+      }
+    }
 
     const tieneCA = regexCAEtiqueta.test(contextoLimpio) || gases.tieneGasesCA;
     const tieneCOLD = regexCOLDExplicito.test(contextoLimpio);
@@ -2054,6 +2064,7 @@ function extraerYClasificarArchivo(texto, fileName, lineaUsuario) {
 
   return Array.from(todosExtraidosMap.values());
 }
+ 
 function dividirEnBloques(texto, tamanoBloque = 24000) {
   if (!texto || texto.length <= tamanoBloque) return [texto];
   const bloques = [];
