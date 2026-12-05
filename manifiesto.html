@@ -1367,7 +1367,6 @@ function parsearPaginaHapag(items) {
     return (n > 0 ? `+${fmt}` : fmt) + '°C';
   };
 
-  // Encontrar todos los contenedores en la página con su posición exacta
   const anchors = [];
   for (const it of items) {
     const txt = String(it.str || '').trim();
@@ -1381,14 +1380,12 @@ function parsearPaginaHapag(items) {
     }
   }
 
-  // Ordenar de arriba hacia abajo (mayor y = más arriba en PDF.js)
   anchors.sort((a, b) => (Math.abs(b.y - a.y) > 6 ? b.y - a.y : a.x - b.x));
 
   for (let i = 0; i < anchors.length; i++) {
     const curr = anchors[i];
     const next = anchors[i + 1] || null;
 
-    // Límite superior e inferior de la fila del contenedor
     const yTop = curr.y + 12;
     const yBot = next && Math.abs(curr.y - next.y) > 8
       ? Math.max(curr.y - 16, next.y + 6)
@@ -1400,7 +1397,7 @@ function parsearPaginaHapag(items) {
 
     if (/^(SHIPMENT\s*NO\.?|CONTAINER\s*NO\.?|REEFER\s+MANIFEST)/i.test(textoFila)) continue;
 
-    // 1. Shipment No. (Booking) a la izquierda del contenedor
+    // 1. Shipment No. (Booking)
     let bl = '—';
     const izqItems = ordenados
       .filter(it => it.x < curr.x - 5)
@@ -1409,7 +1406,7 @@ function parsearPaginaHapag(items) {
     const mBl = izqItems.join(' ').match(/\b(\d{6,13})\b/);
     if (mBl) bl = mBl[1];
 
-    // 2. Temperatura (reune PLUS/MINUS + 13. + 2 C aunque estén en 2 líneas)
+    // 2. Temperatura
     let temp = '—';
     const derItems = ordenados
       .filter(it => it.x > curr.x + 20)
@@ -1417,12 +1414,10 @@ function parsearPaginaHapag(items) {
       .filter(Boolean);
     const textoDer = derItems.join(' ');
 
-    // Caso A: "PLUS +13. 2 C" o "PLUS +13.2 C" o "MINUS -18.0 C"
     const mTempCompleta = textoDer.match(/\b(PLUS|MINUS)?\s*([+-]?\d{1,2}\s*\.\s*\d{1,2})\s*O?\s*C\b/i);
     if (mTempCompleta) {
       temp = limpiarNumeroTemp(mTempCompleta[1], mTempCompleta[2]);
     } else {
-      // Caso B: signo/entero/decimal en una pieza y decimal/C en otra pieza cercana
       const mSigno = textoDer.match(/\b(PLUS|MINUS)\b/i);
       const mParte1 = textoDer.match(/([+-]?\d{1,2}\s*\.)/);
       const mParte2 = textoDer.match(/\.\s*(\d{1,2})\s*O?\s*C\b/i) || textoDer.match(/\b(\d{1,2})\s*O?\s*C\b/i);
@@ -1439,7 +1434,7 @@ function parsearPaginaHapag(items) {
       }
     }
 
-    // 3. Ventilación (Fresh air supply: ej. "30 cbm/h", "Closed")
+    // 3. Ventilación
     let vent = '—';
     if (/\bCLOSED\b/i.test(textoDer)) {
       vent = 'Closed';
@@ -1448,24 +1443,16 @@ function parsearPaginaHapag(items) {
       if (mVent) vent = `${Number(mVent[1].replace(',', '.'))} cbm/h`;
     }
 
-    // 4. CO2 y O2 (soporta O2 y 02)
+    // 4. CO2 y O2
     const mCo2 = textoDer.match(/\bCO2\s*[:=]?\s*(\d{1,2}(?:[.,]\d+)?)\s*%?/i);
     const mO2 = textoDer.match(/\b(?:O2|02)\s*[:=]?\s*(\d{1,2}(?:[.,]\d+)?)\s*%?/i);
     const co2 = mCo2 ? `${Number(mCo2[1].replace(',', '.'))}%` : '—';
     const o2 = mO2 ? `${Number(mO2[1].replace(',', '.'))}%` : '—';
 
-    // 5. Cold Treatment
-    // En HLC la columna Cold Treatment está justo entre Unit Type Code y Fresh air supply
-    const candidatosCold = ordenados.filter(it => {
-      if (it.x <= curr.x + 45) return false;
-      const t = String(it.str || '').trim();
-      if (!t) return false;
-      if (/^(45RT|40RH|40RC|20RF|PLUS|MINUS|[+-]?\d+(?:\.\d+)?|\.|O?C|cbm\/h|cbm|\/h|Closed|Open|NONE|FRESH|BANANAS?|PINEAPPLES?|FLOWERS?|PLANTAINS?|HOJAS|CONGELADAS|CLSAI|\[PCE\]|\d{1,2}%)$/i.test(t)) {
-        return false;
-      }
-      return true;
-    });
-    const cold = candidatosCold.length > 0 || /\b(COLD\s*TREATMENT|COLD\s*TRMT|USDA|APHIS)\b/i.test(textoFila);
+    // 5. Cold Treatment: solo si dice YES o palabras clave explícitas de Cold Treatment
+    const cold = /\b(YES|COLD\s*TREATMENT|COLD\s*TRMT|USDA|APHIS)\b/i.test(textoDer);
+
+    // 6. CA: solo si hay CO2 o O2 > 0 o etiqueta explícita de CA
     const ca = (parseFloat(co2) > 0) || (parseFloat(o2) > 0) || /\b(CA|CONTROLLED\s*ATMOSPHERE)\b/i.test(textoFila);
 
     const raw = `${textoFila}${cold ? ' | COLD=SI' : ''}`.slice(0, 380);
