@@ -1045,12 +1045,7 @@ async function extraerTextoArchivo(file) {
       const filasMap = new Map();
       for (const item of content.items) {
         if (!item.str || !item.str.trim()) continue;
-        // Margen de 7pt para mantener en la misma fila celdas ligeramente desfasadas
-       // const y = Math.round(item.transform[5] / 7) * 7;
-       // En extraerTextoArchivo(): usar margen de 4pt en lugar de 7pt
-//const y = Math.round(item.transform[5] / 4) * 4;
-const y = Math.round(item.transform[5] / 5) * 5;
-       
+        const y = Math.round(item.transform[5] / 5) * 5;
         if (!filasMap.has(y)) filasMap.set(y, []);
         filasMap.get(y).push({ x: item.transform[4], str: item.str.trim() });
       }
@@ -1108,8 +1103,8 @@ function extraerBookingEnBloque(texto, lineas, lineIdx) {
   const mExplicit = texto.match(/\b(?:SHIPMENT(?:\s*(?:NO\.?|#|NUMBER))?|BOOKING(?:\s*(?:NO\.?|#|NUMBER|REF))?|B\/L(?:\s*(?:NO\.?|#))?|BK[GN]?)\s*[:#-]?\s*([A-Z0-9]{5,18})\b/i);
   if (mExplicit) return mExplicit[1].toUpperCase();
 
-  // 2) Código alfanumérico de booking/BL en líneas cercanas (excluyendo contenedores ISO)
-  for (let offset = -1; offset <= 1; offset++) {
+  // 2) Código alfanumérico de booking/BL en la línea actual o inmediata anterior (sin invadir la siguiente fila)
+  for (let offset = -1; offset <= 0; offset++) {
     const idx = lineIdx + offset;
     if (idx < 0 || idx >= lineas.length) continue;
     const ln = lineas[idx] || '';
@@ -1121,7 +1116,7 @@ function extraerBookingEnBloque(texto, lineas, lineIdx) {
     }
   }
 
-  // 3) Booking puramente numérico al inicio de la fila (ej. Hapag-Lloyd Shipment No.: 10198942)
+  // 3) Booking puramente numérico al inicio de la fila o de 9 dígitos (Shipment No)
   const celdas = texto.split('|').map(s => s.trim()).filter(Boolean);
   for (let i = 0; i < celdas.length; i++) {
     if (/^[A-Z]{4}\s*-?\s*\d{7}$/i.test(celdas[i])) {
@@ -1133,7 +1128,17 @@ function extraerBookingEnBloque(texto, lineas, lineIdx) {
     }
   }
 
+  const mShipment9 = texto.match(/\b(\d{9})\b/);
+  if (mShipment9) return mShipment9[1];
+
   return '—';
+}
+
+function normalizarTempDecimal(numStr, unit = '°C') {
+  const n = Number(String(numStr).replace(',', '.'));
+  if (Number.isNaN(n)) return `${numStr}${unit}`;
+  const limpio = Number.isInteger(n) ? String(n) : String(n);
+  return (n > 0 ? `+${limpio}` : limpio) + unit;
 }
 
 function extraerTemperaturaBloque(texto) {
@@ -1143,7 +1148,6 @@ function extraerTemperaturaBloque(texto) {
     .trim();
 
   // Condición específica cuando el bloque contiene PLUS o MINUS:
-  // lee el valor tras PLUS/MINUS y busca su decimal + C/F en el área del bloque
   const mAreaSigno = plano.match(/\b(PLUS|MINUS)\s*([+-]?\d{1,2})(?:\s*\.\s*|\s+)(\d{1,2})?\s*°?\s*([CF])?\b/i);
   if (mAreaSigno) {
     const pref = mAreaSigno[1].toUpperCase();
@@ -1151,7 +1155,6 @@ function extraerTemperaturaBloque(texto) {
     let dec = mAreaSigno[3] || '';
     let unidad = mAreaSigno[4] ? `°${mAreaSigno[4].toUpperCase()}` : '°C';
 
-    // Si el decimal quedó separado más adelante en el área del bloque (ej. "PLUS +12. ... 8 C")
     if (!dec) {
       const mDecArea = plano.slice(mAreaSigno.index).match(/\b(\d{1,2})\s*°?\s*([CF])\b/i);
       if (mDecArea) {
@@ -1162,34 +1165,40 @@ function extraerTemperaturaBloque(texto) {
 
     const numBase = dec ? `${enteroRaw}.${dec}` : enteroRaw;
     if (/^[+-]/.test(numBase)) {
-      return `${numBase}${unidad}`;
+      return normalizarTempDecimal(numBase, unidad);
     }
     const signo = pref === 'MINUS' ? '-' : '+';
-    return `${signo}${numBase}${unidad}`;
+    return normalizarTempDecimal(`${signo}${numBase}`, unidad);
   }
 
   // Etiquetas explícitas SET PT / SETPOINT / TEMP
-  const mSetPt = plano.match(/\b(?:SET\s*PT|SETPOINT|TEMP(?:ERATURE)?|TMP)\s*[:=]?\s*([+-]?\d{1,2}(?:[.,]\d{1,2})?)\s*°?\s*([CF])?\b/i);
+  const mSetPt = plano.match(/\b(?:SET\s*PT|SETPOINT|TEMP(?:ERATURE)?(?:\s*DEG\s*C)?|TMP)\s*[:=]?\s*([+-]?\d{1,2}(?:[.,]\d{1,2})?)\s*°?\s*([CF])?\b/i);
   if (mSetPt) {
     const unit = mSetPt[2] ? `°${mSetPt[2].toUpperCase()}` : '°C';
-    return `${mSetPt[1].replace(',', '.')}${unit}`;
+    return normalizarTempDecimal(mSetPt[1], unit);
   }
 
   // Decimal pegado a C (ej. ".00C", "13.70C")
   const mTempC = plano.match(/(?:^|\s)([+-]?\d{0,2}\.\d{1,2})\s*°?\s*C\b/i);
   if (mTempC) {
     const num = mTempC[1].startsWith('.') ? `0${mTempC[1]}` : mTempC[1];
-    return `${num}°C`;
+    return normalizarTempDecimal(num, '°C');
   }
 
   // Temperatura estándar con °C o °F
   const mNormal = plano.match(/([+-]?\d{1,2}(?:[.,]\d{1,2})?)\s*°?\s*([CF])\b/i);
-  if (mNormal) return `${mNormal[1].replace(',', '.')}°${mNormal[2].toUpperCase()}`;
+  if (mNormal) return normalizarTempDecimal(mNormal[1], `°${mNormal[2].toUpperCase()}`);
+
+  // Temperatura decimal en manifiestos tabulares tipo "14.00 | CLOSED" o "-20.00 | 0.00" (evitando Shipment No de 9 dígitos)
+  const sinBooking9 = plano.replace(/\b\d{9}\b/g, ' ');
+  const mDecTemp = sinBooking9.match(/(?:^|\s)([+-]?\d{1,2}\.\d{2})(?=\s+(?:CLOSED|OPEN|\d{1,2}\.\d{2}|OFF)\b)/i);
+  if (mDecTemp) {
+    return normalizarTempDecimal(mDecTemp[1], '°C');
+  }
 
   return '—';
 }
 
- 
 function extraerGasesDetallados(texto) {
   let o2 = null;
   let co2 = null;
@@ -1222,8 +1231,8 @@ function extraerGasesDetallados(texto) {
     }
   }
 
-  // Formato OFF con gases (ej. OFF | 5.00 | 4.00 | CLOSED)
-  const mOffGases = texto.match(/\bOFF\b[\s|]+(\d+(?:[.,]\d+)?)[\s|]+(\d+(?:[.,]\d+)?)(?:[\s|]+\d+)?/i);
+  // Formato OFF con gases (ej. OFF | 5.00 | 4.00 | CLOSED) — no confundir con Probes (0)
+  const mOffGases = texto.match(/\bOFF\b[\s|]+([0-5]\.\d{1,2})[\s|]+([0-9]\.\d{1,2})(?=\s*\||\s+(?:CLOSED|OPEN|YES|NO)\b)/i);
   if (mOffGases) {
     if (!o2) o2 = mOffGases[1].replace(',', '.');
     if (!co2) co2 = mOffGases[2].replace(',', '.');
@@ -1234,12 +1243,10 @@ function extraerGasesDetallados(texto) {
 
   return {
     tieneGasesCA,
-    o2: o2 ? `${o2}%` : '—',
-    co2: co2 ? `${co2}%` : '—'
+    o2: o2 ? `${Number(o2)}%` : '—',
+    co2: co2 ? `${Number(co2)}%` : '—'
   };
 }
-
-
 
 function extraerCbmVentilacion(texto) {
   const hallazgos = [];
@@ -1259,7 +1266,7 @@ function extraerCbmVentilacion(texto) {
     }
   }
 
-  // 3) Ventila con porcentaje o estado dentro de temperatura u otra columna (ej. "vent 15%", "VENT: 20%", "VENT OPEN")
+  // 3) Ventila con porcentaje o estado dentro de temperatura u otra columna
   const mVent = texto.match(/\b(?:VENT(?:ILATION)?|AIR\s*EXCHANGE)\s*[:=]?\s*(\d{1,3}(?:[.,]\d+)?\s*%|\b(?:CLOSED|OPEN)\b)/i);
   if (mVent) {
     const val = mVent[1].trim();
@@ -1276,7 +1283,7 @@ function extraerCbmVentilacion(texto) {
     hallazgos.push(mEstado[1].toUpperCase());
   }
 
-  // 5) Si no hay dato de CBM, porcentaje ni OPEN (ej. "TEMP: -22°C"), queda como CLOSED
+  // 5) Si no hay dato de CBM, porcentaje ni OPEN, queda como CLOSED
   if (!hallazgos.length) {
     return 'CLOSED';
   }
@@ -1313,7 +1320,9 @@ function construirBloquesPorContenedor(lineas) {
       }
     }
 
-    const fin = Math.min(lineas.length - 1, actual.lineIdx + 6, nextLine - 1);
+    // Limitar el alcance para evitar tomar la siguiente fila cuando no hay otro contenedor cercano
+    const limiteDesplazamiento = Math.min(actual.lineIdx + 3, nextLine - 1);
+    const fin = Math.max(actual.lineIdx, Math.min(lineas.length - 1, limiteDesplazamiento));
 
     const trozos = [];
     for (let k = inicio; k <= fin; k++) {
@@ -1339,7 +1348,6 @@ function construirBloquesPorContenedor(lineas) {
   return bloques;
 }
 
-
 /**
  * ETAPA 1: Extrae TODOS los registros de un archivo con Booking/B·L, Contenedor,
  * Set Point/Temp, O2, CO2 y CBM/Ventilación.
@@ -1347,6 +1355,7 @@ function construirBloquesPorContenedor(lineas) {
  */
 function extraerYClasificarArchivo(texto, fileName, lineaUsuario) {
   const lineas = texto.split(/\r?\n/);
+  const esLoadReeferManifest = /\b(load\s+reefer\s+manifest|shipment\s+no\b.*\btemp\s+deg\s*c)\b/i.test(texto);
   const regexCAEtiqueta = /\b(controlled\s*atmosphere|atmosfera\s*controlada|starcool|everfresh|liventus|maxtend|extra\s*fresh|coa)\b/i;
   const regexCOLDExplicito = /(cold\s*treatmen[t]?|cold\s*trmt|cold\s*tmt|tratamiento\s*(en\s*)?frio|usda\s*cold|aphis|quarantine|cuarentena|pulp\s*probe|in\s*transit\s*cold)/i;
   const regexCeldaYesCold = /(?:^|\|\s*|\s+|:\s*)YES(?:\s*\||\s|$)/i;
@@ -1355,7 +1364,7 @@ function extraerYClasificarArchivo(texto, fileName, lineaUsuario) {
   const todosExtraidosMap = new Map();
 
   for (const b of bloques) {
-    const contextoOriginal = b.textoBloque;
+    const contextoOriginal = esLoadReeferManifest ? `${b.textoBloque} | [LRM]` : b.textoBloque;
     const contextoLimpio = normalizarTextoBusqueda(contextoOriginal);
     const gases = extraerGasesDetallados(contextoOriginal);
 
@@ -1444,7 +1453,7 @@ async function refinarClasificacionConGemini(texto, fileName, extraidosBase) {
       const prompt = `Revisa este fragmento (${b + 1}/${bloques.length}) de "${fileName}".
 Para cada contenedor detectado, devuelve un JSON array con:
 - "contenedor": string ISO (ej. "BMOU9869609")
-- "booking": booking o B/L si aparece, o "—"
+- "booking": booking, shipment no o B/L si aparece, o "—"
 - "tempSetPoint": temperatura o set point, o "—"
 - "o2": O2 si aparece, o "—"
 - "co2": CO2 si aparece, o "—"
