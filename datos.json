@@ -1,9 +1,27 @@
 {
   "fuente": "https://dponline.dpworldposorja.ec/ItinerarioNaves/data",
-  "actualizado_utc": "2026-12-04T23:56:09.155146+00:00",
-  "actualizado_ec": "2026-12-04 18:56:09",
+  "actualizado_utc": "2026-12-05T07:25:44.580415+00:00",
+  "actualizado_ec": "2026-12-05 02:25:44",
   "total": 55,
   "naves": [
+    {
+      "gkey": "1983444717",
+      "referencia": "MAE2026145",
+      "nave": "LICA MAERSK",
+      "viaje": "646W",
+      "viaje_salida": "651E",
+      "reefer": "",
+      "dry": "",
+      "linea": "MAE",
+      "etb": "2026-12-19 23:00:00",
+      "etd": "2026-12-21 05:00:00",
+      "ata": "",
+      "atd": "",
+      "status": "TO ARRIVE",
+      "origen": "ECPBO",
+      "destino": "ECPBO",
+      "servicio": "ECUMED"
+    },
     {
       "gkey": "1990359981",
       "referencia": "CMA2026139",
@@ -303,9 +321,9 @@
       "linea": "CMA",
       "etb": "2026-12-04 21:30:00",
       "etd": "2026-12-06 10:00:00",
-      "ata": "",
+      "ata": "2026-12-04 22:12:00",
       "atd": "",
-      "status": "TO ARRIVE",
+      "status": "IN OPERATION",
       "origen": "PECLL",
       "destino": "PECLL",
       "servicio": "M2X"
@@ -322,7 +340,7 @@
       "etb": "2026-12-03 21:00:00",
       "etd": "2026-12-04 21:00:00",
       "ata": "2026-12-03 20:48:00",
-      "atd": "",
+      "atd": "2026-12-04 20:15:00",
       "status": "IN OPERATION",
       "origen": "PECLL",
       "destino": "PECLL",
@@ -975,24 +993,6 @@
       "origen": "",
       "destino": "",
       "servicio": "MSW"
-    },
-    {
-      "gkey": "1947505018",
-      "referencia": "MAE2026134",
-      "nave": "OLUF MAERSK",
-      "viaje": "643S",
-      "viaje_salida": "643S",
-      "reefer": "2026-11-03 07:00:00",
-      "dry": "2026-11-03 07:00:00",
-      "linea": "MAE",
-      "etb": "2026-11-04 02:30:00",
-      "etd": "2026-11-04 15:30:00",
-      "ata": "2026-11-04 02:30:00",
-      "atd": "2026-11-04 14:55:00",
-      "status": "DEPARTED",
-      "origen": "PABLB",
-      "destino": "PABLB",
-      "servicio": "OC1"
     }
   ]
 }
