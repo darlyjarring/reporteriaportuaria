@@ -586,7 +586,7 @@ if (window.pdfjsLib) {
   pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
 }
 
-const STORAGE_KEY_MANIFIESTOS = 'reeferscan_acumulado_v6';
+const STORAGE_KEY_MANIFIESTOS = 'reeferscan_acumulado_v7';
 const STORAGE_KEY_APIKEY = 'reeferscan_gemini_key_v1';
 
 let NAVES_DATA = [];
@@ -1033,27 +1033,90 @@ async function calcularHuellaContenido(textoNormalizado) {
   return 'H_' + hash + '_' + clean.length;
 }
 
+/**
+ * Extrae el texto del PDF agrupando espacialmente por bloque de contenedor
+ * (evita que B/L, CMH y gases STARCOOL de la fila inferior se mezclen con otro contenedor).
+ */
 async function extraerTextoArchivo(file) {
   const nombre = file.name.toLowerCase();
   if (nombre.endsWith('.pdf')) {
     const arrayBuffer = await file.arrayBuffer();
     const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
     let paginasTexto = [];
+
     for (let p = 1; p <= pdf.numPages; p++) {
       const page = await pdf.getPage(p);
       const content = await page.getTextContent();
-      const filasMap = new Map();
-      for (const item of content.items) {
-        if (!item.str || !item.str.trim()) continue;
-        const y = Math.round(item.transform[5] / 5) * 5;
-        if (!filasMap.has(y)) filasMap.set(y, []);
-        filasMap.get(y).push({ x: item.transform[4], str: item.str.trim() });
+      const items = content.items
+        .filter(it => it.str && it.str.trim())
+        .map(it => ({
+          x: it.transform[4],
+          y: it.transform[5],
+          str: it.str.trim()
+        }));
+
+      // Detectar cada contenedor en esta página con su coordenada (x, y)
+      const cntrAnchors = [];
+      for (const it of items) {
+        const m = it.str.match(/\b([A-Z]{4})\s*-?\s*(\d{7})\b/);
+        if (m) {
+          cntrAnchors.push({
+            cntr: `${m[1]}${m[2]}`.toUpperCase(),
+            x: it.x,
+            y: it.y
+          });
+        }
       }
-      const ys = Array.from(filasMap.keys()).sort((a, b) => b - a);
-      const lineas = ys.map(y =>
-        filasMap.get(y).sort((a, b) => a.x - b.x).map(i => i.str).join(' | ')
-      );
-      paginasTexto.push(`--- PAGINA ${p} ---\n` + lineas.join('\n'));
+
+      // Ordenar contenedores de arriba hacia abajo (Y descendente) y luego izquierda a derecha
+      cntrAnchors.sort((a, b) => (Math.abs(b.y - a.y) > 8 ? b.y - a.y : a.x - b.x));
+
+      if (cntrAnchors.length > 0) {
+        const lineasPagina = [`--- PAGINA ${p} ---`];
+
+        for (let idx = 0; idx < cntrAnchors.length; idx++) {
+          const curr = cntrAnchors[idx];
+          const prev = idx > 0 ? cntrAnchors[idx - 1] : null;
+          const next = idx + 1 < cntrAnchors.length ? cntrAnchors[idx + 1] : null;
+
+          // Límite superior e inferior de la banda vertical de este contenedor
+          const yTop = prev && Math.abs(prev.y - curr.y) > 8
+            ? (prev.y + curr.y) / 2
+            : curr.y + 14;
+          const yBottom = next && Math.abs(curr.y - next.y) > 8
+            ? (curr.y + next.y) / 2
+            : curr.y - 34;
+
+          // Filtrar ítems que caen dentro de la banda vertical de este registro
+          const bandItems = items.filter(it => {
+            if (it.y > yTop || it.y < yBottom) return false;
+            // Excluir encabezados de tabla
+            if (/^(Container\s*No\.|B\/L\s*No\.|G\.Wgt\.|Temp\.|Vent\.|Humidity|R\/F\s*Plug|Stowage|Operator|Commodity|Remark|POL\s+|POD\s+|DP\s+WORLD|OCEAN\s+NETWORK|REEFER\s+CARGO)/i.test(it.str)) {
+              return false;
+            }
+            return true;
+          });
+
+          // Ordenar dentro del bloque: primero fila superior vs inferior (Y descendente), luego X ascendente
+          bandItems.sort((a, b) => (Math.abs(b.y - a.y) > 4 ? b.y - a.y : a.x - b.x));
+          const textoRegistro = bandItems.map(i => i.str).join(' | ');
+          lineasPagina.push(`[REGISTRO_PDF] ${textoRegistro}`);
+        }
+
+        paginasTexto.push(lineasPagina.join('\n'));
+      } else {
+        const filasMap = new Map();
+        for (const it of items) {
+          const y = Math.round(it.y / 5) * 5;
+          if (!filasMap.has(y)) filasMap.set(y, []);
+          filasMap.get(y).push(it);
+        }
+        const ys = Array.from(filasMap.keys()).sort((a, b) => b - a);
+        const lineas = ys.map(y =>
+          filasMap.get(y).sort((a, b) => a.x - b.x).map(i => i.str).join(' | ')
+        );
+        paginasTexto.push(`--- PAGINA ${p} ---\n` + lineas.join('\n'));
+      }
     }
     return paginasTexto.join('\n');
   } else {
@@ -1103,29 +1166,29 @@ function extraerBookingEnBloque(texto, lineas, lineIdx) {
   const mExplicit = texto.match(/\b(?:SHIPMENT(?:\s*(?:NO\.?|#|NUMBER))?|BOOKING(?:\s*(?:NO\.?|#|NUMBER|REF))?|B\/L(?:\s*(?:NO\.?|#))?|BK[GN]?)\s*[:#-]?\s*([A-Z0-9]{5,18})\b/i);
   if (mExplicit) return mExplicit[1].toUpperCase();
 
-  // 2) Código alfanumérico de booking/BL (ej. GYEG28731800) en la línea actual o líneas siguientes del bloque
-  for (let offset = -1; offset <= 2; offset++) {
-    const idx = lineIdx + offset;
-    if (idx < 0 || idx >= lineas.length) continue;
-    const ln = lineas[idx] || '';
-    if (offset > 0 && /\b[A-Z]{4}\s*-?\s*\d{7}\b/.test(ln)) break;
-    const tokens = ln.match(/\b[A-Z]{2,6}\d{6,13}\b/g) || [];
-    for (const tk of tokens) {
-      if (!/^[A-Z]{4}\d{7}$/.test(tk)) {
-        return tk.toUpperCase();
-      }
-    }
-  }
-
-  // También buscar dentro del texto ya armado del bloque (por si hubo salto de fila)
-  const mTokensBloque = texto.match(/\b[A-Z]{2,6}\d{6,13}\b/g) || [];
-  for (const tk of mTokensBloque) {
+  // 2) Código alfanumérico de booking/BL (ej. GYEG28731800, GYEG30459800) dentro del bloque del contenedor
+  const tokensBloque = texto.match(/\b[A-Z]{2,6}\d{6,13}\b/g) || [];
+  for (const tk of tokensBloque) {
     if (!/^[A-Z]{4}\d{7}$/.test(tk)) {
       return tk.toUpperCase();
     }
   }
 
-  // 3) Booking puramente numérico al inicio de la fila o de 9 dígitos (Shipment No)
+  // 3) Si no es [REGISTRO_PDF], revisar líneas vecinas en Excel/texto plano
+  if (!texto.includes('[REGISTRO_PDF]')) {
+    for (let offset = -1; offset <= 2; offset++) {
+      const idx = lineIdx + offset;
+      if (idx < 0 || idx >= lineas.length) continue;
+      const ln = lineas[idx] || '';
+      if (offset !== 0 && /\b[A-Z]{4}\s*-?\s*\d{7}\b/.test(ln)) continue;
+      const tokens = ln.match(/\b[A-Z]{2,6}\d{6,13}\b/g) || [];
+      for (const tk of tokens) {
+        if (!/^[A-Z]{4}\d{7}$/.test(tk)) return tk.toUpperCase();
+      }
+    }
+  }
+
+  // 4) Booking puramente numérico al inicio de la fila o de 9 dígitos (Shipment No)
   const celdas = texto.split('|').map(s => s.trim()).filter(Boolean);
   for (let i = 0; i < celdas.length; i++) {
     if (/^[A-Z]{4}\s*-?\s*\d{7}$/i.test(celdas[i])) {
@@ -1266,10 +1329,13 @@ function extraerCbmVentilacion(texto) {
   if (/\bSTARCOOL\b/i.test(texto)) hallazgos.push('STARCOOL');
   if (/\bOFF\b/i.test(texto)) hallazgos.push('OFF');
 
-  // 1) Unidad explícita de caudal (ej. 0 CMH, 30 CMH, 25 CMH, 15 CMH, 30 cbm/h)
-  const mCbm = texto.match(/\b(\d{1,3}(?:[.,]\d+)?\s*(?:cbm\/h|m3\/h|cmh|cbm))\b/i);
+  // 1) Unidad explícita de caudal (0 CMH, 30 CMH, 25 CMH, 15 CMH, 30 cbm/h, 0 cbm)
+  const mCbm = texto.match(/\b(\d{1,3}(?:[.,]\d+)?)\s*(cbm\/h|m3\/h|cmh|cbm)\b/i);
   if (mCbm) {
-    hallazgos.push(mCbm[1].replace(/\s+/g, ' ').trim().toUpperCase().replace('CBM/H', 'cbm/h'));
+    const num = mCbm[1].replace(',', '.');
+    const unitRaw = mCbm[2].toUpperCase();
+    const unitFmt = unitRaw === 'CBM/H' ? 'cbm/h' : unitRaw;
+    hallazgos.push(`${num} ${unitFmt}`);
   } else {
     // 2) Valor numérico tras CF (ej. "CF | 30" o "CF 25")
     const mTrasCF = texto.match(/\bCF\b[\s|]+(\d{1,3})(?=[\s|]|$)/i);
@@ -1304,8 +1370,30 @@ function extraerCbmVentilacion(texto) {
 
 function construirBloquesPorContenedor(lineas) {
   const regexContenedor = /\b([A-Z]{4})\s*-?\s*(\d{7})\b/g;
-  const apariciones = [];
+  const bloques = [];
 
+  // Si las líneas ya vienen pre-agrupadas por registro espacial de PDF ([REGISTRO_PDF])
+  const hayRegistrosPdf = lineas.some(l => l.startsWith('[REGISTRO_PDF]'));
+  if (hayRegistrosPdf) {
+    for (let i = 0; i < lineas.length; i++) {
+      const ln = lineas[i] || '';
+      if (!ln.startsWith('[REGISTRO_PDF]')) continue;
+      const cuerpo = ln.replace(/^\[REGISTRO_PDF\]\s*/, '').trim();
+      regexContenedor.lastIndex = 0;
+      const m = regexContenedor.exec(cuerpo);
+      if (m) {
+        bloques.push({
+          cntr: `${m[1]}${m[2]}`.toUpperCase(),
+          lineIdx: i,
+          textoBloque: cuerpo
+        });
+      }
+    }
+    if (bloques.length > 0) return bloques;
+  }
+
+  // Fallback para Excel / CSV / texto plano
+  const apariciones = [];
   for (let i = 0; i < lineas.length; i++) {
     const linea = lineas[i] || '';
     if (/^\[ENCABEZADO\]|^(shipment|container\s*no|page\s+\d+\s+of|total\s+containers|no\.\s*container)/i.test(linea.trim())) continue;
@@ -1316,7 +1404,6 @@ function construirBloquesPorContenedor(lineas) {
     }
   }
 
-  const bloques = [];
   for (let idx = 0; idx < apariciones.length; idx++) {
     const actual = apariciones[idx];
     const prevLine = idx > 0 ? apariciones[idx - 1].lineIdx : -1;
@@ -1325,25 +1412,17 @@ function construirBloquesPorContenedor(lineas) {
     let inicio = actual.lineIdx;
     if (actual.lineIdx - 1 > prevLine && actual.lineIdx - 1 >= 0) {
       const candArriba = (lineas[actual.lineIdx - 1] || '').trim();
-      const esCierreAnterior = /(starcool|co2|\b02\b|\bo2\b|gyeg|shrimp|banana|plantain|broccoli|cauliflower|other|chilled|lbs|cmh|minami|pusan|yokohama|ningbo|container\s*no)/i.test(candArriba);
-      if (candArriba && !esCierreAnterior && candArriba.length <= 50) {
+      if (candArriba && candArriba.length <= 50 && !/container\s*no/i.test(candArriba)) {
         inicio = actual.lineIdx - 1;
       }
     }
 
-    // Incluye la fila inferior del registro (B/L GYEG..., LBS, CMH, STARCOOL/CO2/O2) sin cruzar al siguiente contenedor
-    const limiteDesplazamiento = Math.min(actual.lineIdx + 4, nextLine - 1);
-    const fin = Math.max(actual.lineIdx, Math.min(lineas.length - 1, limiteDesplazamiento));
-
+    const fin = Math.max(actual.lineIdx, Math.min(lineas.length - 1, Math.min(actual.lineIdx + 3, nextLine - 1)));
     const trozos = [];
     for (let k = inicio; k <= fin; k++) {
       const txt = (lineas[k] || '').trim();
       if (!txt) continue;
-      if (/container\s*no\.|ca\s+ma\s+ha|g\.wgt\.|stowage\s*location/i.test(txt)) {
-        if (k > actual.lineIdx) break;
-        continue;
-      }
-      if (/^---\s*PAGINA|^---\s*HOJA|^Page\s+\d+\s+of|^Shipment\s+No\.|^Total\s+containers|^DP\s+WORLD|^POD\s+|^POL\s+|^ONE$|^OCEAN\s+NETWORK/i.test(txt)) {
+      if (/^---\s*PAGINA|^---\s*HOJA|^Page\s+\d+\s+of|^Shipment\s+No\.|^Total\s+containers/i.test(txt)) {
         if (k > actual.lineIdx) break;
         continue;
       }
@@ -1468,7 +1547,7 @@ Para cada contenedor detectado, devuelve un JSON array con:
 - "tempSetPoint": temperatura o set point, o "—"
 - "o2": O2 si aparece, o "—"
 - "co2": CO2 si aparece, o "—"
-- "cbmVent": CBM o ventilación (ej. "Closed", "Open", "25 cbm/h", "30 CMH", "STARCOOL", "OFF"), o "—"
+- "cbmVent": CBM o ventilación (ej. "0 CMH", "30 CMH", "Closed", "Open", "25 cbm/h", "STARCOOL", "OFF"), o "—"
 - "tipo": "CA" | "COLD" | "MIXTO" | "NONE" (solo "CA" si tiene gases reales CO2/O2 o STARCOOL/EXTRA FRESH; solo "COLD" si tiene Cold Treatment / cuarentena en frío; "MIXTO" si ambos; "NONE" si no es CA ni COLD)
 
 Texto:
