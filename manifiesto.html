@@ -586,7 +586,7 @@ if (window.pdfjsLib) {
   pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
 }
 
-const STORAGE_KEY_MANIFIESTOS = 'reeferscan_acumulado_v8';
+const STORAGE_KEY_MANIFIESTOS = 'reeferscan_acumulado_v9';
 const STORAGE_KEY_APIKEY = 'reeferscan_gemini_key_v1';
 
 let NAVES_DATA = [];
@@ -1073,12 +1073,13 @@ async function extraerTextoArchivo(file) {
           const prev = idx > 0 ? cntrAnchors[idx - 1] : null;
           const next = idx + 1 < cntrAnchors.length ? cntrAnchors[idx + 1] : null;
 
-          const yTop = prev && Math.abs(prev.y - curr.y) > 8
+          const yTop = prev && Math.abs(prev.y - curr.y) > 10
             ? (prev.y + curr.y) / 2
-            : curr.y + 14;
-          const yBottom = next && Math.abs(curr.y - next.y) > 8
-            ? (curr.y + next.y) / 2
-            : curr.y - 36;
+            : curr.y + 16;
+
+          const yBottom = next && Math.abs(curr.y - next.y) > 10
+            ? Math.min(curr.y - 24, next.y + 6)
+            : curr.y - 55;
 
           const bandItems = items.filter(it => {
             if (it.y > yTop || it.y < yBottom) return false;
@@ -1155,7 +1156,7 @@ function extraerBookingEnBloque(texto, lineas, lineIdx) {
   const mExplicit = texto.match(/\b(?:SHIPMENT(?:\s*(?:NO\.?|#|NUMBER))?|BOOKING(?:\s*(?:NO\.?|#|NUMBER|REF))?|B\/L(?:\s*(?:NO\.?|#))?|BK[GN]?)\s*[:#-]?\s*([A-Z0-9]{5,18})\b/i);
   if (mExplicit) return mExplicit[1].toUpperCase();
 
-  const tokensBloque = texto.match(/\b[A-Z]{2,6}\d{6,13}\b/g) || [];
+  const tokensBloque = texto.match(/\b[A-Z]{2,6}\d{6,14}\b/g) || [];
   for (const tk of tokensBloque) {
     if (!/^[A-Z]{4}\d{7}$/.test(tk)) {
       return tk.toUpperCase();
@@ -1168,26 +1169,12 @@ function extraerBookingEnBloque(texto, lineas, lineIdx) {
       if (idx < 0 || idx >= lineas.length) continue;
       const ln = lineas[idx] || '';
       if (offset !== 0 && /\b[A-Z]{4}\s*-?\s*\d{7}\b/.test(ln)) continue;
-      const tokens = ln.match(/\b[A-Z]{2,6}\d{6,13}\b/g) || [];
+      const tokens = ln.match(/\b[A-Z]{2,6}\d{6,14}\b/g) || [];
       for (const tk of tokens) {
         if (!/^[A-Z]{4}\d{7}$/.test(tk)) return tk.toUpperCase();
       }
     }
   }
-
-  const celdas = texto.split('|').map(s => s.trim()).filter(Boolean);
-  for (let i = 0; i < celdas.length; i++) {
-    if (/^[A-Z]{4}\s*-?\s*\d{7}$/i.test(celdas[i])) {
-      for (let j = i - 1; j >= 0; j--) {
-        if (/^\d{7,12}$/.test(celdas[j])) {
-          return celdas[j];
-        }
-      }
-    }
-  }
-
-  const mShipment9 = texto.match(/\b(\d{9})\b/);
-  if (mShipment9) return mShipment9[1];
 
   return '—';
 }
@@ -1262,6 +1249,7 @@ function extraerGasesDetallados(texto) {
 
   const colCo2 = texto.match(/\bCO2\s*%?\s*[:=]?\s*(\d{1,2}(?:[.,]\d{1,2})?)\s*%?/i);
   const colO2 = texto.match(/\b(?:O2|02)\s*%?\s*[:=]?\s*(\d{1,2}(?:[.,]\d{1,2})?)\s*%?/i);
+
   if (colCo2) {
     co2 = colCo2[1].replace(',', '.');
     if (parseFloat(co2) > 0) tieneGasesCA = true;
@@ -1280,15 +1268,6 @@ function extraerGasesDetallados(texto) {
     }
   }
 
-  const mOffGases = texto.match(/\bOFF\b[\s|]+([0-5]\.\d{1,2})[\s|]+([0-9]\.\d{1,2})(?=\s*\||\s+(?:CLOSED|OPEN|YES|NO)\b)/i);
-  if (mOffGases) {
-    if (!o2) o2 = mOffGases[1].replace(',', '.');
-    if (!co2) co2 = mOffGases[2].replace(',', '.');
-    if (parseFloat(mOffGases[1].replace(',', '.')) > 0 || parseFloat(mOffGases[2].replace(',', '.')) > 0) {
-      tieneGasesCA = true;
-    }
-  }
-
   return {
     tieneGasesCA,
     o2: o2 !== null ? `${Number(o2)}%` : '—',
@@ -1299,17 +1278,12 @@ function extraerGasesDetallados(texto) {
 function extraerCbmVentilacion(texto) {
   const hallazgos = [];
 
-  const mCbm = texto.match(/\b(\d{1,3}(?:[.,]\d+)?)\s*(cbm\/h|m3\/h|cmh|cbm)\b/i);
+  const mCbm = texto.match(/\b(\d{1,3}(?:[.,]\d+)?)\s*(CMH|CBM\/H|M3\/H|CBM)\b/i);
   if (mCbm) {
     const num = mCbm[1].replace(',', '.');
     const unitRaw = mCbm[2].toUpperCase();
-    const unitFmt = unitRaw === 'CBM/H' ? 'cbm/h' : unitRaw;
+    const unitFmt = unitRaw === 'CMH' ? 'CMH' : (unitRaw === 'CBM/H' ? 'cbm/h' : unitRaw);
     hallazgos.push(`${num} ${unitFmt}`);
-  } else {
-    const mTrasCF = texto.match(/\bCF\b[\s|]+(\d{1,3})(?=[\s|]|$)/i);
-    if (mTrasCF) {
-      hallazgos.push(`${mTrasCF[1]} cbm/h`);
-    }
   }
 
   if (/\bSTARCOOL\b/i.test(texto)) hallazgos.push('STARCOOL');
