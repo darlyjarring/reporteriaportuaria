@@ -232,7 +232,7 @@
           <h1 class="text-base sm:text-lg font-bold tracking-tight">ReeferScan AI</h1>
           <span class="text-[11px] px-2 py-0.5 rounded bg-cyan-500/20 text-cyan-200 border border-cyan-400/30 font-semibold">PASO 1: TODO EL ARCHIVO · PASO 2: CA &amp; COLD</span>
         </div>
-        <p class="text-xs text-slate-300">Booking/B·L · Contenedor · Set Point/Temp · O₂ · CO₂ · CBM/Ventilación → Clasificación CA &amp; COLD</p>
+        <p class="text-xs text-slate-300">Contenedor · Temperatura · CO₂ / O₂ · Booking/B·L · Ventilación → Clasificación CA &amp; COLD</p>
       </div>
     </div>
 
@@ -317,7 +317,7 @@
           <input type="text" id="inputLineaPersonalizada" placeholder="Escribe código de línea (ej: ZIM, PIL, EMC)..."
             class="hidden w-full px-2.5 py-1.5 rounded-lg border border-cyan-500 bg-white text-xs font-semibold uppercase focus:outline-none">
           <p class="text-[11px] text-slate-500">
-            Primero extrae todos los datos del archivo; después clasifica cuáles aplican a CA y/o COLD.
+            Revisa primero Contenedor, Temperatura, CO₂/O₂, luego Booking/B·L y Ventilación.
           </p>
         </div>
 
@@ -401,7 +401,7 @@
   <section class="bg-white rounded-xl border border-slate-200 shadow-sm p-4">
     <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
       <div>
-        <h2 class="text-sm font-bold text-slate-800">3. Todo lo Extraído por Archivo (Booking/B·L, Contenedor, Set Point/Temp, O₂, CO₂, CBM/Ventilación)</h2>
+        <h2 class="text-sm font-bold text-slate-800">3. Todo lo Extraído por Archivo (Contenedor · Temperatura · CO₂ · O₂ · Booking/B·L · Ventilación)</h2>
         <p class="text-xs text-slate-500">Muestra todo lo extraído del archivo subido (Etapa 1) y su resultado de revisión CA / COLD (Etapa 2).</p>
       </div>
 
@@ -422,7 +422,7 @@
         </select>
 
         <input type="text" id="buscarInspectorArchivo" oninput="renderizarInspectorArchivo()"
-          placeholder="Buscar booking, contenedor, temp, O2, CO2, CBM..."
+          placeholder="Buscar contenedor, temp, CO2, O2, booking, vent..."
           class="px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs w-64">
 
         <span id="contadorInspectorArchivo" class="text-xs font-bold px-2.5 py-1 rounded bg-slate-100 text-slate-700">
@@ -437,12 +437,12 @@
           <tr>
             <th class="py-2 px-2.5">Archivo</th>
             <th class="py-2 px-2.5">Línea</th>
-            <th class="py-2 px-2.5">Booking / B·L</th>
             <th class="py-2 px-2.5">Contenedor</th>
-            <th class="py-2 px-2.5">Set Point / Temp</th>
-            <th class="py-2 px-2.5">O₂</th>
+            <th class="py-2 px-2.5">Temperatura</th>
             <th class="py-2 px-2.5">CO₂</th>
-            <th class="py-2 px-2.5">CBM / Ventilación</th>
+            <th class="py-2 px-2.5">O₂</th>
+            <th class="py-2 px-2.5">Booking / B·L</th>
+            <th class="py-2 px-2.5">Ventilación</th>
             <th class="py-2 px-2.5">Revisión CA/COLD</th>
             <th class="py-2 px-2.5 text-center">Evidencia</th>
           </tr>
@@ -461,17 +461,17 @@
       <span class="text-[11px] px-2 py-0.5 rounded bg-slate-100 text-slate-600 font-semibold">Auditoría por Archivo</span>
     </div>
     <p class="text-xs text-slate-500 mb-2.5">
-      Consulta booking, set point, O₂, CO₂ o CBM/ventilación extraídos de cada archivo y su clasificación CA/COLD.
+      Consulta contenedor, temperatura, CO₂, O₂, booking/B·L o ventilación extraídos de cada archivo y su clasificación CA/COLD.
     </p>
 
     <div id="chatCopiloto" class="min-h-[130px] max-h-[220px] overflow-y-auto bg-slate-50 border border-slate-200 rounded-lg p-3 space-y-2.5 text-xs mb-2.5">
       <div class="bg-white border border-slate-200 rounded-lg p-2.5 text-slate-700">
-        <strong>Reefer AI:</strong> Listo. Primero se extrae todo lo que tiene cada archivo y luego se aplica la revisión de CA y COLD.
+        <strong>Reefer AI:</strong> Listo. Revisa primero contenedor, temperatura, CO₂, O₂, luego booking y ventilación.
       </div>
     </div>
 
     <form onsubmit="enviarConsultaCopiloto(event)" class="flex gap-2">
-      <input type="text" id="inputCopiloto" placeholder="Ej: Resume lo extraído del último archivo (booking, temp, O2, CO2, CBM y CA/COLD)"
+      <input type="text" id="inputCopiloto" placeholder="Ej: Resume lo extraído del último archivo (contenedor, temp, CO2, O2, booking, vent)"
         class="flex-1 px-3 py-1.5 rounded-lg border border-slate-300 text-xs focus:outline-none focus:border-cyan-600">
       <button type="submit" class="px-4 py-1.5 rounded-lg bg-[#0c2740] hover:bg-[#163d61] text-white text-xs font-semibold cursor-pointer">
         Enviar
@@ -586,7 +586,7 @@ if (window.pdfjsLib) {
   pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
 }
 
-const STORAGE_KEY_MANIFIESTOS = 'reeferscan_acumulado_v9';
+const STORAGE_KEY_MANIFIESTOS = 'reeferscan_acumulado_v10';
 const STORAGE_KEY_APIKEY = 'reeferscan_gemini_key_v1';
 
 let NAVES_DATA = [];
@@ -1070,26 +1070,22 @@ async function extraerTextoArchivo(file) {
 
         for (let idx = 0; idx < cntrAnchors.length; idx++) {
           const curr = cntrAnchors[idx];
-          const prev = idx > 0 ? cntrAnchors[idx - 1] : null;
           const next = idx + 1 < cntrAnchors.length ? cntrAnchors[idx + 1] : null;
 
-          const yTop = prev && Math.abs(prev.y - curr.y) > 10
-            ? (prev.y + curr.y) / 2
-            : curr.y + 16;
-
-          const yBottom = next && Math.abs(curr.y - next.y) > 10
-            ? Math.min(curr.y - 24, next.y + 6)
-            : curr.y - 55;
+          const yTop = curr.y + 12;
+          const yBottom = next && Math.abs(curr.y - next.y) > 12
+            ? Math.max(curr.y - 26, next.y + 8)
+            : curr.y - 28;
 
           const bandItems = items.filter(it => {
             if (it.y > yTop || it.y < yBottom) return false;
-            if (/^(Container\s*No\.|B\/L\s*No\.|G\.Wgt\.|Temp\.|Vent\.|Humidity|R\/F\s*Plug|Stowage|Operator|Commodity|Remark|POL\s+|POD\s+|DP\s+WORLD|OCEAN\s+NETWORK|REEFER\s+CARGO)/i.test(it.str)) {
+            if (/^(No\.|Container\s*No\.|B\/L\s*No\.|G\.Wgt\.|\(KGS\)|\(LBS\)|Temp\.|\(C\)|\(F\)|Vent\.|\(%\)|\(CMH\)|Humidity|R\/F\s*Plug|Voltage|Stowage|Location|Operator|CA|MA|HA|Commodity|Remark|POL\s+|POD\s+|DP\s+WORLD|OCEAN\s+NETWORK|REEFER\s+CARGO)/i.test(it.str)) {
               return false;
             }
             return true;
           });
 
-          bandItems.sort((a, b) => (Math.abs(b.y - a.y) > 4 ? b.y - a.y : a.x - b.x));
+          bandItems.sort((a, b) => (Math.abs(b.y - a.y) > 3 ? b.y - a.y : a.x - b.x));
           const textoRegistro = bandItems.map(i => i.str).join(' | ');
           lineasPagina.push(`[REGISTRO_PDF] ${textoRegistro}`);
         }
@@ -1152,33 +1148,6 @@ function normalizarTextoBusqueda(str) {
   return String(str || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 }
 
-function extraerBookingEnBloque(texto, lineas, lineIdx) {
-  const mExplicit = texto.match(/\b(?:SHIPMENT(?:\s*(?:NO\.?|#|NUMBER))?|BOOKING(?:\s*(?:NO\.?|#|NUMBER|REF))?|B\/L(?:\s*(?:NO\.?|#))?|BK[GN]?)\s*[:#-]?\s*([A-Z0-9]{5,18})\b/i);
-  if (mExplicit) return mExplicit[1].toUpperCase();
-
-  const tokensBloque = texto.match(/\b[A-Z]{2,6}\d{6,14}\b/g) || [];
-  for (const tk of tokensBloque) {
-    if (!/^[A-Z]{4}\d{7}$/.test(tk)) {
-      return tk.toUpperCase();
-    }
-  }
-
-  if (!texto.includes('[REGISTRO_PDF]')) {
-    for (let offset = -1; offset <= 2; offset++) {
-      const idx = lineIdx + offset;
-      if (idx < 0 || idx >= lineas.length) continue;
-      const ln = lineas[idx] || '';
-      if (offset !== 0 && /\b[A-Z]{4}\s*-?\s*\d{7}\b/.test(ln)) continue;
-      const tokens = ln.match(/\b[A-Z]{2,6}\d{6,14}\b/g) || [];
-      for (const tk of tokens) {
-        if (!/^[A-Z]{4}\d{7}$/.test(tk)) return tk.toUpperCase();
-      }
-    }
-  }
-
-  return '—';
-}
-
 function normalizarTempDecimal(numStr, unit = '°C') {
   const n = Number(String(numStr).replace(',', '.'));
   if (Number.isNaN(n)) return `${numStr}${unit}`;
@@ -1192,25 +1161,20 @@ function extraerTemperaturaBloque(texto) {
     .replace(/\s+/g, ' ')
     .trim();
 
+  const mCel = plano.match(/(?:^|\s)([+-]?\d{1,2}(?:[.,]\d{1,2})?)\s*°?\s*C\b/i);
+  if (mCel) return normalizarTempDecimal(mCel[1], '°C');
+
+  const mFah = plano.match(/(?:^|\s)([+-]?\d{1,3}(?:[.,]\d{1,2})?)\s*°?\s*F\b/i);
+  if (mFah) return normalizarTempDecimal(mFah[1], '°F');
+
   const mAreaSigno = plano.match(/\b(PLUS|MINUS)\s*([+-]?\d{1,2})(?:\s*\.\s*|\s+)(\d{1,2})?\s*°?\s*([CF])?\b/i);
   if (mAreaSigno) {
     const pref = mAreaSigno[1].toUpperCase();
     const enteroRaw = mAreaSigno[2].replace(/\s+/g, '');
-    let dec = mAreaSigno[3] || '';
-    let unidad = mAreaSigno[4] ? `°${mAreaSigno[4].toUpperCase()}` : '°C';
-
-    if (!dec) {
-      const mDecArea = plano.slice(mAreaSigno.index).match(/\b(\d{1,2})\s*°?\s*([CF])\b/i);
-      if (mDecArea) {
-        dec = mDecArea[1];
-        if (mDecArea[2]) unidad = `°${mDecArea[2].toUpperCase()}`;
-      }
-    }
-
+    const dec = mAreaSigno[3] || '';
+    const unidad = mAreaSigno[4] ? `°${mAreaSigno[4].toUpperCase()}` : '°C';
     const numBase = dec ? `${enteroRaw}.${dec}` : enteroRaw;
-    if (/^[+-]/.test(numBase)) {
-      return normalizarTempDecimal(numBase, unidad);
-    }
+    if (/^[+-]/.test(numBase)) return normalizarTempDecimal(numBase, unidad);
     const signo = pref === 'MINUS' ? '-' : '+';
     return normalizarTempDecimal(`${signo}${numBase}`, unidad);
   }
@@ -1219,24 +1183,6 @@ function extraerTemperaturaBloque(texto) {
   if (mSetPt) {
     const unit = mSetPt[2] ? `°${mSetPt[2].toUpperCase()}` : '°C';
     return normalizarTempDecimal(mSetPt[1], unit);
-  }
-
-  const mTempC = plano.match(/(?:^|\s)([+-]?\d{0,2}\.\d{1,2})\s*°?\s*C\b/i);
-  if (mTempC) {
-    const num = mTempC[1].startsWith('.') ? `0${mTempC[1]}` : mTempC[1];
-    return normalizarTempDecimal(num, '°C');
-  }
-
-  const mTempCel = plano.match(/([+-]?\d{1,2}(?:[.,]\d{1,2})?)\s*°?\s*C\b/i);
-  if (mTempCel) return normalizarTempDecimal(mTempCel[1], '°C');
-
-  const mNormal = plano.match(/([+-]?\d{1,2}(?:[.,]\d{1,2})?)\s*°?\s*([CF])\b/i);
-  if (mNormal) return normalizarTempDecimal(mNormal[1], `°${mNormal[2].toUpperCase()}`);
-
-  const sinBooking9 = plano.replace(/\b\d{9}\b/g, ' ');
-  const mDecTemp = sinBooking9.match(/(?:^|\s)([+-]?\d{1,2}\.\d{2})(?=\s+(?:CLOSED|OPEN|\d{1,2}\.\d{2}|OFF)\b)/i);
-  if (mDecTemp) {
-    return normalizarTempDecimal(mDecTemp[1], '°C');
   }
 
   return '—';
@@ -1275,6 +1221,33 @@ function extraerGasesDetallados(texto) {
   };
 }
 
+function extraerBookingEnBloque(texto, lineas, lineIdx) {
+  const mExplicit = texto.match(/\b(?:SHIPMENT(?:\s*(?:NO\.?|#|NUMBER))?|BOOKING(?:\s*(?:NO\.?|#|NUMBER|REF))?|B\/L(?:\s*(?:NO\.?|#))?|BK[GN]?)\s*[:#-]?\s*([A-Z0-9]{5,18})\b/i);
+  if (mExplicit) return mExplicit[1].toUpperCase();
+
+  const tokensBloque = texto.match(/\b[A-Z]{2,6}\d{6,14}\b/g) || [];
+  for (const tk of tokensBloque) {
+    if (!/^[A-Z]{4}\d{7}$/.test(tk)) {
+      return tk.toUpperCase();
+    }
+  }
+
+  if (!texto.includes('[REGISTRO_PDF]')) {
+    for (let offset = -1; offset <= 2; offset++) {
+      const idx = lineIdx + offset;
+      if (idx < 0 || idx >= lineas.length) continue;
+      const ln = lineas[idx] || '';
+      if (offset !== 0 && /\b[A-Z]{4}\s*-?\s*\d{7}\b/.test(ln)) continue;
+      const tokens = ln.match(/\b[A-Z]{2,6}\d{6,14}\b/g) || [];
+      for (const tk of tokens) {
+        if (!/^[A-Z]{4}\d{7}$/.test(tk)) return tk.toUpperCase();
+      }
+    }
+  }
+
+  return '—';
+}
+
 function extraerCbmVentilacion(texto) {
   const hallazgos = [];
 
@@ -1286,12 +1259,9 @@ function extraerCbmVentilacion(texto) {
     hallazgos.push(`${num} ${unitFmt}`);
   }
 
-  if (/\bSTARCOOL\b/i.test(texto)) hallazgos.push('STARCOOL');
-  if (/\bOFF\b/i.test(texto)) hallazgos.push('OFF');
-
-  const mVent = texto.match(/\b(?:VENT(?:ILATION)?|AIR\s*EXCHANGE)\s*[:=]?\s*(\d{1,3}(?:[.,]\d+)?\s*%|\b(?:CLOSED|OPEN)\b)/i);
-  if (mVent) {
-    const val = mVent[1].trim();
+  const mVentPct = texto.match(/\b(?:VENT(?:ILATION)?|AIR\s*EXCHANGE)\s*[:=]?\s*(\d{1,3}(?:[.,]\d+)?\s*%|\b(?:CLOSED|OPEN)\b)/i);
+  if (mVentPct) {
+    const val = mVentPct[1].trim();
     if (/^(CLOSED|OPEN)$/i.test(val)) {
       if (!hallazgos.includes(val.toUpperCase())) hallazgos.push(val.toUpperCase());
     } else {
@@ -1299,10 +1269,8 @@ function extraerCbmVentilacion(texto) {
     }
   }
 
-  const mEstado = texto.match(/\b(CLOSED|OPEN)\b/i);
-  if (mEstado && !hallazgos.some(h => h.toUpperCase().includes(mEstado[1].toUpperCase()))) {
-    hallazgos.push(mEstado[1].toUpperCase());
-  }
+  if (/\bSTARCOOL\b/i.test(texto) && !hallazgos.length) hallazgos.push('STARCOOL');
+  if (/\bOFF\b/i.test(texto) && !hallazgos.length) hallazgos.push('OFF');
 
   if (!hallazgos.length) {
     return 'CLOSED';
@@ -1392,7 +1360,12 @@ function extraerYClasificarArchivo(texto, fileName, lineaUsuario) {
   for (const b of bloques) {
     const contextoOriginal = esLoadReeferManifest ? `${b.textoBloque} | [LRM]` : b.textoBloque;
     const contextoLimpio = normalizarTextoBusqueda(contextoOriginal);
+
+    const contenedor = b.cntr;
+    const tempSetPoint = extraerTemperaturaBloque(contextoOriginal);
     const gases = extraerGasesDetallados(contextoOriginal);
+    const booking = extraerBookingEnBloque(contextoOriginal, lineas, b.lineIdx);
+    const cbmVent = extraerCbmVentilacion(contextoOriginal);
 
     const tieneCA = regexCAEtiqueta.test(contextoLimpio) || gases.tieneGasesCA;
     const tieneCOLD = regexCOLDExplicito.test(contextoLimpio) || regexCeldaYesCold.test(contextoOriginal);
@@ -1402,26 +1375,24 @@ function extraerYClasificarArchivo(texto, fileName, lineaUsuario) {
     else if (tieneCA) tipo = 'CA';
     else if (tieneCOLD) tipo = 'COLD';
 
-    const booking = extraerBookingEnBloque(contextoOriginal, lineas, b.lineIdx);
-    const tempSetPoint = extraerTemperaturaBloque(contextoOriginal);
-    const cbmVent = extraerCbmVentilacion(contextoOriginal);
     const coldMatch = contextoOriginal.match(/(cold\s*treatmen[t]?[^\n|;]{0,45}|usda\s*[a-z0-9-]+|\d{1,2}(?:[.,]\d)?\s*°?c\s*(?:for|x)\s*\d+\s*days?)/i);
 
     const params = [
-      tempSetPoint !== '—' ? `Set ${tempSetPoint}` : null,
-      gases.o2 !== '—' ? `O2 ${gases.o2}` : null,
+      tempSetPoint !== '—' ? `Temp ${tempSetPoint}` : null,
       gases.co2 !== '—' ? `CO2 ${gases.co2}` : null,
-      cbmVent !== '—' ? cbmVent : null,
+      gases.o2 !== '—' ? `O2 ${gases.o2}` : null,
+      booking !== '—' ? `BK ${booking}` : null,
+      cbmVent !== '—' ? `Vent ${cbmVent}` : null,
       coldMatch ? coldMatch[1].trim() : (tieneCOLD ? 'Cold Treatment: YES' : null)
     ].filter(Boolean);
 
     const registro = {
-      contenedor: b.cntr,
+      contenedor,
       linea: lineaUsuario,
-      booking,
       tempSetPoint,
-      o2: gases.o2,
       co2: gases.co2,
+      o2: gases.o2,
+      booking,
       cbmVent,
       tipo,
       esCaCold: tipo !== 'NONE',
@@ -1430,17 +1401,17 @@ function extraerYClasificarArchivo(texto, fileName, lineaUsuario) {
       evidencia: contextoOriginal.trim().slice(0, 480)
     };
 
-    if (!todosExtraidosMap.has(b.cntr)) {
-      todosExtraidosMap.set(b.cntr, registro);
+    if (!todosExtraidosMap.has(contenedor)) {
+      todosExtraidosMap.set(contenedor, registro);
     } else {
-      const prev = todosExtraidosMap.get(b.cntr);
+      const prev = todosExtraidosMap.get(contenedor);
       if (prev.tipo === 'NONE' && tipo !== 'NONE') prev.tipo = tipo;
       else if (prev.tipo !== 'NONE' && tipo !== 'NONE' && prev.tipo !== tipo) prev.tipo = 'MIXTO';
       prev.esCaCold = prev.tipo !== 'NONE';
-      if (prev.booking === '—' && booking !== '—') prev.booking = booking;
       if (prev.tempSetPoint === '—' && tempSetPoint !== '—') prev.tempSetPoint = tempSetPoint;
-      if (prev.o2 === '—' && gases.o2 !== '—') prev.o2 = gases.o2;
       if (prev.co2 === '—' && gases.co2 !== '—') prev.co2 = gases.co2;
+      if (prev.o2 === '—' && gases.o2 !== '—') prev.o2 = gases.o2;
+      if (prev.booking === '—' && booking !== '—') prev.booking = booking;
       if (prev.cbmVent === '—' && cbmVent !== '—') prev.cbmVent = cbmVent;
     }
   }
@@ -1476,13 +1447,14 @@ async function refinarClasificacionConGemini(texto, fileName, extraidosBase) {
   for (let b = 0; b < bloques.length; b++) {
     try {
       const prompt = `Revisa este fragmento (${b + 1}/${bloques.length}) de "${fileName}".
-Para cada contenedor detectado, devuelve un JSON array con:
+Revisa en este orden: 1) contenedor, 2) temperatura, 3) CO2 y O2, 4) booking/BL, 5) ventilación.
+Devuelve un JSON array con:
 - "contenedor": string ISO (ej. "BMOU9869609")
-- "booking": booking, shipment no o B/L si aparece, o "—"
 - "tempSetPoint": temperatura o set point, o "—"
-- "o2": O2 si aparece, o "—"
 - "co2": CO2 si aparece, o "—"
-- "cbmVent": CBM o ventilación (ej. "0 CMH", "30 CMH", "Closed", "Open", "25 cbm/h", "STARCOOL", "OFF"), o "—"
+- "o2": O2 si aparece, o "—"
+- "booking": booking, shipment no o B/L si aparece, o "—"
+- "cbmVent": ventilación o CBM (ej. "0 CMH", "30 CMH", "Closed", "Open", "25 cbm/h"), o "—"
 - "tipo": "CA" | "COLD" | "MIXTO" | "NONE"
 
 Texto:
@@ -1507,10 +1479,10 @@ ${bloques[b]}`;
         const cntr = String(item.contenedor || '').replace(/[^A-Z0-9]/gi, '').toUpperCase();
         if (!/^[A-Z]{4}\d{7}$/.test(cntr) || !mapa.has(cntr)) continue;
         const prev = mapa.get(cntr);
-        if (item.booking && item.booking !== '—' && prev.booking === '—') prev.booking = String(item.booking).trim();
         if (item.tempSetPoint && item.tempSetPoint !== '—' && prev.tempSetPoint === '—') prev.tempSetPoint = String(item.tempSetPoint).trim();
-        if (item.o2 && item.o2 !== '—' && prev.o2 === '—') prev.o2 = String(item.o2).trim();
         if (item.co2 && item.co2 !== '—' && prev.co2 === '—') prev.co2 = String(item.co2).trim();
+        if (item.o2 && item.o2 !== '—' && prev.o2 === '—') prev.o2 = String(item.o2).trim();
+        if (item.booking && item.booking !== '—' && prev.booking === '—') prev.booking = String(item.booking).trim();
         if (item.cbmVent && item.cbmVent !== '—' && prev.cbmVent === '—') prev.cbmVent = String(item.cbmVent).trim();
 
         const tipoIA = String(item.tipo || '').toUpperCase();
@@ -1753,7 +1725,7 @@ function renderizarInspectorArchivo() {
     if (estadoCaCold === 'SIN_CA_COLD' && c.esCaCold) return false;
 
     if (q) {
-      const hay = `${c.archivo} ${c.linea} ${c.booking} ${c.contenedor} ${c.tempSetPoint} ${c.o2} ${c.co2} ${c.cbmVent} ${c.tipo}`.toUpperCase();
+      const hay = `${c.archivo} ${c.linea} ${c.contenedor} ${c.tempSetPoint} ${c.co2} ${c.o2} ${c.booking} ${c.cbmVent} ${c.tipo}`.toUpperCase();
       if (!hay.includes(q)) return false;
     }
     return true;
@@ -1780,11 +1752,11 @@ function renderizarInspectorArchivo() {
     return `<tr class="hover:bg-slate-50">
       <td class="py-2 px-2.5 font-sans text-slate-700 max-w-[180px] truncate" title="${c.archivo}">${c.archivo}</td>
       <td class="py-2 px-2.5 font-sans font-semibold text-slate-700">${c.linea || '—'}</td>
-      <td class="py-2 px-2.5 text-slate-800">${c.booking || '—'}</td>
       <td class="py-2 px-2.5 font-bold text-slate-900">${c.contenedor}</td>
       <td class="py-2 px-2.5 text-cyan-900 font-semibold">${c.tempSetPoint || '—'}</td>
-      <td class="py-2 px-2.5 text-slate-800">${c.o2 || '—'}</td>
       <td class="py-2 px-2.5 text-slate-800">${c.co2 || '—'}</td>
+      <td class="py-2 px-2.5 text-slate-800">${c.o2 || '—'}</td>
+      <td class="py-2 px-2.5 text-slate-800">${c.booking || '—'}</td>
       <td class="py-2 px-2.5 text-slate-800">${c.cbmVent || '—'}</td>
       <td class="py-2 px-2.5">${badge}</td>
       <td class="py-2 px-2.5 text-center font-sans">
@@ -1820,12 +1792,12 @@ function exportarExcel() {
   const rows = datos.map(d => ({
     Archivo: d.archivo,
     Linea_Asignada_Usuario: d.linea,
-    Booking_BL: d.booking,
     Contenedor: d.contenedor,
-    Set_Point_Temp: d.tempSetPoint,
-    O2: d.o2,
+    Temperatura: d.tempSetPoint,
     CO2: d.co2,
-    CBM_Ventilacion: d.cbmVent,
+    O2: d.o2,
+    Booking_BL: d.booking,
+    Ventilacion: d.cbmVent,
     Revision_CA_COLD: d.tipo,
     Nave: d.nave,
     Viaje: d.viaje
@@ -1841,10 +1813,10 @@ function exportarExcel() {
 function exportarCSV() {
   const datos = obtenerRegistrosScope();
   if (!datos.length) { alert('No hay registros para exportar.'); return; }
-  const headers = ['Archivo', 'Linea_Asignada_Usuario', 'Booking_BL', 'Contenedor', 'Set_Point_Temp', 'O2', 'CO2', 'CBM_Ventilacion', 'Revision_CA_COLD', 'Nave', 'Viaje'];
+  const headers = ['Archivo', 'Linea_Asignada_Usuario', 'Contenedor', 'Temperatura', 'CO2', 'O2', 'Booking_BL', 'Ventilacion', 'Revision_CA_COLD', 'Nave', 'Viaje'];
   const lines = [headers.join(',')];
   for (const d of datos) {
-    const vals = [d.archivo, d.linea, d.booking, d.contenedor, d.tempSetPoint, d.o2, d.co2, d.cbmVent, d.tipo, d.nave, d.viaje]
+    const vals = [d.archivo, d.linea, d.contenedor, d.tempSetPoint, d.co2, d.o2, d.booking, d.cbmVent, d.tipo, d.nave, d.viaje]
       .map(v => `"${String(v || '').replace(/"/g, '""')}"`);
     lines.push(vals.join(','));
   }
@@ -1873,12 +1845,12 @@ async function enviarConsultaCopiloto(ev) {
     const fn = c.archivo || 'SIN_ARCHIVO';
     if (!porArchivo[fn]) porArchivo[fn] = [];
     porArchivo[fn].push({
-      booking: c.booking,
       contenedor: c.contenedor,
-      tempSetPoint: c.tempSetPoint,
-      o2: c.o2,
+      temperatura: c.tempSetPoint,
       co2: c.co2,
-      cbmVent: c.cbmVent,
+      o2: c.o2,
+      booking: c.booking,
+      ventilacion: c.cbmVent,
       tipo: c.tipo
     });
   }
@@ -1894,7 +1866,7 @@ async function enviarConsultaCopiloto(ev) {
         body: JSON.stringify({
           contents: [{
             parts: [{
-              text: `Eres un asistente experto en logística reefer portuaria. Responde de forma breve y clara en español basándote en los datos extraídos por archivo y revisados para CA/COLD:\n${JSON.stringify(porArchivo, null, 2)}\n\nPregunta: ${pregunta}`
+              text: `Eres un asistente experto en logística reefer portuaria. Responde de forma breve y clara en español basándote en los datos extraídos por archivo:\n${JSON.stringify(porArchivo, null, 2)}\n\nPregunta: ${pregunta}`
             }]
           }]
         })
@@ -1912,7 +1884,7 @@ async function enviarConsultaCopiloto(ev) {
     } else {
       respuestaTexto = Object.entries(porArchivo).map(([fn, arr]) =>
         `<strong>${fn}</strong> (${arr.length} extraídos): ` +
-        arr.slice(0, 4).map(x => `${x.contenedor} [BK:${x.booking} | ${x.tempSetPoint} | O2:${x.o2} CO2:${x.co2} | ${x.cbmVent} → ${x.tipo}]`).join(' · ')
+        arr.slice(0, 4).map(x => `${x.contenedor} [${x.temperatura} | CO2:${x.co2} O2:${x.o2} | BK:${x.booking} | Vent:${x.ventilacion} → ${x.tipo}]`).join(' · ')
       ).join('<br>');
     }
   }
