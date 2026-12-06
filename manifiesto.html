@@ -594,7 +594,7 @@ const AYUDA_POR_LINEA = {
   ONE: 'Parser ONE: lee bloque por contenedor (Temp, CO2/O2, B/L inferior, CMH/Vent y STARCOOL).',
   HMM: 'Parser HMM: separa celdas combinadas de contenedor/tipo y extrae TEMP + vent desde la misma línea.',
   YML: 'Parser YML/MNR: lee Booking No., Vents (CLOSED/OPEN) y DGC (MINUS/PLUS) por posición y extrae O2/CO2 si existen.',
-  MAE: 'Parser MAE (Maersk): conserva POD por sección y agrupa múltiples precintos (SEAL) sin desplazar campos.',
+  MAE: 'Parser MAE (Maersk): conserva POD por sección, agrupa múltiples precintos (SEAL), soporta filas agrupadas y detecta CA/COLD.',
   HLC: 'Parser HLC (Hapag-Lloyd): recompone temperaturas partidas en 2 líneas (ej. PLUS +12. / 8 C) y carga multilínea.',
   CMA: 'Parser CMA CGM: lee ventilación (Cbm/Hr o %) y gases (CO2 / O2) por fila de contenedor y descripciones multilínea.'
 };
@@ -1475,82 +1475,180 @@ function parsearPaginaHapag(items) {
 function parsearPaginaMaersk(items) {
   const lines = reconstruirLineasPagina(items);
   const out = [];
-  let current = null;
+  let currentShipment = '—';
   let podSeccion = '';
 
-  for (const line of lines) {
-    const mPodSec = line.match(/^(?:POD|DISCHARGE\s*PORT)[:\s]+([A-Z]{5})\b/i);
+  // Detectar posiciones X de columnas si existen en la página
+  const colX = {};
+  for (const it of items) {
+    const t = String(it.str || '').trim();
+    if (/^Container(\s*Number)?$/i.test(t) && colX.cntr === undefined) colX.cntr = it.x;
+    else if (/^Shipment(\s*No\.?)?$/i.test(t) && colX.shipment === undefined) colX.shipment = it.x;
+    else if (/^Temp/i.test(t) && colX.temp === undefined) colX.temp = it.x;
+    else if (/^Ventilation$/i.test(t) && colX.vent === undefined) colX.vent = it.x;
+    else if (/^O2\b/i.test(t) && colX.o2 === undefined) colX.o2 = it.x;
+    else if (/^CO2\b/i.test(t) && colX.co2 === undefined) colX.co2 = it.x;
+  }
+
+  // Agrupar items por coordenada Y para leer filas agrupadas de Maersk
+  const filasY = [];
+  for (const it of [...items].sort((a, b) => (Math.abs(b.y - a.y) > 4 ? b.y - a.y : a.x - b.x))) {
+    let fila = filasY.find(f => Math.abs(f.y - it.y) <= 4);
+    if (!fila) {
+      fila = { y: it.y, tokens: [] };
+      filasY.push(fila);
+    }
+    fila.tokens.push(it);
+  }
+
+  for (let idxFila = 0; idxFila < filasY.length; idxFila++) {
+    const fila = filasY[idxFila];
+    fila.tokens.sort((a, b) => a.x - b.x);
+    const textoFila = fila.tokens.map(t => t.str.trim()).filter(Boolean).join(' ');
+    if (!textoFila) continue;
+
+    const mPodSec = textoFila.match(/\b(?:Discharge\s*Port|POD)[:\s]+([A-Z]{5,7})\b/i);
     if (mPodSec) {
       podSeccion = mPodSec[1].toUpperCase();
-      continue;
     }
 
-    const mCntr = line.match(CONTAINER_REGEX);
-    if (mCntr) {
-      if (current) out.push(current);
-      current = {
-        contenedor: `${mCntr[1]}${mCntr[2]}`.toUpperCase(),
-        temp: '—',
-        co2: '—',
-        o2: '—',
-        bl: '—',
-        vent: '—',
-        ca: false,
-        sellos: [],
-        pod: podSeccion,
-        rawLines: [line]
-      };
-      const t1 = line.match(/([+-]?\d{1,2}(?:[.,]\d{1,2})?)\s*(?:DEG\s*C|°?\s*C)\b/i);
-      if (t1) current.temp = normalizarTempDecimal(t1[1], '°C');
-      const v1 = line.match(/(\d{1,3}(?:[.,]\d+)?\s*(?:%|CBM\/H|CMH)|\bOPEN\b|\bCLOSED\b)/i);
-      if (v1) current.vent = v1[1].trim();
-      const bk = line.match(/\b([A-Z]{2,6}\d{6,14})\b/g) || [];
-      for (const tk of bk) {
-        if (tk !== current.contenedor && !/^[A-Z]{4}\d{7}$/.test(tk)) {
-          current.bl = tk.toUpperCase();
-          break;
-        }
+    // Buscar todos los contenedores presentes en esta fila (soporta múltiples contenedores en la misma fila)
+    const cntrMatches = [];
+    const rxGlobal = /\b([A-Z]{4})\s?-?\s?(\d{7})\b/g;
+    let mC;
+    while ((mC = rxGlobal.exec(textoFila)) !== null) {
+      cntrMatches.push(`${mC[1]}${mC[2]}`.toUpperCase());
+    }
+    if (!cntrMatches.length) continue;
+
+    // Incluir 1-2 líneas siguientes que no sean nueva fila de contenedor (ej. commodity partido o sellos/gases)
+    const extraLines = [];
+    for (let k = idxFila + 1; k <= Math.min(filasY.length - 1, idxFila + 2); k++) {
+      const txtSig = filasY[k].tokens.map(t => t.str.trim()).filter(Boolean).join(' ');
+      if (!txtSig || CONTAINER_REGEX.test(txtSig)) break;
+      if (/^(Vessel|Outbound\s+Voyage|Load\s+Port|Discharge\s+Port|Container\s+Number)/i.test(txtSig)) break;
+      extraLines.push(txtSig);
+    }
+
+    const contextoCompleto = [textoFila, ...extraLines].join(' | ');
+
+    // Shipment No (booking) en la fila o heredado del grupo anterior
+    const mShipEnFila = textoFila.match(/\b(\d{7,12})\b/);
+    if (mShipEnFila) {
+      currentShipment = mShipEnFila[1];
+    }
+
+    // Extraer números/valores en orden de columnas de Maersk: Temp deg C, Ventilation, O2 %, CO2 %
+    let temp = '—';
+    let vent = '—';
+    let o2 = '—';
+    let co2 = '—';
+
+    // Prioridad 1: por coordenada X si se detectaron cabeceras
+    if (colX.temp !== undefined) {
+      const tokTemp = fila.tokens.find(t => Math.abs(t.x - colX.temp) <= 38 && /^[+-]?\d{1,2}(?:[.,]\d{1,2})?$/.test(t.str.trim()));
+      if (tokTemp) temp = normalizarTempDecimal(tokTemp.str.trim(), '°C');
+    }
+    if (colX.vent !== undefined) {
+      const tokVent = fila.tokens.find(t => Math.abs(t.x - colX.vent) <= 38 && /^(CLOSED|OPEN|[+-]?\d{1,3}(?:[.,]\d{1,2})?)$/i.test(t.str.trim()));
+      if (tokVent) {
+        const vStr = tokVent.str.trim();
+        vent = /^CLOSED$/i.test(vStr) ? 'CLOSED' : `${Number(vStr.replace(',', '.'))} CBM`;
       }
-    } else if (current) {
-      current.rawLines.push(line);
-      if (/^SEAL(S)?\b/i.test(line)) {
-        const sVal = line.replace(/^SEAL(S)?[:\s]*/i, '').trim();
-        if (sVal) current.sellos.push(sVal);
+    }
+    if (colX.o2 !== undefined) {
+      const tokO2 = fila.tokens.find(t => Math.abs(t.x - colX.o2) <= 28 && /^\d{1,2}(?:[.,]\d{1,2})?$/.test(t.str.trim()));
+      if (tokO2) o2 = `${Number(tokO2.str.trim().replace(',', '.'))}%`;
+    }
+    if (colX.co2 !== undefined) {
+      const tokCo2 = fila.tokens.find(t => Math.abs(t.x - colX.co2) <= 28 && /^\d{1,2}(?:[.,]\d{1,2})?$/.test(t.str.trim()));
+      if (tokCo2) co2 = `${Number(tokCo2.str.trim().replace(',', '.'))}%`;
+    }
+
+    // Prioridad 2: patrones explícitos en texto si faltó alguna columna por coordenada
+    if (temp === '—') {
+      const tMatch = contextoCompleto.match(/([+-]?\d{1,2}(?:[.,]\d{1,2})?)\s*(?:DEG\s*C|°?\s*C)\b/i);
+      if (tMatch) temp = normalizarTempDecimal(tMatch[1], '°C');
+    }
+    if (vent === '—') {
+      if (/\bCLOSED\b/i.test(contextoCompleto)) vent = 'CLOSED';
+      else {
+        const vMatch = contextoCompleto.match(/\bVENT(?:ILATION)?\s*[:=]?\s*(\d{1,3}(?:[.,]\d{1,2})?)\b/i) ||
+                       contextoCompleto.match(/\b(\d{1,3}(?:[.,]\d{1,2})?)\s*(?:CBM\/H|CMH|%)\b/i);
+        if (vMatch) vent = `${Number(vMatch[1].replace(',', '.'))} CBM`;
       }
-      const mCo2 = line.match(/\bCO2\s*%?\s*[:=]?\s*(\d{1,2}(?:[.,]\d{1,2})?)\s*%?/i);
-      const mO2 = line.match(/\b(?:O2|02)\s*%?\s*[:=]?\s*(\d{1,2}(?:[.,]\d{1,2})?)\s*%?/i);
-      if (mCo2) current.co2 = `${Number(mCo2[1].replace(',', '.'))}%`;
-      if (mO2) current.o2 = `${Number(mO2[1].replace(',', '.'))}%`;
-      if (current.temp === '—') {
-        const t2 = line.match(/([+-]?\d{1,2}(?:[.,]\d{1,2})?)\s*(?:DEG\s*C|°?\s*C)\b/i);
-        if (t2) current.temp = normalizarTempDecimal(t2[1], '°C');
-      }
-      if (current.vent === '—') {
-        const v2 = line.match(/(\d{1,3}(?:[.,]\d+)?\s*(?:%|CBM\/H|CMH)|\bOPEN\b|\bCLOSED\b)/i);
-        if (v2) current.vent = v2[1].trim();
-      }
-      if (current.bl === '—') {
-        const bk2 = line.match(/\b([A-Z]{2,6}\d{6,14})\b/g) || [];
-        for (const tk of bk2) {
-          if (tk !== current.contenedor && !/^[A-Z]{4}\d{7}$/.test(tk)) {
-            current.bl = tk.toUpperCase();
-            break;
-          }
-        }
-      }
+    }
+    if (co2 === '—') {
+      const cMatch = contextoCompleto.match(/\bCO2\s*%?\s*[:=]?\s*(\d{1,2}(?:[.,]\d{1,2})?)\s*%?/i);
+      if (cMatch) co2 = `${Number(cMatch[1].replace(',', '.'))}%`;
+    }
+    if (o2 === '—') {
+      const oMatch = contextoCompleto.match(/\b(?:O2|02)\s*%?\s*[:=]?\s*(\d{1,2}(?:[.,]\d{1,2})?)\s*%?/i);
+      if (oMatch) o2 = `${Number(oMatch[1].replace(',', '.'))}%`;
+    }
+
+    const tieneCold = /\bcold\b/i.test(contextoCompleto);
+    const tieneCA = (parseFloat(co2) > 0) || (parseFloat(o2) > 0) || /\b(CA|CONTROLLED\s*ATMOSPHERE)\b/i.test(contextoCompleto);
+
+    const tags = [
+      podSeccion ? `[POD: ${podSeccion}]` : '',
+      tieneCold ? 'COLD=SI' : '',
+      tieneCA ? 'CA=SI' : ''
+    ].filter(Boolean).join(' ');
+
+    for (const cntr of cntrMatches) {
+      const raw = `${contextoCompleto} ${tags}`.trim().slice(0, 380);
+      out.push(formatearBloqueNormalizado({
+        contenedor: cntr,
+        temp,
+        co2,
+        o2,
+        bl: currentShipment,
+        vent,
+        ca: tieneCA,
+        raw
+      }));
     }
   }
-  if (current) out.push(current);
 
-  return out.map(c => {
-    const sellosTxt = c.sellos.length ? ` [SELLOS: ${c.sellos.join(', ')}]` : '';
-    const podTxt = c.pod ? ` [POD: ${c.pod}]` : '';
-    const raw = (c.rawLines.join(' | ') + podTxt + sellosTxt).slice(0, 380);
-    const ca = /\b(CA|CONTROLLED\s*ATMOSPHERE)\b/i.test(raw) ||
-      (parseFloat(c.co2) > 0) || (parseFloat(c.o2) > 0);
-    return formatearBloqueNormalizado({ ...c, ca, raw });
-  });
+  // Respaldo por líneas reconstruidas si no hubo coincidencias posicionales
+  if (!out.length) {
+    let current = null;
+    for (const line of lines) {
+      const mPodSec = line.match(/^(?:POD|DISCHARGE\s*PORT)[:\s]+([A-Z]{5,7})\b/i);
+      if (mPodSec) {
+        podSeccion = mPodSec[1].toUpperCase();
+        continue;
+      }
+      const mCntr = line.match(CONTAINER_REGEX);
+      if (mCntr) {
+        if (current) out.push(current);
+        current = {
+          contenedor: `${mCntr[1]}${mCntr[2]}`.toUpperCase(),
+          temp: '—',
+          co2: '—',
+          o2: '—',
+          bl: currentShipment,
+          vent: '—',
+          ca: false,
+          rawLines: [line]
+        };
+      } else if (current) {
+        current.rawLines.push(line);
+      }
+    }
+    if (current) out.push(current);
+    return out.map(c => {
+      const raw = c.rawLines.join(' | ').slice(0, 380);
+      const ca = /\bcold\b/i.test(raw) ? false : (/\b(CA|CONTROLLED\s*ATMOSPHERE)\b/i.test(raw) || (parseFloat(c.co2) > 0) || (parseFloat(c.o2) > 0));
+      const rawConTags = `${raw}${/\bcold\b/i.test(raw) ? ' | COLD=SI' : ''}`;
+      return formatearBloqueNormalizado({ ...c, ca, raw: rawConTags });
+    });
+  }
+
+  return out;
 }
+
 
 function extraerVentilacionCMA(texto, itemsFila = [], xAncla = null) {
   const txt = String(texto || '');
@@ -1716,7 +1814,7 @@ function enrutarExtraccionPaginaPorLinea(lineaUsuario, items, cntrAnchors, p) {
     if (parsed.length) return `--- PAGINA ${p} ---\n` + parsed.join('\n');
   }
 
-  if (lin === 'MAE' || lin === 'MAERSK') {
+  if (lin === 'MAE' || lin === 'MAERSK' || lin === 'MSK') {
     const parsed = parsearPaginaMaersk(items);
     if (parsed.length) return `--- PAGINA ${p} ---\n` + parsed.join('\n');
   }
@@ -1964,8 +2062,8 @@ function construirBloquesPorContenedor(lineas) {
 function extraerYClasificarArchivo(texto, fileName, lineaUsuario) {
   const lineas = texto.split(/\r?\n/);
   const regexCAEtiqueta = /\b(controlled\s*atmosphere|atmosfera\s*controlada|act\s*ca|ca=si|starcool|everfresh|liventus|maxtend|extra\s*fresh|coa)\b/i;
-  const regexCOLDExplicito = /(cold\s*treat\w*|cold\s*trmt|cold\s*tmt|cold=si|tratamiento\s*(en\s*)?frio|usda\s*cold|aphis|quarantine|cuarentena|pulp\s*probe|in\s*transit\s*cold)/i;
-
+ // const regexCOLDExplicito = /(cold\s*treat\w*|cold\s*trmt|cold\s*tmt|cold=si|tratamiento\s*(en\s*)?frio|usda\s*cold|aphis|quarantine|cuarentena|pulp\s*probe|in\s*transit\s*cold)/i;
+  const regexCOLDExplicito = /(cold\s*treat\w*|cold\s*trmt|cold\s*tmt|cold=si|tratamiento\s*(en\s*)?frio|usda\s*cold|aphis|quarantine|cuarentena|pulp\s*probe|in\s*transit\s*cold|\bcold\b)/i;
   const bloques = construirBloquesPorContenedor(lineas);
   const todosExtraidosMap = new Map();
 
