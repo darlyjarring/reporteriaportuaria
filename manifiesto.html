@@ -1555,6 +1555,7 @@ function parsearPaginaMaersk(items) {
 function extraerVentilacionCMA(texto, itemsFila = [], xAncla = null) {
   const txt = String(texto || '');
 
+  // 1. Etiqueta normalizada VENT=...
   const mEtVent = txt.match(/\bVENT=([^|]+?)(?=\s*\||$)/i);
   if (mEtVent && mEtVent[1].trim() && mEtVent[1].trim() !== '—') {
     const v = mEtVent[1].trim();
@@ -1562,6 +1563,11 @@ function extraerVentilacionCMA(texto, itemsFila = [], xAncla = null) {
     return v;
   }
 
+  // 2. Estado explícito Closed / Open
+  const mEstado = txt.match(/\b(CLOSED|OPEN)\b/i);
+  if (mEstado) return mEstado[1].toUpperCase();
+
+  // 3. Valor con unidad explícita (Cbm/Hr, cbm/h, CMH, %)
   const mUnidad = txt.match(/\b(\d{1,3}(?:[.,]\d+)?)\s*(CBM\/HR|CBM\/H|CMH|%)\b/i);
   if (mUnidad) {
     const num = Number(mUnidad[1].replace(',', '.'));
@@ -1569,20 +1575,33 @@ function extraerVentilacionCMA(texto, itemsFila = [], xAncla = null) {
     return unidad === '%' ? `${num}%` : `${num} Cbm/Hr`;
   }
 
-  const mCf = txt.match(/\bCF\b\s*(?:\|\s*)?(\d{1,3}(?:[.,]\d+)?)\b/i);
+  // 4. Número justo después de "CF" en texto
+  const mCf = txt.match(/\bCF\b(?:\s*\|\s*|\s+)(\d{1,3}(?:[.,]\d+)?)\b/i);
   if (mCf) {
     return `${Number(mCf[1].replace(',', '.'))} Cbm/Hr`;
   }
 
+  // 5. Búsqueda posicional en la fila del contenedor (columna Ventilation Cbm/Hr)
   if (Array.isArray(itemsFila) && itemsFila.length > 0) {
     const ordenados = [...itemsFila].sort((a, b) => a.x - b.x);
     const idxCF = ordenados.findIndex(it => /^CF$/i.test(String(it.str || '').trim()));
+
     if (idxCF >= 0) {
       for (let i = idxCF + 1; i < ordenados.length; i++) {
         const s = String(ordenados[i].str || '').trim();
-        if (/^(CA|DAIKIN|CO2|O2|02|COLD|FRESH|OTHER)\b/i.test(s)) break;
+        if (/^(CA|DAIKIN|CO2|O2|02|COLD|TREAT\w*|FRESH|OTHER|BANANAS?|GRAPES?)\b/i.test(s)) break;
         if (/^\d{1,3}(?:[.,]\d+)?$/.test(s)) {
           return `${Number(s.replace(',', '.'))} Cbm/Hr`;
+        }
+      }
+    } else if (xAncla !== null) {
+      const candidatosDer = ordenados.filter(it => it.x > xAncla + 150);
+      for (const it of candidatosDer) {
+        const s = String(it.str || '').trim();
+        if (/^(CA|DAIKIN|CO2|O2|02|COLD|TREAT\w*)\b/i.test(s)) break;
+        if (/^\d{1,3}(?:[.,]\d+)?$/.test(s)) {
+          const val = Number(s.replace(',', '.'));
+          if (val >= 0 && val <= 300) return `${val} Cbm/Hr`;
         }
       }
     }
