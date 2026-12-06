@@ -1555,13 +1555,13 @@ function parsearPaginaMaersk(items) {
 function extraerVentilacionCMA(texto, itemsFila = [], xAncla = null) {
   const txt = String(texto || '');
 
-  // 1. Si ya viene normalizado como VENT=...
   const mEtVent = txt.match(/\bVENT=([^|]+?)(?=\s*\||$)/i);
   if (mEtVent && mEtVent[1].trim() && mEtVent[1].trim() !== '—') {
-    return mEtVent[1].trim();
+    const v = mEtVent[1].trim();
+    if (/^\d+(?:[.,]\d+)?$/.test(v)) return `${Number(v.replace(',', '.'))} Cbm/Hr`;
+    return v;
   }
 
-  // 2. Si trae unidad explícita (Cbm/Hr, CMH, %)
   const mUnidad = txt.match(/\b(\d{1,3}(?:[.,]\d+)?)\s*(CBM\/HR|CBM\/H|CMH|%)\b/i);
   if (mUnidad) {
     const num = Number(mUnidad[1].replace(',', '.'));
@@ -1569,26 +1569,20 @@ function extraerVentilacionCMA(texto, itemsFila = [], xAncla = null) {
     return unidad === '%' ? `${num}%` : `${num} Cbm/Hr`;
   }
 
-  // 3. Buscar en texto justo después de "CF" (columna Preset -> Ventilation Cbm/Hr en CMA CGM)
   const mCf = txt.match(/\bCF\b\s*(?:\|\s*)?(\d{1,3}(?:[.,]\d+)?)\b/i);
   if (mCf) {
     return `${Number(mCf[1].replace(',', '.'))} Cbm/Hr`;
   }
 
-  // 4. Respaldo posicional sobre items de la fila del contenedor
   if (Array.isArray(itemsFila) && itemsFila.length > 0) {
     const ordenados = [...itemsFila].sort((a, b) => a.x - b.x);
     const idxCF = ordenados.findIndex(it => /^CF$/i.test(String(it.str || '').trim()));
-    const inicioIdx = idxCF >= 0 ? idxCF + 1 : 0;
-
-    for (let i = inicioIdx; i < ordenados.length; i++) {
-      const s = String(ordenados[i].str || '').trim();
-      if (xAncla !== null && idxCF < 0 && ordenados[i].x <= xAncla + 120) continue;
-      if (/^(CA|DAIKIN|CO2|O2|02|FRESH|FROZEN|OTHER)\b/i.test(s)) break;
-      if (/^\d{1,3}(?:[.,]\d+)?$/.test(s)) {
-        const val = Number(s.replace(',', '.'));
-        if (val >= 0 && val <= 300) {
-          return `${val} Cbm/Hr`;
+    if (idxCF >= 0) {
+      for (let i = idxCF + 1; i < ordenados.length; i++) {
+        const s = String(ordenados[i].str || '').trim();
+        if (/^(CA|DAIKIN|CO2|O2|02|COLD|FRESH|OTHER)\b/i.test(s)) break;
+        if (/^\d{1,3}(?:[.,]\d+)?$/.test(s)) {
+          return `${Number(s.replace(',', '.'))} Cbm/Hr`;
         }
       }
     }
@@ -1598,88 +1592,91 @@ function extraerVentilacionCMA(texto, itemsFila = [], xAncla = null) {
 }
  
 function parsearPaginaCMACGM(items) {
-  const lines = reconstruirLineasPagina(items);
-  const out = [];
-  let current = null;
-
-  for (const line of lines) {
-    if (/^(BOOKING\s*NO\.|PAGE\s+\d+|CMA\s*CGM|REEFER\s+MANIFEST|PFR0777)/i.test(line)) continue;
-    const mCntr = line.match(CONTAINER_REGEX);
-
-    if (mCntr) {
-      if (current) out.push(current);
-      const cntrStr = `${mCntr[1]}${mCntr[2]}`.toUpperCase();
-      const refCntr = items.find(
-        x => CONTAINER_REGEX.test(x.str) && x.str.replace(/[^A-Z0-9]/gi, '').toUpperCase().includes(cntrStr)
-      );
-      const filaItems = refCntr ? items.filter(it => Math.abs(it.y - refCntr.y) <= 4) : [];
-
-      current = {
-        contenedor: cntrStr,
-        temp: '—',
-        co2: '—',
-        o2: '—',
-        bl: '—',
-        vent: '—',
-        ca: false,
-        rawLines: [line],
-        filaItems,
-        xCntr: refCntr ? refCntr.x : null
-      };
-
-      const t1 = line.match(/([+-]?\d{1,2}(?:[.,]\d{1,2})?)\s*°?\s*C\b/i);
-      if (t1) current.temp = normalizarTempDecimal(t1[1], '°C');
-
-      current.vent = extraerVentilacionCMA(line, filaItems, current.xCntr);
-
-      const mCo2 = line.match(/\bCO2\s*[:=]?\s*(\d{1,2}(?:[.,]\d{1,2})?)\s*%?/i);
-      const mO2 = line.match(/\b(?:O2|02)\s*[:=]?\s*(\d{1,2}(?:[.,]\d{1,2})?)\s*%?/i);
-      if (mCo2) current.co2 = `${Number(mCo2[1].replace(',', '.'))}%`;
-      if (mO2) current.o2 = `${Number(mO2[1].replace(',', '.'))}%`;
-
-      const bk = line.match(/\b([A-Z]{2,6}\d{6,14})\b/g) || [];
-      for (const tk of bk) {
-        if (tk !== current.contenedor && !/^[A-Z]{4}\d{7}$/.test(tk)) {
-          current.bl = tk.toUpperCase();
-          break;
-        }
-      }
-    } else if (current) {
-      current.rawLines.push(line);
-
-      if (current.temp === '—') {
-        const t2 = line.match(/([+-]?\d{1,2}(?:[.,]\d{1,2})?)\s*°?\s*C\b/i);
-        if (t2) current.temp = normalizarTempDecimal(t2[1], '°C');
-      }
-
-      if (current.vent === '—') {
-        current.vent = extraerVentilacionCMA(line, current.filaItems, current.xCntr);
-      }
-
-      const mCo2 = line.match(/\bCO2\s*[:=]?\s*(\d{1,2}(?:[.,]\d{1,2})?)\s*%?/i);
-      const mO2 = line.match(/\b(?:O2|02)\s*[:=]?\s*(\d{1,2}(?:[.,]\d{1,2})?)\s*%?/i);
-      if (mCo2 && current.co2 === '—') current.co2 = `${Number(mCo2[1].replace(',', '.'))}%`;
-      if (mO2 && current.o2 === '—') current.o2 = `${Number(mO2[1].replace(',', '.'))}%`;
-
-      if (current.bl === '—') {
-        const bk2 = line.match(/\b([A-Z]{2,6}\d{6,14})\b/g) || [];
-        for (const tk of bk2) {
-          if (tk !== current.contenedor && !/^[A-Z]{4}\d{7}$/.test(tk)) {
-            current.bl = tk.toUpperCase();
-            break;
-          }
-        }
-      }
+  const anchors = [];
+  for (const it of items) {
+    const txt = String(it.str || '').trim();
+    const m = txt.match(/\b([A-Z]{4})\s?-?\s?(\d{7})\b/);
+    if (m) {
+      anchors.push({
+        cntr: `${m[1]}${m[2]}`.toUpperCase(),
+        x: it.x,
+        y: it.y
+      });
     }
   }
-  if (current) out.push(current);
 
-  return out.map(c => {
-    const raw = c.rawLines.join(' | ').slice(0, 380);
-    const tieneGas = (c.co2 !== '—' && parseFloat(c.co2) > 0) || (c.o2 !== '—' && parseFloat(c.o2) > 0);
-    const ca = tieneGas || /\b(CA|CONTROLLED\s*ATMOSPHERE|DEHUMIDITY|DAIKIN)\b/i.test(raw);
-    return formatearBloqueNormalizado({ ...c, ca, raw });
-  });
+  anchors.sort((a, b) => (Math.abs(b.y - a.y) > 6 ? b.y - a.y : a.x - b.x));
+  if (!anchors.length) return [];
+
+  const out = [];
+
+  for (let i = 0; i < anchors.length; i++) {
+    const curr = anchors[i];
+    const next = anchors[i + 1] || null;
+
+    const yTop = curr.y + 14;
+    const yBot = next && Math.abs(curr.y - next.y) > 8
+      ? Math.max(curr.y - 24, next.y + 8)
+      : curr.y - 24;
+
+    const filaItems = items.filter(it => it.y <= yTop && it.y >= yBot);
+    const ordenados = [...filaItems].sort((a, b) => (Math.abs(b.y - a.y) > 3 ? b.y - a.y : a.x - b.x));
+    const textoFila = ordenados.map(it => it.str.trim()).filter(Boolean).join(' ');
+
+    if (/^(BOOKING\s*NO\.?|PAGE\s+\d+|CMA\s*CGM|REEFER\s+MANIFEST|LOAD\s+PORT|DISCHARGE\s+PORT)/i.test(textoFila)) {
+      continue;
+    }
+
+    // 1. Booking No. a la izquierda del contenedor
+    let bl = '—';
+    const izqTokens = ordenados
+      .filter(it => it.x < curr.x - 5)
+      .map(it => it.str.trim())
+      .filter(Boolean);
+    const mBl = izqTokens.join(' ').match(/\b([A-Z]{2,6}\d{5,14})\b/);
+    if (mBl) bl = mBl[1].toUpperCase();
+
+    // 2. Temperatura (prioriza valor en °C, ej. 13.70C, 14.00C, -1.00C)
+    let temp = '—';
+    const mTempC = textoFila.match(/([+-]?\d{1,2}(?:[.,]\d{1,2})?)\s*°?\s*C\b/i);
+    if (mTempC) {
+      temp = normalizarTempDecimal(mTempC[1], '°C');
+    }
+
+    // 3. Ventilación Cbm/Hr (incluye 0 Cbm/Hr)
+    const vent = extraerVentilacionCMA(textoFila, ordenados, curr.x);
+
+    // 4. CO2 y O2 (soporta O2 y 02 aunque vengan en líneas separadas)
+    const mCo2 = textoFila.match(/\bCO2\s*[:=]?\s*(\d{1,2}(?:[.,]\d{1,2})?)\s*%?/i);
+    const mO2 = textoFila.match(/\b(?:O2|02)\s*[:=]?\s*(\d{1,2}(?:[.,]\d{1,2})?)\s*%?/i);
+    const co2 = mCo2 ? `${Number(mCo2[1].replace(',', '.'))}%` : '—';
+    const o2 = mO2 ? `${Number(mO2[1].replace(',', '.'))}%` : '—';
+
+    // 5. Cold Treatment y CA
+    const tieneCold = /\b(COLD\s*TREAT\w*|COLD\s*TRMT|USDA|APHIS)\b/i.test(textoFila);
+    const tieneGas = (parseFloat(co2) > 0) || (parseFloat(o2) > 0);
+    const ca = tieneGas || /\b(ACT\s*CA|CONTROLLED\s*ATMOSPHERE|\bCA\b)\b/i.test(textoFila);
+
+    const tags = [
+      tieneCold ? 'COLD=SI' : '',
+      ca ? 'CA=SI' : ''
+    ].filter(Boolean).join(' | ');
+
+    const raw = `${textoFila}${tags ? ' | ' + tags : ''}`.slice(0, 380);
+
+    out.push(formatearBloqueNormalizado({
+      contenedor: curr.cntr,
+      temp,
+      co2,
+      o2,
+      bl,
+      vent,
+      ca,
+      raw
+    }));
+  }
+
+  return out;
 }
  
 function enrutarExtraccionPaginaPorLinea(lineaUsuario, items, cntrAnchors, p) {
@@ -1947,8 +1944,8 @@ function construirBloquesPorContenedor(lineas) {
 
 function extraerYClasificarArchivo(texto, fileName, lineaUsuario) {
   const lineas = texto.split(/\r?\n/);
-  const regexCAEtiqueta = /\b(controlled\s*atmosphere|atmosfera\s*controlada|starcool|everfresh|liventus|maxtend|extra\s*fresh|coa|ca=si)\b/i;
-  const regexCOLDExplicito = /(cold\s*treatmen[t]?|cold\s*trmt|cold\s*tmt|cold=si|tratamiento\s*(en\s*)?frio|usda\s*cold|aphis|quarantine|cuarentena|pulp\s*probe|in\s*transit\s*cold)/i;
+  const regexCAEtiqueta = /\b(controlled\s*atmosphere|atmosfera\s*controlada|act\s*ca|ca=si|starcool|everfresh|liventus|maxtend|extra\s*fresh|coa)\b/i;
+  const regexCOLDExplicito = /(cold\s*treat\w*|cold\s*trmt|cold\s*tmt|cold=si|tratamiento\s*(en\s*)?frio|usda\s*cold|aphis|quarantine|cuarentena|pulp\s*probe|in\s*transit\s*cold)/i;
 
   const bloques = construirBloquesPorContenedor(lineas);
   const todosExtraidosMap = new Map();
