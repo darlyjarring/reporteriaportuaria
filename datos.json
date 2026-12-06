@@ -1,7 +1,7 @@
 {
   "fuente": "https://dponline.dpworldposorja.ec/ItinerarioNaves/data",
-  "actualizado_utc": "2026-12-05T22:50:36.323159+00:00",
-  "actualizado_ec": "2026-12-05 17:50:36",
+  "actualizado_utc": "2026-12-06T03:46:58.456812+00:00",
+  "actualizado_ec": "2026-12-05 22:46:58",
   "total": 55,
   "naves": [
     {
@@ -190,8 +190,8 @@
       "nave": "CMA CGM ESTELLE",
       "viaje": "0WCPBN1MA",
       "viaje_salida": "0WCPBN1MA",
-      "reefer": "",
-      "dry": "",
+      "reefer": "2026-12-10 07:00:00",
+      "dry": "2026-12-10 07:00:00",
       "linea": "CMA",
       "etb": "2026-12-10 18:00:00",
       "etd": "2026-12-12 10:00:00",
@@ -303,9 +303,9 @@
       "linea": "MAE",
       "etb": "2026-12-05 20:30:00",
       "etd": "2026-12-07 06:00:00",
-      "ata": "",
+      "ata": "2026-12-05 21:42:00",
       "atd": "",
-      "status": "TO ARRIVE",
+      "status": "IN OPERATION",
       "origen": "ECPBO",
       "destino": "ECPBO",
       "servicio": "ECUMED"
