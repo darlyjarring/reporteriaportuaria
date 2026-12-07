@@ -1692,6 +1692,25 @@ function extraerVentilacionCMA(texto, itemsFila = [], xAncla = null) {
 }
  
 function parsearPaginaCMACGM(items) {
+  // Detectar coordenadas X de las columnas CA type: Label y Gases concentration
+  const xCaHeader = items.find(it => /\b(CA\s*type|Label)\b/i.test(String(it.str || '').trim()))?.x;
+  const xGasesHeader = items.find(it => /\b(Gases|concentration)\b/i.test(String(it.str || '').trim()))?.x;
+  const xStowageHeader = items.find(it => /\bStowage\b/i.test(String(it.str || '').trim()))?.x;
+
+  const rangoCaLabel = xCaHeader !== undefined
+    ? {
+        minX: xCaHeader - 25,
+        maxX: xGasesHeader !== undefined ? (xCaHeader + xGasesHeader) / 2 : xCaHeader + 45
+      }
+    : null;
+
+  const rangoGases = xGasesHeader !== undefined
+    ? {
+        minX: xCaHeader !== undefined ? (xCaHeader + xGasesHeader) / 2 : xGasesHeader - 25,
+        maxX: xStowageHeader !== undefined ? (xGasesHeader + xStowageHeader) / 2 : xGasesHeader + 55
+      }
+    : null;
+
   const anchors = [];
   for (const it of items) {
     const txt = String(it.str || '').trim();
@@ -1746,16 +1765,40 @@ function parsearPaginaCMACGM(items) {
     // 3. Ventilación Cbm/Hr (incluye 0 Cbm/Hr)
     const vent = extraerVentilacionCMA(textoFila, ordenados, curr.x);
 
-    // 4. CO2 y O2 (soporta O2 y 02 aunque vengan en líneas separadas)
-    const mCo2 = textoFila.match(/\bCO2\s*[:=]?\s*(\d{1,2}(?:[.,]\d{1,2})?)\s*%?/i);
-    const mO2 = textoFila.match(/\b(?:O2|02)\s*[:=]?\s*(\d{1,2}(?:[.,]\d{1,2})?)\s*%?/i);
-    const co2 = mCo2 ? `${Number(mCo2[1].replace(',', '.'))}%` : '—';
-    const o2 = mO2 ? `${Number(mO2[1].replace(',', '.'))}%` : '—';
+    // 4. Lectura estricta de CA type: Label y Gases concentration en la fila del contenedor
+    const caLabelTexto = rangoCaLabel
+      ? ordenados
+          .filter(it => Math.abs(it.y - curr.y) <= 10 && it.x >= rangoCaLabel.minX && it.x < rangoCaLabel.maxX)
+          .map(it => it.str.trim())
+          .filter(Boolean)
+          .join(' ')
+      : '';
 
-    // 5. Cold Treatment y CA
+    const gasesTexto = rangoGases
+      ? ordenados
+          .filter(it => Math.abs(it.y - curr.y) <= 10 && it.x >= rangoGases.minX && it.x < rangoGases.maxX)
+          .map(it => it.str.trim())
+          .filter(Boolean)
+          .join(' ')
+      : '';
+
+    let co2 = '—';
+    let o2 = '—';
+
+    if (gasesTexto) {
+      const mCo2 = gasesTexto.match(/\bCO2\s*[:=]?\s*(\d{1,2}(?:[.,]\d{1,2})?)\s*%?/i);
+      const mO2 = gasesTexto.match(/\b(?:O2|02)\s*[:=]?\s*(\d{1,2}(?:[.,]\d{1,2})?)\s*%?/i);
+      if (mCo2) co2 = `${Number(mCo2[1].replace(',', '.'))}%`;
+      if (mO2) o2 = `${Number(mO2[1].replace(',', '.'))}%`;
+    }
+
+    // 5. Cold Treatment y CA (solo si hay dato real en CA type: Label o gases en Gases concentration)
     const tieneCold = /\b(COLD\s*TREAT\w*|COLD\s*TRMT|USDA|APHIS)\b/i.test(textoFila);
-    const tieneGas = (parseFloat(co2) > 0) || (parseFloat(o2) > 0);
-    const ca = tieneGas || /\b(ACT\s*CA|CONTROLLED\s*ATMOSPHERE|\bCA\b)\b/i.test(textoFila);
+    const tieneGas = (o2 !== '—' && parseFloat(o2) > 0) || (co2 !== '—' && parseFloat(co2) > 0);
+    const tieneEtiquetaCA = Boolean(
+      caLabelTexto && !/^(NONE|NO|N\/A|-|—|CA\s*type:?|Label)$/i.test(caLabelTexto.trim())
+    );
+    const ca = tieneGas || tieneEtiquetaCA;
 
     const tags = [
       tieneCold ? 'COLD=SI' : '',
@@ -1778,6 +1821,7 @@ function parsearPaginaCMACGM(items) {
 
   return out;
 }
+
  
 function enrutarExtraccionPaginaPorLinea(lineaUsuario, items, cntrAnchors, p) {
   const lin = String(lineaUsuario || '').toUpperCase().trim();
