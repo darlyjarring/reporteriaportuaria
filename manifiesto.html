@@ -1691,6 +1691,20 @@ function extraerVentilacionCMA(texto, itemsFila = [], xAncla = null) {
   return '—';
 }
  
+
+ 
+function enrutarExtraccionPaginaPorLinea(lineaUsuario, items, cntrAnchors, p) {
+  const lin = String(lineaUsuario || '').toUpperCase().trim();
+
+  if (lin === 'HMM') {
+    const parsed = parsearPaginaHMM(items);
+    if (parsed.length) return `--- PAGINA ${p} ---\n` + parsed.join('\n');
+  }
+
+  if (lin === 'YML' || lin === 'YANGMING' || lin === 'MNR') {
+    const parsed = parsearPaginaYML(items);
+    if (parsed.length) return `--- PAGINA ${p} ---\n` + parsed.join('\n');
+  }
 function parsearPaginaCMACGM(items) {
   // Detectar coordenadas X de las columnas CA type: Label y Gases concentration
   const xCaHeader = items.find(it => /\b(CA\s*type|Label)\b/i.test(String(it.str || '').trim()))?.x;
@@ -1762,13 +1776,21 @@ function parsearPaginaCMACGM(items) {
       temp = normalizarTempDecimal(mTempC[1], '°C');
     }
 
-    // 3. Ventilación Cbm/Hr (incluye 0 Cbm/Hr)
+    // 3. Ventilación Cbm/Hr / CBH / CBM (incluye 0 Cbm/Hr)
     const vent = extraerVentilacionCMA(textoFila, ordenados, curr.x);
+    const mVentNum = String(vent || '').match(/(\d+(?:[.,]\d+)?)\s*(?:CBM\/HR|CBM\/H|CBH|CBM|CMH)?/i);
+    const ventNum = mVentNum ? parseFloat(mVentNum[1].replace(',', '.')) : 0;
+    const ventAlta = ventNum > 99;
+    const offsetVent = ventAlta ? 45 : 0;
 
-    // 4. Lectura estricta de CA type: Label y Gases concentration en la fila del contenedor
+    // 4. Lectura estricta de CA type: Label y Gases concentration (desplazada si vent > 99)
     const caLabelTexto = rangoCaLabel
       ? ordenados
-          .filter(it => Math.abs(it.y - curr.y) <= 10 && it.x >= rangoCaLabel.minX && it.x < rangoCaLabel.maxX)
+          .filter(it => {
+            if (Math.abs(it.y - curr.y) > 10) return false;
+            const minXEfectivo = Math.max(rangoCaLabel.minX + offsetVent, curr.x + 190);
+            return it.x >= minXEfectivo && it.x < rangoCaLabel.maxX;
+          })
           .map(it => it.str.trim())
           .filter(Boolean)
           .join(' ')
@@ -1776,7 +1798,11 @@ function parsearPaginaCMACGM(items) {
 
     const gasesTexto = rangoGases
       ? ordenados
-          .filter(it => Math.abs(it.y - curr.y) <= 10 && it.x >= rangoGases.minX && it.x < rangoGases.maxX)
+          .filter(it => {
+            if (Math.abs(it.y - curr.y) > 10) return false;
+            const minXEfectivo = Math.max(rangoGases.minX + (ventAlta ? 25 : 0), curr.x + 220);
+            return it.x >= minXEfectivo && it.x < rangoGases.maxX;
+          })
           .map(it => it.str.trim())
           .filter(Boolean)
           .join(' ')
@@ -1821,20 +1847,6 @@ function parsearPaginaCMACGM(items) {
 
   return out;
 }
-
- 
-function enrutarExtraccionPaginaPorLinea(lineaUsuario, items, cntrAnchors, p) {
-  const lin = String(lineaUsuario || '').toUpperCase().trim();
-
-  if (lin === 'HMM') {
-    const parsed = parsearPaginaHMM(items);
-    if (parsed.length) return `--- PAGINA ${p} ---\n` + parsed.join('\n');
-  }
-
-  if (lin === 'YML' || lin === 'YANGMING' || lin === 'MNR') {
-    const parsed = parsearPaginaYML(items);
-    if (parsed.length) return `--- PAGINA ${p} ---\n` + parsed.join('\n');
-  }
 
   if (lin === 'HLC' || lin === 'HAPAG') {
     const parsed = parsearPaginaHapag(items);
