@@ -1,9 +1,27 @@
 {
   "fuente": "https://dponline.dpworldposorja.ec/ItinerarioNaves/data",
-  "actualizado_utc": "2026-12-12T01:26:00.862084+00:00",
-  "actualizado_ec": "2026-12-11 20:26:00",
+  "actualizado_utc": "2026-12-12T16:00:19.096959+00:00",
+  "actualizado_ec": "2026-12-12 11:00:19",
   "total": 55,
   "naves": [
+    {
+      "gkey": "1983444789",
+      "referencia": "MAE2026146",
+      "nave": "LEDA MAERSK",
+      "viaje": "647W",
+      "viaje_salida": "652E",
+      "reefer": "",
+      "dry": "",
+      "linea": "MAE",
+      "etb": "2026-12-26 23:00:00",
+      "etd": "2026-12-28 05:00:00",
+      "ata": "",
+      "atd": "",
+      "status": "TO ARRIVE",
+      "origen": "ECPBO",
+      "destino": "ECPBO",
+      "servicio": "ECUMED"
+    },
     {
       "gkey": "1999092828",
       "referencia": "CMA2026143",
@@ -356,9 +374,9 @@
       "dry": "2026-12-10 09:25:00",
       "linea": "CMA",
       "etb": "2026-12-11 03:00:00",
-      "etd": "2026-12-11 21:00:00",
+      "etd": "2026-12-12 00:00:00",
       "ata": "2026-12-11 02:35:00",
-      "atd": "",
+      "atd": "2026-12-12 00:35:00",
       "status": "IN OPERATION",
       "origen": "PECLL",
       "destino": "PECLL",
@@ -975,24 +993,6 @@
       "origen": "PEPAI",
       "destino": "PEPAI",
       "servicio": "MEDCAR"
-    },
-    {
-      "gkey": "1935588254",
-      "referencia": "HLC2026104",
-      "nave": "CAPE SKAGEN",
-      "viaje": "646N",
-      "viaje_salida": "646N",
-      "reefer": "2026-11-09 16:00:00",
-      "dry": "2026-11-09 16:00:00",
-      "linea": "HLC",
-      "etb": "2026-11-11 19:00:00",
-      "etd": "2026-11-12 05:00:00",
-      "ata": "2026-11-11 19:42:00",
-      "atd": "2026-11-12 02:48:00",
-      "status": "DEPARTED",
-      "origen": "PEPAI",
-      "destino": "PEPAI",
-      "servicio": "MSW"
     }
   ]
 }
