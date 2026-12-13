@@ -1,7 +1,7 @@
 {
   "fuente": "https://dponline.dpworldposorja.ec/ItinerarioNaves/data",
-  "actualizado_utc": "2026-12-13T06:24:03.143664+00:00",
-  "actualizado_ec": "2026-12-13 01:24:03",
+  "actualizado_utc": "2026-12-13T22:07:30.727747+00:00",
+  "actualizado_ec": "2026-12-13 17:07:30",
   "total": 53,
   "naves": [
     {
@@ -337,7 +337,7 @@
       "reefer": "2026-12-13 12:00:00",
       "dry": "2026-12-13 12:00:00",
       "linea": "MAE",
-      "etb": "2026-12-13 18:00:00",
+      "etb": "2026-12-13 18:30:00",
       "etd": "2026-12-14 22:00:00",
       "ata": "",
       "atd": "",
@@ -376,7 +376,7 @@
       "etb": "2026-12-11 22:00:00",
       "etd": "2026-12-13 07:00:00",
       "ata": "2026-12-11 20:12:00",
-      "atd": "",
+      "atd": "2026-12-13 05:15:00",
       "status": "IN OPERATION",
       "origen": "PECLL",
       "destino": "PECLL",
@@ -395,7 +395,7 @@
       "etd": "2026-12-12 00:00:00",
       "ata": "2026-12-11 02:35:00",
       "atd": "2026-12-12 00:35:00",
-      "status": "IN OPERATION",
+      "status": "DEPARTED",
       "origen": "PECLL",
       "destino": "PECLL",
       "servicio": "SWX_NB"
