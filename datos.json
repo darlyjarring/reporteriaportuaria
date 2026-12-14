@@ -1,9 +1,27 @@
 {
   "fuente": "https://dponline.dpworldposorja.ec/ItinerarioNaves/data",
-  "actualizado_utc": "2026-12-13T22:07:30.727747+00:00",
-  "actualizado_ec": "2026-12-13 17:07:30",
+  "actualizado_utc": "2026-12-14T09:59:10.408056+00:00",
+  "actualizado_ec": "2026-12-14 04:59:10",
   "total": 53,
   "naves": [
+    {
+      "gkey": "1990537058",
+      "referencia": "CMA2026142",
+      "nave": "CMA CGM CARL ANTOINE",
+      "viaje": "WCC040S19",
+      "viaje_salida": "WCC040S19",
+      "reefer": "",
+      "dry": "",
+      "linea": "CMA",
+      "etb": "2026-12-28 17:00:00",
+      "etd": "2026-12-29 12:00:00",
+      "ata": "",
+      "atd": "",
+      "status": "TO ARRIVE",
+      "origen": "COBUN",
+      "destino": "COBUN",
+      "servicio": "SWX_SB"
+    },
     {
       "gkey": "1983444930",
       "referencia": "MAE2026148",
@@ -339,9 +357,9 @@
       "linea": "MAE",
       "etb": "2026-12-13 18:30:00",
       "etd": "2026-12-14 22:00:00",
-      "ata": "",
+      "ata": "2026-12-13 18:30:00",
       "atd": "",
-      "status": "TO ARRIVE",
+      "status": "IN OPERATION",
       "origen": "PABLB",
       "destino": "PABLB",
       "servicio": "WCSA-SHTL"
@@ -356,9 +374,9 @@
       "dry": "2026-12-12 17:00:00",
       "linea": "MAE",
       "etb": "2026-12-12 20:30:00",
-      "etd": "2026-12-14 02:00:00",
+      "etd": "2026-12-14 03:00:00",
       "ata": "2026-12-12 20:37:00",
-      "atd": "",
+      "atd": "2026-12-14 03:40:00",
       "status": "IN OPERATION",
       "origen": "ECPBO",
       "destino": "ECPBO",
@@ -939,24 +957,6 @@
       "origen": "ECPBO",
       "destino": "ECPBO",
       "servicio": "ECUMED"
-    },
-    {
-      "gkey": "1926835363",
-      "referencia": "CMA2026122",
-      "nave": "EDISON",
-      "viaje": "0MH30W1MA",
-      "viaje_salida": "0MH30W1MA",
-      "reefer": "2026-11-13 23:00:00",
-      "dry": "2026-11-13 23:00:00",
-      "linea": "CMA",
-      "etb": "2026-11-13 20:00:00",
-      "etd": "2026-11-15 06:00:00",
-      "ata": "2026-11-13 19:48:00",
-      "atd": "2026-11-15 06:54:00",
-      "status": "DEPARTED",
-      "origen": "PECLL",
-      "destino": "PECLL",
-      "servicio": "ACSA"
     }
   ]
 }
