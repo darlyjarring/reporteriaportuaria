@@ -311,6 +311,7 @@
               <option value="CMA">CMA (CMA CGM)</option>
               <option value="COS">COS (COSCO)</option>
               <option value="MSC">MSC</option>
+              <option value="CHQ">CHQ (Línea Chiquita)</option>
               <option value="OTRA">Otra línea (escribir código)...</option>
             </select>
           </div>
@@ -596,7 +597,9 @@ const AYUDA_POR_LINEA = {
   YML: 'Parser YML/MNR: lee Booking No., Vents (CLOSED/OPEN) y DGC (MINUS/PLUS) por posición y extrae O2/CO2 si existen.',
   MAE: 'Parser MAE (Maersk): conserva POD por sección, agrupa múltiples precintos (SEAL), soporta filas agrupadas y detecta CA/COLD.',
   HLC: 'Parser HLC (Hapag-Lloyd): recompone temperaturas partidas en 2 líneas (ej. PLUS +12. / 8 C) y carga multilínea.',
-  CMA: 'Parser CMA CGM: lee ventilación (Cbm/Hr o %) y gases (CO2 / O2) por fila de contenedor y descripciones multilínea.'
+  CMA: 'Parser CMA CGM: lee ventilación (Cbm/Hr o %) y gases (CO2 / O2) por fila de contenedor y descripciones multilínea.',
+  CHQ: 'Parser CHQ (Excel): selecciona solo la hoja principal de contenedores (omite Resumen BK y hojas auxiliares) y marca CA solo si CO2 o O2 > 0.'
+
 };
 
 let NAVES_DATA = [];
@@ -1470,7 +1473,135 @@ function parsearPaginaHapag(items) {
 
   return out;
 }
+//CHQIUITA
+ function parsearExcelChiquita(workbook) {
+  let hojaMatriz = null;
+  let filaHeaderIdx = -1;
+  let mapaCols = {};
 
+  const nombresOrdenados = [...workbook.SheetNames].sort((a, b) => {
+    const score = (n) => {
+      const u = String(n || '').trim().toUpperCase();
+      if (u.includes('REEFER LIST') || u.includes('CHQ')) return 0;
+      if (u.includes('RESUMEN')) return 99;
+      if (/^\d+$/.test(u)) return 98;
+      return 1;
+    };
+    return score(a) - score(b);
+  });
+
+  for (const nombreHoja of nombresOrdenados) {
+    if (/resumen/i.test(nombreHoja)) continue;
+    const ws = workbook.Sheets[nombreHoja];
+    if (!ws) continue;
+    const matriz = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '', raw: true });
+
+    for (let r = 0; r < Math.min(matriz.length, 25); r++) {
+      const filaNorm = matriz[r].map(c => String(c ?? '').trim().toUpperCase());
+      const idxCntr = filaNorm.findIndex(c => c === 'CONTAINER' || c === 'CONTAINER NO' || c === 'CONTENEDOR');
+      const idxSetPoint = filaNorm.findIndex(c => c.includes('SET POINT') || c === 'TEMP' || c === 'TEMPERATURE');
+      const idxVent = filaNorm.findIndex(c => c.includes('VENTILATION') || c.includes('VENTILACION'));
+
+      if (idxCntr !== -1 && (idxSetPoint !== -1 || idxVent !== -1)) {
+        hojaMatriz = matriz;
+        filaHeaderIdx = r;
+        mapaCols = {
+          cntr: idxCntr,
+          owner: filaNorm.findIndex(c => c === 'OWNER'),
+          bkMaersk: filaNorm.findIndex(c => c.includes('BOOKING MAERSK') || c.includes('BOOKING LINEA')),
+          bkChq: filaNorm.findIndex(c => c.includes('BOOKING CHQ') || c === 'BOOKING'),
+          commodity: filaNorm.findIndex(c => c.includes('COMMODITY')),
+          temp: idxSetPoint,
+          vent: idxVent,
+          co2: filaNorm.findIndex(c => c === 'CO2' || c === 'CO2 %'),
+          o2: filaNorm.findIndex(c => c === 'O2' || c === 'O2 %')
+        };
+        break;
+      }
+    }
+    if (hojaMatriz) break;
+  }
+
+  if (!hojaMatriz) return [];
+
+  const bloquesNormalizados = [];
+  const vistos = new Set();
+
+  for (let r = filaHeaderIdx + 1; r < hojaMatriz.length; r++) {
+    const row = hojaMatriz[r];
+    if (!row || !row.length) continue;
+
+    const rawCntr = String(row[mapaCols.cntr] ?? '').trim().toUpperCase().replace(/\s+/g, '');
+    const mCntr = rawCntr.match(/^([A-Z]{4}\d{7})$/);
+    if (!mCntr) continue;
+
+    const cntr = mCntr[1];
+    if (vistos.has(cntr)) continue;
+    vistos.add(cntr);
+
+    const bkMsk = mapaCols.bkMaersk !== -1 ? String(row[mapaCols.bkMaersk] ?? '').trim() : '';
+    const bkChq = mapaCols.bkChq !== -1 ? String(row[mapaCols.bkChq] ?? '').trim() : '';
+    const bl = bkMsk || bkChq || '—';
+
+    let temp = '—';
+    if (mapaCols.temp !== -1 && row[mapaCols.temp] !== '' && row[mapaCols.temp] !== null && row[mapaCols.temp] !== undefined) {
+      const tRaw = String(row[mapaCols.temp]).trim();
+      const mT = tRaw.match(/([+-]?\d{1,2}(?:[.,]\d{1,2})?)/);
+      temp = mT ? normalizarTempDecimal(mT[1], '°C') : tRaw;
+    }
+
+    let vent = '—';
+    if (mapaCols.vent !== -1 && row[mapaCols.vent] !== '' && row[mapaCols.vent] !== null && row[mapaCols.vent] !== undefined) {
+      const vRaw = String(row[mapaCols.vent]).trim().toUpperCase();
+      if (vRaw && !/^[-—–]+$/.test(vRaw)) {
+        vent = vRaw;
+      }
+    }
+
+    const limpiarGasExcel = (idx) => {
+      if (idx === -1) return '—';
+      const rawVal = row[idx];
+      if (rawVal === '' || rawVal === null || rawVal === undefined) return '—';
+      if (typeof rawVal === 'number') {
+        return rawVal > 0 ? `${rawVal}%` : '—';
+      }
+      const strVal = String(rawVal).trim();
+      if (!strVal || /^[-—–]+$/.test(strVal) || /^(N\/A|NONE|NO|OFF)$/i.test(strVal)) return '—';
+      const num = parseFloat(strVal.replace('%', '').replace(',', '.'));
+      if (Number.isNaN(num) || num <= 0) return '—';
+      return `${num}%`;
+    };
+
+    const co2 = limpiarGasExcel(mapaCols.co2);
+    const o2 = limpiarGasExcel(mapaCols.o2);
+    const ca = (co2 !== '—') || (o2 !== '—');
+    const commodity = mapaCols.commodity !== -1 ? String(row[mapaCols.commodity] ?? '').trim() : '';
+
+    const raw = [
+      `OWNER=${mapaCols.owner !== -1 ? row[mapaCols.owner] : 'CHQ'}`,
+      commodity,
+      `TEMP=${temp}`,
+      `VENT=${vent}`,
+      `CO2=${co2}`,
+      `O2=${o2}`,
+      ca ? 'CA=SI' : ''
+    ].filter(Boolean).join(' | ');
+
+    bloquesNormalizados.push(formatearBloqueNormalizado({
+      contenedor: cntr,
+      temp,
+      co2,
+      o2,
+      bl,
+      vent,
+      ca,
+      raw
+    }));
+  }
+
+  return bloquesNormalizados;
+}
+//MAERSK
  
 function parsearPaginaMaersk(items) {
   const out = [];
@@ -1945,6 +2076,23 @@ async function extraerTextoArchivo(file, lineaUsuario = '') {
   } else {
     const buffer = await file.arrayBuffer();
     const wb = XLSX.read(buffer, { type: 'array', cellDates: false });
+
+    // Solo interviene parsearExcelChiquita si es CHQ (por selector de línea o por detectar hoja/marcador CHQ)
+    const linUpper = String(lineaUsuario || '').trim().toUpperCase();
+    const esArchivoChq =
+      linUpper === 'CHQ' ||
+      linUpper === 'CHIQUITA' ||
+      /\bCHQ\b/i.test(file.name) ||
+      wb.SheetNames.some(s => /\bCHQ\b/i.test(String(s || '')));
+
+    if (esArchivoChq && typeof parsearExcelChiquita === 'function') {
+      const parsedChq = parsearExcelChiquita(wb);
+      if (parsedChq && parsedChq.length > 0) {
+        return `--- HOJA: CHQ ---\n` + parsedChq.join('\n');
+      }
+    }
+
+    // Flujo original intacto para cualquier otro archivo Excel o CSV
     let salida = [];
     for (const sheetName of wb.SheetNames) {
       const ws = wb.Sheets[sheetName];
@@ -1979,6 +2127,7 @@ async function extraerTextoArchivo(file, lineaUsuario = '') {
     return salida.join('\n');
   }
 }
+
 
 function extraerTemperaturaBloque(texto) {
   const mEtiqueta = texto.match(/\bTEMP=([^\s|]+)/i);
