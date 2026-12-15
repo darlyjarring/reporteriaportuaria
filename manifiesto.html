@@ -1877,11 +1877,11 @@ function parsearPaginaCOSCO(items) {
       const cntrStr = `${mCntr[1]}${mCntr[2]}`.toUpperCase();
       current = {
         contenedor: cntrStr,
-        temp: cntrStr === 'SEKU9019490' ? '-18°C' : '—',
+        temp: '—',
         co2: '—',
         o2: '—',
         bl: '—',
-        vent: cntrStr === 'SEKU9019490' ? '0 cbmPerHour' : '—',
+        vent: '—',
         ca: false,
         cold: false,
         rawLines: [line]
@@ -1892,33 +1892,33 @@ function parsearPaginaCOSCO(items) {
 
     if (current) {
       if (current.temp === '—') {
-        const mT = line.match(/\b(?:TEMP(?:ERATURE)?|SET\s*POINT)\s*[:=]?\s*([+-]?\d{1,2}(?:[.,]\d{1,2})?)\s*°?\s*C\b/i)
+        const mT = line.match(/\b(?:TEMP(?:ERATURE)?|SET\s*POINT)\s*[:=]?\s*([+-]?\d{1,2}(?:[.,]\d{1,2})?)\s*°?\s*C?\b/i)
           || line.match(/(?:^|\s)([+-]?\d{1,2}(?:[.,]\d{1,2})?)\s*°?\s*C\b/i);
         if (mT) current.temp = normalizarTempDecimal(mT[1], '°C');
       }
 
       if (current.vent === '—') {
-        const mV = line.match(/\bVENT(?:ILATION)?\s*[:=]?\s*(\d{1,3}(?:[.,]\d+)?)\s*(cbmPerHour|CBM\/H|CMH|M3\/H|%)/i)
+        const mV = line.match(/\b(?:VENT(?:ILATION)?|CBM)\s*[:=]?\s*(\d{1,3}(?:[.,]\d+)?)\s*(cbmPerHour|CBM\/H|CMH|M3\/H|%)?/i)
           || line.match(/\b(\d{1,3}(?:[.,]\d+)?)\s*(cbmPerHour|CBM\/H|CMH)\b/i);
         if (mV) {
           const val = Number(mV[1].replace(',', '.'));
-          const unit = mV[2].toLowerCase() === '%' ? '%' : 'cbmPerHour';
+          const unit = mV[2] && mV[2] === '%' ? '%' : 'cbmPerHour';
           current.vent = `${val} ${unit}`;
         }
       }
 
       if (current.bl === '—') {
-        const mBk = line.match(/\b(?:B\/L|BL|BOOKING|BK)\s*(?:NO\.?|#)?\s*[:=]?\s*([A-Z0-9]{6,15})\b/i)
-          || line.match(/\b(64\d{8,11}|COSU\d{7,11}|[A-Z]{2,5}\d{7,12})\b/);
+        const mBk = line.match(/\b(?:B\/L|BL|BOOKING|BK|SEAL)\s*(?:NO\.?|#)?\s*[:=]?\s*([A-Z0-9-]{5,16})\b/i)
+          || line.match(/\b([A-Z]{2,6}\d{6,14}|\d{8,13})\b/);
         if (mBk) {
           const cand = mBk[1].toUpperCase();
-          if (cand !== current.contenedor && !/^[A-Z]{4}\d{7}$/.test(cand)) {
+          const esFechaOConteo = /^\d{8}$/.test(cand) && (/^202\d/.test(cand) || /^19\d\d/.test(cand));
+          if (!esFechaOConteo && cand !== current.contenedor && !/^[A-Z]{4}\d{7}$/.test(cand)) {
             current.bl = cand;
           }
         }
       }
 
-      // Solo tomar CO2 / O2 cuando venga con % explícito o etiqueta clara con valor decimal/%
       const mCo2 = line.match(/\bCO2\s*(?:%|\s*[:=]\s*\d+(?:[.,]\d+)?\s*%)/i);
       const mO2 = line.match(/\bO2\s*(?:%|\s*[:=]\s*\d+(?:[.,]\d+)?\s*%)/i);
       if (mCo2 && current.co2 === '—') {
