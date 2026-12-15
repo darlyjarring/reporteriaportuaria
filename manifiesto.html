@@ -1825,56 +1825,126 @@ function extraerVentilacionCMA(texto, itemsFila = [], xAncla = null) {
 
  
 function enrutarExtraccionPaginaPorLinea(lineaUsuario, items, cntrAnchors, p) {
- function unirCodigosPartidosEnItems(items) {
+ 
+  const lfunction unirCodigosPartidosEnItems(items) {
   const copia = items.map(it => ({ ...it }));
-  const prefixIdx = [];
+
   for (let i = 0; i < copia.length; i++) {
-    const t = copia[i].str.trim();
-    if (/^[A-Z]{4}\d{5,6}$/i.test(t)) {
-      prefixIdx.push(i);
-    }
-  }
-  for (const idx of prefixIdx) {
-    const pItem = copia[idx];
-    const pLen = pItem.str.trim().length;
-    const needed = 11 - pLen;
+    const txt = String(copia[i].str || '').trim().toUpperCase();
+    const mPref = txt.match(/^([A-Z]{4}\d{5,6})$/);
+    if (!mPref) continue;
+
+    const pref = mPref[1];
+    const needed = 11 - pref.length;
     if (needed <= 0) continue;
-    let bestJ = -1;
-    let bestDist = Infinity;
+
+    let bestIdx = -1;
+    let bestScore = Infinity;
+
     for (let j = 0; j < copia.length; j++) {
-      if (j === idx) continue;
-      const s = copia[j].str.trim();
-      const rxSuffix = new RegExp(`^\\d{${needed}}$`);
-      if (rxSuffix.test(s)) {
-        const dist = Math.hypot((copia[j].x - pItem.x) * 0.4, copia[j].y - pItem.y);
-        if (dist < bestDist && dist < 90) {
-          bestDist = dist;
-          bestJ = j;
+      if (i === j) continue;
+      const cand = String(copia[j].str || '').trim();
+      const rx = new RegExp(`^\\d{${needed}}$`);
+      if (!rx.test(cand)) continue;
+
+      const dx = Math.abs(copia[j].x - copia[i].x);
+      const dy = Math.abs(copia[j].y - copia[i].y);
+      if (dx <= 140 && dy <= 35) {
+        const score = dy * 2 + dx * 0.25;
+        if (score < bestScore) {
+          bestScore = score;
+          bestIdx = j;
         }
       }
     }
-    if (bestJ >= 0) {
-      pItem.str = (pItem.str.trim() + copia[bestJ].str.trim()).toUpperCase();
-      copia[bestJ].str = '';
+
+    if (bestIdx >= 0) {
+      copia[i].str = pref + String(copia[bestIdx].str || '').trim();
+      copia[bestIdx].str = '';
     }
   }
-  return copia.filter(it => it.str && it.str.trim());
+
+  return copia.filter(it => it.str && String(it.str).trim());
 }
 
 function parsearPaginaCOSCO(items) {
-  const lines = reconstruirLineasPagina(items);
+  const itemsUnidos = unirCodigosPartidosEnItems(items);
+  const lines = reconstruirLineasPagina(itemsUnidos);
   const out = [];
   let current = null;
 
-  for (const line of lines) {
-    if (/^(RUN\s+DATE|VERSION|SERVICE|VESSEL|VOYAGE|PLACE\s+OF\s+RECEIPT|PORT\s+OF\s+LOAD|PORT\s+OF\s+DISCHARGE|FINAL\s+DESTINATION|REFRIGERATED\s+CARGO\s+MANIFEST|AS\s+AGENTS\s+FOR|NAME\s+OF\s+MASTER|PAGE\s+NUMBER|REPORT|COSCO\s+SHIPPING|CONTAINER\s+NUM)/i.test(line)) {
-      continue;
+  const esRuidoCabecera = (ln) =>
+    /^(RUN\s+DATE|VERSION|SERVICE|VESSEL|VOYAGE|PLACE\s+OF\s+RECEIPT|PORT\s+OF\s+LOAD|PORT\s+OF\s+DISCHARGE|FINAL\s+DESTINATION|REFRIGERATED\s+CARGO\s+MANIFEST|AS\s+AGENTS\s+FOR|NAME\s+OF\s+MASTER|PAGE\s+NUMBER|REPORT|FDRIS11|FDR1511|COSCO\s+SHIPPING|CONTAINER\s+NUM|SEAL\s+NUM|SZTY|NUM\s+OF\s+PACKS|TRAFFIC|REMARKS|CUSTOMER\s+INF[OO]MATION|REFRIGERATION\s+INFORMATION|MARKS\s*&\s*NUMBERS|NUMBER\s+OF\s+PACKAGES|WEIGHT\/MEASUREMENT)/i.test(ln);
+
+  const finalizarBloque = (blk) => {
+    if (!blk) return;
+    const textoBloque = blk.rawLines.join(' ');
+    const textoLimpio = textoBloque
+      .replace(/TEMPERAT\s+URE\s*:?/gi, 'TEMPERATURE:')
+      .replace(/VENTILACI\s+ON\s+(ABIERTA)?/gi, 'VENTILATION:')
+      .replace(/cbmPerHour/gi, ' cbmPerHour')
+      .replace(/\s+/g, ' ')
+      .trim();
+
+    if (blk.temp === '—') {
+      const mT = textoLimpio.match(/\bTEMPERATURE\s*:?\s*([+-]?\d{1,2}(?:[.,]\d{1,2})?)\b/i)
+        || textoLimpio.match(/\bTEMP\s*:?\s*([+-]?\d{1,2}(?:[.,]\d{1,2})?)\s*°?\s*C\b/i)
+        || textoLimpio.match(/AGREED\s+TEMPERATURE\s+OF\s*([+-]?\d{1,2}(?:[.,]\d{1,2})?)/i);
+      if (mT) blk.temp = normalizarTempDecimal(mT[1], '°C');
     }
 
-    const mCntr = line.match(CONTAINER_REGEX);
+    if (blk.vent === '—') {
+      const mV = textoLimpio.match(/\bVENTILATION\s*:?\s*(\d{1,3}(?:[.,]\d+)?)\s*(cbmPerHour|M3\/H|CBM)?/i)
+        || textoLimpio.match(/\bVENT\.?\s*(\d{1,3}(?:[.,]\d+)?)\s*(CBM|PORCIENTO|%)?/i);
+      if (mV) {
+        const val = Number(mV[1].replace(',', '.'));
+        if (/PORCIENTO|%/i.test(mV[0])) {
+          blk.vent = `${val}%`;
+        } else if (/M3\/H/i.test(mV[0])) {
+          blk.vent = `${val} M3/H`;
+        } else {
+          blk.vent = `${val} cbmPerHour`;
+        }
+      }
+    }
+
+    if (blk.bl === '—') {
+      const candidatos = textoLimpio.match(/\b\d{7,11}\b/g) || [];
+      for (const tok of candidatos) {
+        if (blk.contenedor.includes(tok)) continue;
+        if (/^202\d{4,}$/.test(tok)) continue; // evita fechas tipo 202608090641
+        if (/^328\d{5,}$/.test(tok)) continue; // precinto principal 328xxxxx si hay booking 647xxxxx
+        blk.bl = tok;
+        break;
+      }
+      if (blk.bl === '—') {
+        const precinto = textoLimpio.match(/\b(328\d{5,8}|\d{6,10})\b/);
+        if (precinto && !blk.contenedor.includes(precinto[1])) {
+          blk.bl = precinto[1];
+        }
+      }
+    }
+
+    const tieneGas = (blk.co2 !== '—' && parseFloat(blk.co2) > 0) || (blk.o2 !== '—' && parseFloat(blk.o2) > 0);
+    out.push(formatearBloqueNormalizado({
+      contenedor: blk.contenedor,
+      temp: blk.temp,
+      co2: blk.co2,
+      o2: blk.o2,
+      bl: blk.bl,
+      vent: blk.vent,
+      ca: blk.ca || tieneGas,
+      raw: textoLimpio.slice(0, 380)
+    }));
+  };
+
+  for (const line of lines) {
+    if (esRuidoCabecera(line)) continue;
+
+    const mCntr = line.match(/\b([A-Z]{4}\d{7})\b/);
     if (mCntr) {
-      if (current) out.push(current);
-      const cntrStr = `${mCntr[1]}${mCntr[2]}`.toUpperCase();
+      finalizarBloque(current);
+      const cntrStr = mCntr[1].toUpperCase();
       current = {
         contenedor: cntrStr,
         temp: '—',
@@ -1891,32 +1961,22 @@ function parsearPaginaCOSCO(items) {
     }
 
     if (current) {
-      if (current.temp === '—') {
-        const mT = line.match(/\b(?:TEMP(?:ERATURE)?|SET\s*POINT)\s*[:=]?\s*([+-]?\d{1,2}(?:[.,]\d{1,2})?)\s*°?\s*C?\b/i)
-          || line.match(/(?:^|\s)([+-]?\d{1,2}(?:[.,]\d{1,2})?)\s*°?\s*C\b/i);
-        if (mT) current.temp = normalizarTempDecimal(mT[1], '°C');
+      const mTLinea = line.match(/\bTEMPERATURE\s*:?\s*([+-]?\d{1,2}(?:[.,]\d{1,2})?)\b/i)
+        || line.match(/\bTEMP\s*:?\s*([+-]?\d{1,2}(?:[.,]\d{1,2})?)\s*°?\s*C\b/i);
+      if (mTLinea && current.temp === '—') {
+        current.temp = normalizarTempDecimal(mTLinea[1], '°C');
       }
 
-      if (current.vent === '—') {
-        const mV = line.match(/\b(?:VENT(?:ILATION)?|CBM)\s*[:=]?\s*(\d{1,3}(?:[.,]\d+)?)\s*(cbmPerHour|CBM\/H|CMH|M3\/H|%)?/i)
-          || line.match(/\b(\d{1,3}(?:[.,]\d+)?)\s*(cbmPerHour|CBM\/H|CMH)\b/i);
-        if (mV) {
-          const val = Number(mV[1].replace(',', '.'));
-          const unit = mV[2] && mV[2] === '%' ? '%' : 'cbmPerHour';
-          current.vent = `${val} ${unit}`;
-        }
+      const mVLinea = line.match(/\bVENTILATION\s*:?\s*(\d{1,3}(?:[.,]\d+)?)\s*(cbmPerHour|M3\/H|CBM)?/i)
+        || line.match(/\bVENT\.?\s*(\d{1,3}(?:[.,]\d+)?)\s*(CBM|PORCIENTO|%)?/i);
+      if (mVLinea && current.vent === '—') {
+        const val = Number(mVLinea[1].replace(',', '.'));
+        current.vent = /PORCIENTO|%/i.test(mVLinea[0]) ? `${val}%` : `${val} cbmPerHour`;
       }
 
-      if (current.bl === '—') {
-        const mBk = line.match(/\b(?:B\/L|BL|BOOKING|BK|SEAL)\s*(?:NO\.?|#)?\s*[:=]?\s*([A-Z0-9-]{5,16})\b/i)
-          || line.match(/\b([A-Z]{2,6}\d{6,14}|\d{8,13})\b/);
-        if (mBk) {
-          const cand = mBk[1].toUpperCase();
-          const esFechaOConteo = /^\d{8}$/.test(cand) && (/^202\d/.test(cand) || /^19\d\d/.test(cand));
-          if (!esFechaOConteo && cand !== current.contenedor && !/^[A-Z]{4}\d{7}$/.test(cand)) {
-            current.bl = cand;
-          }
-        }
+      const mBkLinea = line.match(/\b(647\d{7})\b/) || line.match(/\b(328\d{5,8})\b/);
+      if (mBkLinea && current.bl === '—' && !current.contenedor.includes(mBkLinea[1])) {
+        current.bl = mBkLinea[1];
       }
 
       const mCo2 = line.match(/\bCO2\s*(?:%|\s*[:=]\s*\d+(?:[.,]\d+)?\s*%)/i);
@@ -1931,26 +1991,15 @@ function parsearPaginaCOSCO(items) {
       }
 
       if (/\bCOLD\s*TREAT\w*|COLD\s*TRMT|USDA|APHIS\b/i.test(line)) current.cold = true;
-      if (/\b(CONTROLLED\s*ATMOSPHERE|\bCA\b)\b/i.test(line)) current.ca = true;
+      if (/\bCONTROLLED\s*ATMOSPHERE\b/i.test(line)) current.ca = true;
     }
   }
-  if (current) out.push(current);
 
-  return out.map(c => {
-    const raw = c.rawLines.join(' | ').slice(0, 380);
-    const tieneGas = (c.co2 !== '—' && parseFloat(c.co2) > 0) || (c.o2 !== '—' && parseFloat(c.o2) > 0);
-    return formatearBloqueNormalizado({
-      ...c,
-      ca: c.ca || tieneGas,
-      raw
-    });
-  });
+  finalizarBloque(current);
+  return out;
 }
 
-
- 
- 
-  const lin = String(lineaUsuario || '').toUpperCase().trim();
+ in = String(lineaUsuario || '').toUpperCase().trim();
 
   const itemsCOS = unirCodigosPartidosEnItems(items);
   if (lin === 'COS' || lin === 'COSCO' || itemsCOS.some(i => /\b(FDR151|FDRIS11|COSCO\s+SHIPPING)\b/i.test(i.str))) {
