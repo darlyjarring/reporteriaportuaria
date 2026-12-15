@@ -1826,7 +1826,7 @@ function extraerVentilacionCMA(texto, itemsFila = [], xAncla = null) {
  
 function enrutarExtraccionPaginaPorLinea(lineaUsuario, items, cntrAnchors, p) {
  
-  const lfunction unirCodigosPartidosEnItems(items) {
+  const function unirCodigosPartidosEnItems(items) {
   const copia = items.map(it => ({ ...it }));
 
   for (let i = 0; i < copia.length; i++) {
