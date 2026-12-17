@@ -1,7 +1,7 @@
 {
   "fuente": "https://dponline.dpworldposorja.ec/ItinerarioNaves/data",
-  "actualizado_utc": "2026-12-16T22:21:43.799253+00:00",
-  "actualizado_ec": "2026-12-16 17:21:43",
+  "actualizado_utc": "2026-12-17T02:43:16.317043+00:00",
+  "actualizado_ec": "2026-12-16 21:43:16",
   "total": 53,
   "naves": [
     {
@@ -303,9 +303,9 @@
       "linea": "MAE",
       "etb": "2026-12-16 19:00:00",
       "etd": "2026-12-17 04:00:00",
-      "ata": "",
+      "ata": "2026-12-16 19:00:00",
       "atd": "",
-      "status": "TO ARRIVE",
+      "status": "IN OPERATION",
       "origen": "NZTRG",
       "destino": "NZTRG",
       "servicio": "OC1"
