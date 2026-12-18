@@ -1,8 +1,8 @@
 {
   "fuente": "https://dponline.dpworldposorja.ec/ItinerarioNaves/data",
-  "actualizado_utc": "2026-12-18T20:09:20.334557+00:00",
-  "actualizado_ec": "2026-12-18 15:09:20",
-  "total": 53,
+  "actualizado_utc": "2026-12-18T23:43:37.839662+00:00",
+  "actualizado_ec": "2026-12-18 18:43:37",
+  "total": 54,
   "naves": [
     {
       "gkey": "1999093479",
@@ -273,6 +273,24 @@
       "origen": "COBUN",
       "destino": "COBUN",
       "servicio": "SWX_SB"
+    },
+    {
+      "gkey": "2012195301",
+      "referencia": "LASA2026001",
+      "nave": "VASCO DA GAMA",
+      "viaje": "VDG261217",
+      "viaje_salida": "VDG261217",
+      "reefer": "",
+      "dry": "",
+      "linea": "LASA",
+      "etb": "2026-12-21 05:00:00",
+      "etd": "2026-12-22 15:00:00",
+      "ata": "",
+      "atd": "",
+      "status": "TO ARRIVE",
+      "origen": "",
+      "destino": "",
+      "servicio": "DPW"
     },
     {
       "gkey": "1983444864",
