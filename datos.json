@@ -1,8 +1,8 @@
 {
   "fuente": "https://dponline.dpworldposorja.ec/ItinerarioNaves/data",
-  "actualizado_utc": "2026-12-18T15:41:22.698694+00:00",
-  "actualizado_ec": "2026-12-18 10:41:22",
-  "total": 52,
+  "actualizado_utc": "2026-12-18T20:09:20.334557+00:00",
+  "actualizado_ec": "2026-12-18 15:09:20",
+  "total": 53,
   "naves": [
     {
       "gkey": "1999093479",
@@ -86,7 +86,7 @@
       "dry": "",
       "linea": "CMA",
       "etb": "2026-12-28 17:00:00",
-      "etd": "2026-12-29 12:00:00",
+      "etd": "2026-12-29 08:00:00",
       "ata": "",
       "atd": "",
       "status": "TO ARRIVE",
@@ -131,11 +131,11 @@
       "servicio": "ECUMED"
     },
     {
-      "gkey": "1999092828",
-      "referencia": "CMA2026143",
-      "nave": "CMA CGM SYRACUSE",
-      "viaje": "M2X0R0W19",
-      "viaje_salida": "M2X0R0W19",
+      "gkey": "2011930507",
+      "referencia": "CMA2026145",
+      "nave": "CMA CGM HELIUM",
+      "viaje": "0MH3EW1MA",
+      "viaje_salida": "0MH3EW1MA",
       "reefer": "",
       "dry": "",
       "linea": "CMA",
@@ -146,7 +146,7 @@
       "status": "TO ARRIVE",
       "origen": "PECLL",
       "destino": "PECLL",
-      "servicio": "M2X"
+      "servicio": "ACSA"
     },
     {
       "gkey": "1978724617",
@@ -157,8 +157,8 @@
       "reefer": "2026-12-24 07:00:00",
       "dry": "2026-12-24 07:00:00",
       "linea": "HLC",
-      "etb": "2026-12-24 17:00:00",
-      "etd": "2026-12-25 17:00:00",
+      "etb": "2026-12-24 18:00:00",
+      "etd": "2026-12-25 22:00:00",
       "ata": "",
       "atd": "",
       "status": "TO ARRIVE",
@@ -201,6 +201,24 @@
       "origen": "PECLL",
       "destino": "PECLL",
       "servicio": "ACSA"
+    },
+    {
+      "gkey": "2011887495",
+      "referencia": "ONE2026015",
+      "nave": "MARTINIQUE",
+      "viaje": "026N",
+      "viaje_salida": "026N",
+      "reefer": "2026-12-22 20:00:00",
+      "dry": "2026-12-22 20:00:00",
+      "linea": "ONE",
+      "etb": "2026-12-23 06:00:00",
+      "etd": "2026-12-23 14:00:00",
+      "ata": "",
+      "atd": "",
+      "status": "TO ARRIVE",
+      "origen": "CLARI",
+      "destino": "CLARI",
+      "servicio": "AMEXL"
     },
     {
       "gkey": "1978676313",
@@ -248,7 +266,7 @@
       "dry": "2026-12-21 07:00:00",
       "linea": "HLC",
       "etb": "2026-12-21 12:00:00",
-      "etd": "2026-12-22 08:00:00",
+      "etd": "2026-12-22 09:00:00",
       "ata": "",
       "atd": "",
       "status": "TO ARRIVE",
@@ -283,7 +301,7 @@
       "reefer": "2026-12-19 17:00:00",
       "dry": "2026-12-19 17:00:00",
       "linea": "MAE",
-      "etb": "2026-12-19 23:00:00",
+      "etb": "2026-12-19 21:30:00",
       "etd": "2026-12-21 05:00:00",
       "ata": "",
       "atd": "",
