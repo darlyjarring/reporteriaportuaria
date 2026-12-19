@@ -1,7 +1,7 @@
 {
   "fuente": "https://dponline.dpworldposorja.ec/ItinerarioNaves/data",
-  "actualizado_utc": "2026-12-19T18:55:25.030488+00:00",
-  "actualizado_ec": "2026-12-19 13:55:25",
+  "actualizado_utc": "2026-12-19T21:58:19.210416+00:00",
+  "actualizado_ec": "2026-12-19 16:58:19",
   "total": 56,
   "naves": [
     {
@@ -355,7 +355,7 @@
       "reefer": "2026-12-19 17:00:00",
       "dry": "2026-12-19 17:00:00",
       "linea": "MAE",
-      "etb": "2026-12-19 21:30:00",
+      "etb": "2026-12-19 19:30:00",
       "etd": "2026-12-21 05:00:00",
       "ata": "",
       "atd": "",
