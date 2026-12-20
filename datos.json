@@ -1,7 +1,7 @@
 {
   "fuente": "https://dponline.dpworldposorja.ec/ItinerarioNaves/data",
-  "actualizado_utc": "2026-12-19T21:58:19.210416+00:00",
-  "actualizado_ec": "2026-12-19 16:58:19",
+  "actualizado_utc": "2026-12-20T00:47:17.118193+00:00",
+  "actualizado_ec": "2026-12-19 19:47:17",
   "total": 56,
   "naves": [
     {
@@ -357,9 +357,9 @@
       "linea": "MAE",
       "etb": "2026-12-19 19:30:00",
       "etd": "2026-12-21 05:00:00",
-      "ata": "",
+      "ata": "2026-12-19 19:25:00",
       "atd": "",
-      "status": "TO ARRIVE",
+      "status": "IN OPERATION",
       "origen": "ECPBO",
       "destino": "ECPBO",
       "servicio": "ECUMED"
