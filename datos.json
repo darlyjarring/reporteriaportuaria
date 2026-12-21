@@ -1,8 +1,8 @@
 {
   "fuente": "https://dponline.dpworldposorja.ec/ItinerarioNaves/data",
-  "actualizado_utc": "2026-12-21T02:44:24.226864+00:00",
-  "actualizado_ec": "2026-12-20 21:44:24",
-  "total": 55,
+  "actualizado_utc": "2026-12-21T09:47:17.782911+00:00",
+  "actualizado_ec": "2026-12-21 04:47:17",
+  "total": 54,
   "naves": [
     {
       "gkey": "2005476342",
@@ -357,9 +357,9 @@
       "linea": "MAE",
       "etb": "2026-12-21 01:30:00",
       "etd": "2026-12-22 10:00:00",
-      "ata": "",
+      "ata": "2026-12-21 01:20:00",
       "atd": "",
-      "status": "TO ARRIVE",
+      "status": "IN OPERATION",
       "origen": "PABLB",
       "destino": "PABLB",
       "servicio": "WCSA-SHTL"
@@ -376,8 +376,8 @@
       "etb": "2026-12-19 19:30:00",
       "etd": "2026-12-21 00:00:00",
       "ata": "2026-12-19 19:25:00",
-      "atd": "",
-      "status": "IN OPERATION",
+      "atd": "2026-12-20 23:35:00",
+      "status": "DEPARTED",
       "origen": "ECPBO",
       "destino": "ECPBO",
       "servicio": "ECUMED"
@@ -975,24 +975,6 @@
       "origen": "PABLB",
       "destino": "PABLB",
       "servicio": "WCSA-SHTL"
-    },
-    {
-      "gkey": "1934130281",
-      "referencia": "CMA2026129",
-      "nave": "CMA CGM COPPER",
-      "viaje": "0MH34W1MA",
-      "viaje_salida": "0MH34W1MA",
-      "reefer": "2026-11-20 23:00:00",
-      "dry": "2026-11-20 23:00:00",
-      "linea": "CMA",
-      "etb": "2026-11-20 21:00:00",
-      "etd": "2026-11-22 23:00:00",
-      "ata": "2026-11-20 21:48:00",
-      "atd": "2026-11-22 23:48:00",
-      "status": "DEPARTED",
-      "origen": "PECLL",
-      "destino": "PECLL",
-      "servicio": "ACSA"
     }
   ]
 }
