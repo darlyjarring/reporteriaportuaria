@@ -1,8 +1,8 @@
 {
   "fuente": "https://dponline.dpworldposorja.ec/ItinerarioNaves/data",
-  "actualizado_utc": "2026-12-23T01:44:55.341865+00:00",
-  "actualizado_ec": "2026-12-22 20:44:55",
-  "total": 56,
+  "actualizado_utc": "2026-12-23T07:55:52.515978+00:00",
+  "actualizado_ec": "2026-12-23 02:55:52",
+  "total": 55,
   "naves": [
     {
       "gkey": "2016171229",
@@ -993,24 +993,6 @@
       "origen": "ECPBO",
       "destino": "ECPBO",
       "servicio": "ECUMED"
-    },
-    {
-      "gkey": "1953252802",
-      "referencia": "MAE2026140",
-      "nave": "AS PALINA",
-      "viaje": "646S",
-      "viaje_salida": "648N",
-      "reefer": "2026-11-21 19:00:00",
-      "dry": "2026-11-21 19:00:00",
-      "linea": "MAE",
-      "etb": "2026-11-22 02:30:00",
-      "etd": "2026-11-23 12:00:00",
-      "ata": "2026-11-22 02:20:00",
-      "atd": "2026-11-23 12:50:00",
-      "status": "DEPARTED",
-      "origen": "PABLB",
-      "destino": "PABLB",
-      "servicio": "WCSA-SHTL"
     }
   ]
 }
