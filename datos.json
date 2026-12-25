@@ -1,8 +1,8 @@
 {
   "fuente": "https://dponline.dpworldposorja.ec/ItinerarioNaves/data",
-  "actualizado_utc": "2026-12-24T20:38:49.553201+00:00",
-  "actualizado_ec": "2026-12-24 15:38:49",
-  "total": 55,
+  "actualizado_utc": "2026-12-25T00:49:22.420196+00:00",
+  "actualizado_ec": "2026-12-24 19:49:22",
+  "total": 56,
   "naves": [
     {
       "gkey": "2016169534",
@@ -75,6 +75,24 @@
       "origen": "COBUN",
       "destino": "COBUN",
       "servicio": "SWX_SB"
+    },
+    {
+      "gkey": "2020790871",
+      "referencia": "HMM2026013",
+      "nave": "HYUNDAI COURAGE",
+      "viaje": "0126W",
+      "viaje_salida": "0126W",
+      "reefer": "",
+      "dry": "",
+      "linea": "HMM",
+      "etb": "2027-01-04 14:00:00",
+      "etd": "2027-01-06 06:00:00",
+      "ata": "",
+      "atd": "",
+      "status": "TO ARRIVE",
+      "origen": "PECLL",
+      "destino": "PECLL",
+      "servicio": "AX4"
     },
     {
       "gkey": "2005476342",
