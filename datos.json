@@ -1,7 +1,7 @@
 {
   "fuente": "https://dponline.dpworldposorja.ec/ItinerarioNaves/data",
-  "actualizado_utc": "2026-12-25T14:54:53.879428+00:00",
-  "actualizado_ec": "2026-12-25 09:54:53",
+  "actualizado_utc": "2026-12-25T20:28:41.416023+00:00",
+  "actualizado_ec": "2026-12-25 15:28:41",
   "total": 56,
   "naves": [
     {
@@ -77,6 +77,24 @@
       "servicio": "MSW"
     },
     {
+      "gkey": "2020790871",
+      "referencia": "HMM2026013",
+      "nave": "HYUNDAI COURAGE",
+      "viaje": "0126W",
+      "viaje_salida": "0126W",
+      "reefer": "",
+      "dry": "",
+      "linea": "HMM",
+      "etb": "2027-01-05 00:00:00",
+      "etd": "2027-01-06 06:00:00",
+      "ata": "",
+      "atd": "",
+      "status": "TO ARRIVE",
+      "origen": "PECLL",
+      "destino": "PECLL",
+      "servicio": "AX4"
+    },
+    {
       "gkey": "2016171319",
       "referencia": "HLC2026124",
       "nave": "GUAYAQUIL EXPRESS",
@@ -95,24 +113,6 @@
       "servicio": "SWX_SB"
     },
     {
-      "gkey": "2020790871",
-      "referencia": "HMM2026013",
-      "nave": "HYUNDAI COURAGE",
-      "viaje": "0126W",
-      "viaje_salida": "0126W",
-      "reefer": "",
-      "dry": "",
-      "linea": "HMM",
-      "etb": "2027-01-04 14:00:00",
-      "etd": "2027-01-06 06:00:00",
-      "ata": "",
-      "atd": "",
-      "status": "TO ARRIVE",
-      "origen": "PECLL",
-      "destino": "PECLL",
-      "servicio": "AX4"
-    },
-    {
       "gkey": "2005476342",
       "referencia": "MAE2026150",
       "nave": "AS PALINA",
@@ -122,7 +122,7 @@
       "dry": "",
       "linea": "MAE",
       "etb": "2027-01-03 18:00:00",
-      "etd": "2027-01-05 00:00:00",
+      "etd": "2027-01-04 22:00:00",
       "ata": "",
       "atd": "",
       "status": "TO ARRIVE",
@@ -248,7 +248,7 @@
       "dry": "2026-12-28 07:00:00",
       "linea": "CMA",
       "etb": "2026-12-28 17:00:00",
-      "etd": "2026-12-29 08:00:00",
+      "etd": "2026-12-29 12:00:00",
       "ata": "",
       "atd": "",
       "status": "TO ARRIVE",
