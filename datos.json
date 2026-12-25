@@ -1,7 +1,7 @@
 {
   "fuente": "https://dponline.dpworldposorja.ec/ItinerarioNaves/data",
-  "actualizado_utc": "2026-12-25T07:13:50.014806+00:00",
-  "actualizado_ec": "2026-12-25 02:13:50",
+  "actualizado_utc": "2026-12-25T14:54:53.879428+00:00",
+  "actualizado_ec": "2026-12-25 09:54:53",
   "total": 56,
   "naves": [
     {
@@ -359,7 +359,7 @@
       "etd": "2026-12-24 19:00:00",
       "ata": "2026-12-24 06:15:00",
       "atd": "2026-12-24 21:45:00",
-      "status": "IN OPERATION",
+      "status": "DEPARTED",
       "origen": "PEPAI",
       "destino": "PEPAI",
       "servicio": "MEDCAR"
