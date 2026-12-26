@@ -1,7 +1,7 @@
 {
   "fuente": "https://dponline.dpworldposorja.ec/ItinerarioNaves/data",
-  "actualizado_utc": "2026-12-26T13:43:53.805575+00:00",
-  "actualizado_ec": "2026-12-26 08:43:53",
+  "actualizado_utc": "2026-12-26T18:28:59.134770+00:00",
+  "actualizado_ec": "2026-12-26 13:28:59",
   "total": 56,
   "naves": [
     {
@@ -116,8 +116,8 @@
       "gkey": "2016171319",
       "referencia": "HLC2026124",
       "nave": "GUAYAQUIL EXPRESS",
-      "viaje": "6949S",
-      "viaje_salida": "6949S",
+      "viaje": "6249S",
+      "viaje_salida": "6249S",
       "reefer": "",
       "dry": "",
       "linea": "HLC",
