@@ -1,7 +1,7 @@
 {
   "fuente": "https://dponline.dpworldposorja.ec/ItinerarioNaves/data",
-  "actualizado_utc": "2026-12-26T18:28:59.134770+00:00",
-  "actualizado_ec": "2026-12-26 13:28:59",
+  "actualizado_utc": "2026-12-26T22:21:08.828289+00:00",
+  "actualizado_ec": "2026-12-26 17:21:08",
   "total": 56,
   "naves": [
     {
@@ -321,9 +321,9 @@
       "linea": "CMA",
       "etb": "2026-12-26 16:00:00",
       "etd": "2026-12-27 18:00:00",
-      "ata": "",
+      "ata": "2026-12-26 15:40:00",
       "atd": "",
-      "status": "TO ARRIVE",
+      "status": "IN OPERATION",
       "origen": "PECLL",
       "destino": "PECLL",
       "servicio": "ACSA"
