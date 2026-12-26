@@ -1,9 +1,27 @@
 {
   "fuente": "https://dponline.dpworldposorja.ec/ItinerarioNaves/data",
-  "actualizado_utc": "2026-12-26T00:29:35.930991+00:00",
-  "actualizado_ec": "2026-12-25 19:29:35",
+  "actualizado_utc": "2026-12-26T06:33:47.420421+00:00",
+  "actualizado_ec": "2026-12-26 01:33:47",
   "total": 56,
   "naves": [
+    {
+      "gkey": "2015194853",
+      "referencia": "MAE2026153",
+      "nave": "LAUST MAERSK",
+      "viaje": "701E",
+      "viaje_salida": "701E",
+      "reefer": "",
+      "dry": "",
+      "linea": "MAE",
+      "etb": "2027-01-09 23:00:00",
+      "etd": "2027-01-11 05:00:00",
+      "ata": "",
+      "atd": "",
+      "status": "TO ARRIVE",
+      "origen": "ECPBO",
+      "destino": "ECPBO",
+      "servicio": "ECUMED"
+    },
     {
       "gkey": "2017499670",
       "referencia": "CMA2026146",
@@ -319,8 +337,8 @@
       "reefer": "2026-12-24 09:00:00",
       "dry": "2026-12-24 09:00:00",
       "linea": "HLC",
-      "etb": "2026-12-24 21:00:00",
-      "etd": "2026-12-25 23:00:00",
+      "etb": "2026-12-24 23:30:00",
+      "etd": "2026-12-26 01:30:00",
       "ata": "2026-12-24 23:20:00",
       "atd": "",
       "status": "IN OPERATION",
@@ -338,7 +356,7 @@
       "dry": "2026-12-24 09:00:00",
       "linea": "CMA",
       "etb": "2026-12-24 15:00:00",
-      "etd": "2026-12-27 04:00:00",
+      "etd": "2026-12-27 03:00:00",
       "ata": "2026-12-24 14:00:00",
       "atd": "",
       "status": "IN OPERATION",
@@ -993,24 +1011,6 @@
       "origen": "PEPAI",
       "destino": "PEPAI",
       "servicio": "MEDCAR"
-    },
-    {
-      "gkey": "1936515149",
-      "referencia": "HLC2026109",
-      "nave": "CAPE SPENCER",
-      "viaje": "648N",
-      "viaje_salida": "648N",
-      "reefer": "2026-11-23 16:00:00",
-      "dry": "2026-11-23 16:00:00",
-      "linea": "HLC",
-      "etb": "2026-11-25 01:00:00",
-      "etd": "2026-11-25 15:00:00",
-      "ata": "2026-11-25 01:00:00",
-      "atd": "2026-11-25 15:30:00",
-      "status": "DEPARTED",
-      "origen": "PEPAI",
-      "destino": "PEPAI",
-      "servicio": "MSW"
     }
   ]
 }
