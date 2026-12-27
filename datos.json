@@ -1,7 +1,7 @@
 {
   "fuente": "https://dponline.dpworldposorja.ec/ItinerarioNaves/data",
-  "actualizado_utc": "2026-12-26T22:21:08.828289+00:00",
-  "actualizado_ec": "2026-12-26 17:21:08",
+  "actualizado_utc": "2026-12-27T01:49:17.630377+00:00",
+  "actualizado_ec": "2026-12-26 20:49:17",
   "total": 56,
   "naves": [
     {
@@ -320,7 +320,7 @@
       "dry": "2026-12-25 23:00:00",
       "linea": "CMA",
       "etb": "2026-12-26 16:00:00",
-      "etd": "2026-12-27 18:00:00",
+      "etd": "2026-12-27 12:00:00",
       "ata": "2026-12-26 15:40:00",
       "atd": "",
       "status": "IN OPERATION",
