@@ -1,9 +1,27 @@
 {
   "fuente": "https://dponline.dpworldposorja.ec/ItinerarioNaves/data",
-  "actualizado_utc": "2026-12-28T03:21:21.494302+00:00",
-  "actualizado_ec": "2026-12-27 22:21:21",
+  "actualizado_utc": "2026-12-28T12:15:25.416817+00:00",
+  "actualizado_ec": "2026-12-28 07:15:25",
   "total": 55,
   "naves": [
+    {
+      "gkey": "2017500876",
+      "referencia": "CMA2026148",
+      "nave": "CMA CGM JACQUES JOSEPH",
+      "viaje": "WCC080S19",
+      "viaje_salida": "WCC080S19",
+      "reefer": "",
+      "dry": "",
+      "linea": "CMA",
+      "etb": "2027-01-11 17:00:00",
+      "etd": "2027-01-12 08:00:00",
+      "ata": "",
+      "atd": "",
+      "status": "TO ARRIVE",
+      "origen": "COCTG",
+      "destino": "COCTG",
+      "servicio": "SWX_SB"
+    },
     {
       "gkey": "2015194718",
       "referencia": "MAE2026152",
@@ -341,7 +359,7 @@
       "etd": "2026-12-27 14:30:00",
       "ata": "2026-12-26 15:40:00",
       "atd": "2026-12-27 14:25:00",
-      "status": "IN OPERATION",
+      "status": "DEPARTED",
       "origen": "PECLL",
       "destino": "PECLL",
       "servicio": "ACSA"
@@ -359,7 +377,7 @@
       "etd": "2026-12-26 03:15:00",
       "ata": "2026-12-24 23:20:00",
       "atd": "2026-12-26 03:15:00",
-      "status": "IN OPERATION",
+      "status": "DEPARTED",
       "origen": "PECLL",
       "destino": "PECLL",
       "servicio": "SWX_NB"
@@ -413,7 +431,7 @@
       "etd": "2026-12-23 13:00:00",
       "ata": "2026-12-23 08:40:00",
       "atd": "2026-12-23 13:12:00",
-      "status": "IN OPERATION",
+      "status": "DEPARTED",
       "origen": "CLARI",
       "destino": "CLARI",
       "servicio": "AMEXL"
@@ -975,24 +993,6 @@
       "origen": "ECPBO",
       "destino": "ECPBO",
       "servicio": "ECUMED"
-    },
-    {
-      "gkey": "1970714790",
-      "referencia": "CMA2026131",
-      "nave": "CMA CGM KIMBERLEY",
-      "viaje": "0MH36W1MA",
-      "viaje_salida": "0MH36W1MA",
-      "reefer": "2026-11-28 01:00:00",
-      "dry": "2026-11-28 01:00:00",
-      "linea": "CMA",
-      "etb": "2026-11-27 19:00:00",
-      "etd": "2026-11-29 06:00:00",
-      "ata": "2026-11-27 18:11:00",
-      "atd": "2026-11-29 05:54:00",
-      "status": "DEPARTED",
-      "origen": "PECLL",
-      "destino": "PECLL",
-      "servicio": "ACSA"
     }
   ]
 }
