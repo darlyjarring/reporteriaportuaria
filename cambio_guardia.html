@@ -39,7 +39,7 @@
             Operaciones Reefer · Cambio de Guardia
           </h1>
           <p class="text-xs text-blue-200">
-            Excel en 1 Sola Hoja · Cintas Amplias · NAVES DP World · Correo DPW
+            Excel Hoja1 (Sin Correos) · Cintas Amplias · NAVES DP World · Correo DPW
           </p>
         </div>
       </div>
@@ -49,10 +49,10 @@
           📋 Generar Reporte
         </button>
         <button type="button" id="btnExportarExcel" class="bg-amber-400 hover:bg-amber-500 text-slate-950 font-bold text-xs sm:text-sm px-4 py-2.5 rounded-xl shadow transition cursor-pointer">
-          📊 Exportar .XLSX (1 Hoja)
+          📊 Exportar .XLSX (Hoja1)
         </button>
         <button type="button" id="btnExportarJson" class="bg-slate-700 hover:bg-slate-600 text-white font-medium text-xs sm:text-sm px-3 py-2.5 rounded-xl border border-slate-500/40 transition cursor-pointer">
-          💾 JSON
+          💾 JSON Base
         </button>
         <label class="bg-slate-700 hover:bg-slate-600 text-white font-medium text-xs sm:text-sm px-3 py-2.5 rounded-xl border border-slate-500/40 transition cursor-pointer">
           📂 Cargar JSON
@@ -77,7 +77,7 @@
         </div>
 
         <div class="flex flex-wrap items-center gap-2 text-xs font-bold">
-          <span class="px-2.5 py-1 rounded-lg bg-sky-500/20 border border-sky-300/30 text-sky-200" id="ribbonFechaBadge">13/12/2026 · 19:00 A 07:00</span>
+          <span class="px-2.5 py-1 rounded-lg bg-sky-500/20 border border-sky-300/30 text-sky-200" id="ribbonFechaBadge">20/11/2026 · 07:00 A 19:00</span>
           <span class="px-2.5 py-1 rounded-lg bg-amber-400/20 border border-amber-300/30 text-amber-200" id="ribbonTurnoBadge">DRAGONES → TIBURONES</span>
         </div>
       </div>
@@ -87,7 +87,7 @@
     <div class="bg-slate-900/95 border-t border-slate-700/80">
       <div class="max-w-[1800px] mx-auto px-4 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-3">
         <div class="flex items-center gap-2 flex-wrap">
-          <span class="text-[11px] font-extrabold uppercase tracking-wider text-amber-300">✉ Correos Asignados:</span>
+          <span class="text-[11px] font-extrabold uppercase tracking-wider text-amber-300">✉ Correos Asignados (Solo App/JSON):</span>
           <div id="cintaCorreosChips" class="flex flex-wrap items-center gap-2"></div>
         </div>
         <button type="button" id="btnIrConfigCorreo" class="text-xs font-bold px-3.5 py-1.5 rounded-lg bg-sky-500 hover:bg-sky-400 text-slate-950 transition cursor-pointer">
@@ -114,8 +114,8 @@
         <div>
           <label for="shiftHorario" class="block text-xs font-bold uppercase text-slate-600 mb-1.5">Horario</label>
           <select id="shiftHorario" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-medium bg-white">
-            <option value="19:00 A 07:00">19:00 A 07:00</option>
             <option value="07:00 A 19:00">07:00 A 19:00</option>
+            <option value="19:00 A 07:00">19:00 A 07:00</option>
           </select>
         </div>
         <div>
@@ -147,7 +147,7 @@
         <div>
           <h2 class="font-bold text-sm sm:text-base tracking-wide uppercase">Cinta NAVES · Itinerario DP World &amp; Operación</h2>
           <p class="text-xs text-blue-200">
-            Pega directo desde <span class="underline">dponline.dpworldposorja.ec/ItinerarioNaves</span> (separa Referencia y Nave sin pegarlas)
+            Pega directo desde <span class="underline">dponline.dpworldposorja.ec/ItinerarioNaves</span> (separa Referencia y Nave)
           </p>
         </div>
         <div class="flex items-center gap-2.5">
@@ -162,12 +162,12 @@
 
       <div id="panelPegarItinerario" class="hidden p-5 bg-amber-50 border-b border-amber-200 space-y-3">
         <label for="pasteItinerarioTextarea" class="block text-xs font-extrabold uppercase text-amber-950">
-          Pegar tabla/texto de DP World (con o sin cabecera Nave / Viaje / Linea / ETB)
+          Pegar tabla/texto de DP World
         </label>
         <textarea
           id="pasteItinerarioTextarea"
           rows="5"
-          placeholder="Nave	Viaje	Reefer CutOff	Dry CutOff	Linea	ETB	ETD	ATA	ATD	STATUS	PTO.ORIGEN	PTO.DESTINO	SERVICIO&#10;CMA2026148 - CMA CGM JACQUES JOSEPH	WCC080S19			CMA	2027-01-11 17:00:00.0	2027-01-12 08:00:00.0			TO ARRIVE	COCTG	COCTG	SWX_SB"
+          placeholder="CMA2026148 - CMA CGM JACQUES JOSEPH	WCC080S19			CMA	2027-01-11 17:00:00.0"
           class="w-full rounded-xl border border-amber-300 bg-white p-3 text-xs font-mono"
         ></textarea>
         <div class="flex justify-end gap-2">
@@ -180,7 +180,7 @@
         <div>
           <div class="flex items-center justify-between mb-2">
             <h3 class="text-xs font-extrabold uppercase text-slate-700">Tabla Itinerario (Referencia → Nave)</h3>
-            <span id="itinerarioCountLabel" class="text-xs text-slate-500 font-semibold">0 registros</span>
+            <span id="itinerarioCountLabel" class="text-xs text-slate-500 font-semibold">0 referencias</span>
           </div>
           <div class="overflow-x-auto max-h-[240px] overflow-y-auto border border-slate-200 rounded-xl">
             <table class="w-full text-xs sm:text-sm border-collapse min-w-[820px]">
@@ -219,12 +219,12 @@
       </div>
     </section>
 
-    <!-- CINTA CONF_CORREOS (ANCHO COMPLETO PARA EVITAR PANTALLAS PEQUEÑAS) -->
+    <!-- CINTA CONF_CORREOS (SOLO APP/JSON, NO SE EXPORTA EN EXCEL) -->
     <section id="secCorreos" data-section="CORREOS" class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
       <div class="navy-header px-6 py-3.5 flex flex-wrap items-center justify-between gap-2">
         <div>
           <h2 class="font-bold text-sm sm:text-base tracking-wide uppercase">Cinta CONF_CORREOS · Directorio Amplio de Navieras</h2>
-          <p class="text-xs text-blue-200">Espacio completo para PARA, CC y Asunto Base sin recortes</p>
+          <p class="text-xs text-blue-200">Se guarda en el navegador y en el JSON Base; NO se incluye en el Excel de reporte</p>
         </div>
       </div>
       <div class="p-6 space-y-5">
@@ -326,11 +326,11 @@
         <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 lg:grid-cols-7 gap-4">
           <div>
             <label class="block text-xs font-bold uppercase text-slate-600 mb-1.5">Unidad *</label>
-            <input type="text" id="almUnidad" required placeholder="TTNU8079247" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-bold uppercase bg-white" />
+            <input type="text" id="almUnidad" required placeholder="HLBU9791416" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-bold uppercase bg-white" />
           </div>
           <div>
             <label class="block text-xs font-bold uppercase text-slate-600 mb-1.5">Referencia</label>
-            <input type="text" id="almReferencia" list="referenciasDatalist" placeholder="CMA2026148 / GEN_CARRIER" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-bold uppercase bg-white" />
+            <input type="text" id="almReferencia" list="referenciasDatalist" placeholder="CMA2026128 / GEN_CARRIER" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-bold uppercase bg-white" />
             <datalist id="referenciasDatalist"></datalist>
           </div>
           <div>
@@ -339,11 +339,11 @@
           </div>
           <div>
             <label class="block text-xs font-bold uppercase text-slate-600 mb-1.5">Posición *</label>
-            <input type="text" id="almUbicacion" required placeholder="1G80G.5" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm uppercase bg-white" />
+            <input type="text" id="almUbicacion" required placeholder="1D92F.1" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm uppercase bg-white" />
           </div>
           <div>
             <label class="block text-xs font-bold uppercase text-slate-600 mb-1.5">Fecha Reporte</label>
-            <input type="text" id="almFechaReporte" placeholder="25/12/2026 00:00" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white" />
+            <input type="text" id="almFechaReporte" placeholder="CONFISCADA / 20/11/2026" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white" />
           </div>
           <div>
             <label class="block text-xs font-bold uppercase text-slate-600 mb-1.5">Tráfico</label>
@@ -365,7 +365,7 @@
         <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-4 items-end">
           <div class="lg:col-span-2">
             <label class="block text-xs font-bold uppercase text-slate-600 mb-1.5">Novedad Técnica *</label>
-            <input type="text" id="almAlarma" required placeholder="UNIDAD SIN CABLE DESDE LA GUARDA" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white" />
+            <input type="text" id="almAlarma" required placeholder="SALTA BREAKER / FUERA DE RANGO" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white" />
           </div>
           <div>
             <label class="block text-xs font-bold uppercase text-slate-600 mb-1.5">PTI</label>
@@ -485,32 +485,35 @@
     (function () {
       "use strict";
 
-      const STORAGE_KEY = "CAMBIO_GUARDIA_REEFER_V5";
+      const STORAGE_KEY = "CAMBIO_GUARDIA_REEFER_V6";
 
       const DEFAULT_STATE = {
         header: {
-          fecha: "2026-12-13",
-          horario: "19:00 A 07:00",
+          fecha: "2026-11-20",
+          horario: "07:00 A 19:00",
           turnoSaliente: "DRAGONES",
           turnoEntrante: "TIBURONES",
           observaciones: ""
         },
         itinerario: [
-          { id: "it-1", referencia: "HLC2026121", nave: "CAUCEDO EXPRESS", viaje: "", linea: "HLC", etb: "" },
-          { id: "it-2", referencia: "CMA2026148", nave: "CMA CGM JACQUES JOSEPH", viaje: "WCC080S19", linea: "CMA", etb: "2027-01-11 17:00" },
-          { id: "it-3", referencia: "MAE2026152", nave: "SEALAND PHILADELPHIA", viaje: "653S", linea: "MAE", etb: "2027-01-10 18:00" },
-          { id: "it-4", referencia: "MAE2026153", nave: "LAUST MAERSK", viaje: "701E", linea: "MAE", etb: "2027-01-09 23:00" }
+          { id: "it-1", referencia: "CMA2026128", nave: "CMA CGM JACQUES JOSEPH", viaje: "WCC080S19", linea: "CMA", etb: "" },
+          { id: "it-2", referencia: "CMA2026130", nave: "CMA CGM CALLAO", viaje: "", linea: "CMA", etb: "" },
+          { id: "it-3", referencia: "MAE2026132", nave: "SEALAND PHILADELPHIA", viaje: "", linea: "MAE", etb: "" },
+          { id: "it-4", referencia: "MAE2026140", nave: "LAUST MAERSK", viaje: "", linea: "MAE", etb: "" }
         ],
         bloques: [
-          { id: "b-1", bloque: "1D", tecnicos: "LZZO - HERAS", reeferPatio: 322 },
-          { id: "b-2", bloque: "1E", tecnicos: "CAMPOVERDE - SALAZAR", reeferPatio: 349 },
-          { id: "b-3", bloque: "1F", tecnicos: "CLEMENTE - GUERRERO", reeferPatio: 336 },
-          { id: "b-4", bloque: "1G", tecnicos: "MORA", reeferPatio: 354 },
-          { id: "b-5", bloque: "1H", tecnicos: "PANTA", reeferPatio: 333 },
-          { id: "b-6", bloque: "1I", tecnicos: "RESTREPO - MORALES", reeferPatio: 320 }
+          { id: "b-1", bloque: "1D", tecnicos: "VIEJO", reeferPatio: 361 },
+          { id: "b-2", bloque: "1E", tecnicos: "CAICEDO", reeferPatio: 299 },
+          { id: "b-3", bloque: "1F", tecnicos: "VARGAS", reeferPatio: 304 },
+          { id: "b-4", bloque: "1G", tecnicos: "BUSTOS - FLORES", reeferPatio: 326 },
+          { id: "b-5", bloque: "1H", tecnicos: "NARANJO - CAYETANO", reeferPatio: 316 },
+          { id: "b-6", bloque: "1I", tecnicos: "SANCHEZ", reeferPatio: 245 },
+          { id: "b-7", bloque: "1V", tecnicos: "MEJIA", reeferPatio: 17 },
+          { id: "b-8", bloque: "DEPOT", tecnicos: "MEJIA", reeferPatio: 9 },
+          { id: "b-9", bloque: "CC", tecnicos: "MEJIA", reeferPatio: 1 }
         ],
         naves: [
-          { id: "n-1", nave: "CAUCEDO EXPRESS", tecnicos: "SANCHEZ, ALTAMIRANO", embarcadas: 424, descargadas: 69, pendienteEmbarque: 420, pendienteDescarga: 0, referencia: "HLC2026121" }
+          { id: "n-1", nave: "CMA CGM JACQUES JOSEPH", tecnicos: "SANCHEZ, ALTAMIRANO", embarcadas: 424, descargadas: 69, pendienteEmbarque: 420, pendienteDescarga: 0, referencia: "CMA2026128" }
         ],
         correos: [
           { id: "c-1", linea: "HLC", para: "Cristin.Figueira@hlag.com; Carla.Zurita@hlag.com", cc: "Planeamiento DP World Posorja; Reefers DP World Posorja", asuntoBase: "UNIDAD CON PROBLEMAS TÉCNICOS M/N" },
@@ -519,8 +522,10 @@
           { id: "c-4", linea: "NN", para: "reefer.nn@naviera.com", cc: "Planeamiento DP World Posorja; Reefers DP World Posorja", asuntoBase: "UNIDAD CON PROBLEMAS TÉCNICOS M/N" }
         ],
         alarmas: [
-          { id: "a-1", unidad: "TTNU8079247", referencia: "HLC2026121", ubicacion: "1G80G.5", fechaReporte: "25/12/2026 00:00", trafico: "EXPORT", alarma: "UNIDAD SIN CABLE DESDE LA GUARDA", pti: "PTI", observacion: "", linea: "HLC", ambito: "PATIO", reportada: "OK", estado: "WAITING", fijada: false },
-          { id: "a-2", unidad: "HLBU9791416", referencia: "GEN_CARRIER", ubicacion: "1D92F.1", fechaReporte: "CONFISCADA", trafico: "IMPORT", alarma: "SALTA BREAKER", pti: "PTI", observacion: "CONFISCADO", linea: "NN", ambito: "REGIMEN_ESPECIAL", reportada: "OK", estado: "WAITING", fijada: true }
+          { id: "a-1", unidad: "HLBU9791416", referencia: "GEN_CARRIER", ubicacion: "1D92F.1", fechaReporte: "CONFISCADA", trafico: "IMPORT", alarma: "SALTA BREAKER", pti: "PTI", observacion: "CONFISCADO", linea: "NN", ambito: "REGIMEN_ESPECIAL", reportada: "OK", estado: "WAITING", fijada: true },
+          { id: "a-2", unidad: "MNBU3820959", referencia: "GEN_CARRIER", ubicacion: "1D96G.2", fechaReporte: "RETIRO INMEDIATO", trafico: "IMPORT", alarma: "AF603", pti: "PTI", observacion: "RETIRO INMEDIATO", linea: "NN", ambito: "REGIMEN_ESPECIAL", reportada: "OK", estado: "WAITING", fijada: true },
+          { id: "a-3", unidad: "SUDU8182810", referencia: "MAE2026132", ubicacion: "1G84F.1 - DEPOT", fechaReporte: "2026-11-18 02:47", trafico: "EXPORT", alarma: "TRASVACIJE", pti: "PTI", observacion: "", linea: "MAE", ambito: "PATIO", reportada: "OK", estado: "WAITING", fijada: false },
+          { id: "a-4", unidad: "TCLU1355209", referencia: "CMA2026128", ubicacion: "BAY 50-05-06", fechaReporte: "2026-11-20 06:40", trafico: "EXPORT", alarma: "CABLE MISSING", pti: "PTI", observacion: "", linea: "CMA", ambito: "BORDO", reportada: "OK", estado: "UNIT OK", fijada: false }
         ]
       };
 
@@ -578,7 +583,6 @@
         const viaje = (cols[1] || "").toUpperCase();
         const lineaNav = (cols[4] || cols[2] || "").toUpperCase();
         const etb = cols[5] || cols[3] || "";
-
         const dashMatch = col0.match(/^([A-Z]{2,5}\d{5,8})\s*[-–—]\s*(.+)$/i);
         let referencia = "";
         let nave = "";
@@ -600,12 +604,6 @@
         if (clean === "GEN_VESSEL") return "GEN_VESSEL";
         const exact = state.itinerario.find((it) => normalizeRef(it.referencia) === clean);
         if (exact) return exact.nave;
-        const alt = clean.replace(/^MA(\d)/, "MAE$1");
-        const fuzzy = state.itinerario.find((it) => {
-          const itRef = normalizeRef(it.referencia);
-          return itRef === alt || itRef.includes(clean) || clean.includes(itRef);
-        });
-        if (fuzzy) return fuzzy.nave;
         const opNave = state.naves.find((n) => normalizeRef(n.referencia) === clean);
         return opNave ? opNave.nave : "";
       }
@@ -629,10 +627,10 @@
       }
 
       function renderRibbonBadges() {
-        const f = state.header.fecha || "2026-12-13";
+        const f = state.header.fecha || "2026-11-20";
         const p = f.split("-");
         const fFmt = p.length === 3 ? `${p[2]}/${p[1]}/${p[0]}` : f;
-        document.getElementById("ribbonFechaBadge").textContent = `${fFmt} · ${state.header.horario || "19:00 A 07:00"}`;
+        document.getElementById("ribbonFechaBadge").textContent = `${fFmt} · ${state.header.horario || "07:00 A 19:00"}`;
         document.getElementById("ribbonTurnoBadge").textContent = `${state.header.turnoSaliente || "SALIENTE"} → ${state.header.turnoEntrante || "ENTRANTE"}`;
 
         const chips = document.getElementById("cintaCorreosChips");
@@ -757,54 +755,54 @@
         const textFilter = (document.getElementById("filtroAlarmaTexto").value || "").trim().toLowerCase();
         tbody.innerHTML = "";
 
-        const visible = state.alarmas.filter((a) => {
-          const naveRes = resolveNaveByReferencia(a.referencia);
-          if (ambitoFilter !== "ALL" && a.ambito !== ambitoFilter) return false;
-          if (estadoFilter !== "ALL" && a.estado !== estadoFilter) return false;
-          if (textFilter) {
-            const hay = `${a.unidad} ${a.referencia} ${naveRes} ${a.ubicacion} ${a.alarma} ${a.observacion} ${a.linea}`.toLowerCase();
-            if (!hay.includes(textFilter)) return false;
-          }
-          return true;
-        });
-
-        visible.forEach((a) => {
-          const realIdx = state.alarmas.findIndex((x) => x.id === a.id);
-          const naveRes = resolveNaveByReferencia(a.referencia) || "NO ENCONTRADA";
-          const tr = document.createElement("tr");
-          tr.className = a.ambito === "REGIMEN_ESPECIAL" ? "bg-rose-100/75" : a.estado === "UNIT OK" ? "bg-sky-100/70" : "bg-white";
-          tr.innerHTML = `
-            <td class="p-2 border border-slate-200 text-center whitespace-nowrap">
-              <button type="button" data-move-up="${a.id}" ${realIdx === 0 ? "disabled" : ""} class="px-1.5 py-0.5 rounded bg-slate-200 text-xs font-bold cursor-pointer">↑</button>
-              <button type="button" data-move-down="${a.id}" ${realIdx === state.alarmas.length - 1 ? "disabled" : ""} class="px-1.5 py-0.5 rounded bg-slate-200 text-xs font-bold cursor-pointer">↓</button>
-              <button type="button" data-toggle-fijar="${a.id}" class="px-1.5 py-0.5 rounded text-xs font-bold cursor-pointer ${a.fijada ? "bg-amber-400" : "bg-slate-100"}">${a.fijada ? "🔒" : "🔓"}</button>
-            </td>
-            <td class="p-2 border border-slate-200 font-extrabold whitespace-nowrap">${escapeHtml(a.unidad)}</td>
-            <td class="p-2 border border-slate-200 font-bold whitespace-nowrap">${escapeHtml(a.referencia)}</td>
-            <td class="p-2 border border-slate-200 font-extrabold text-blue-950 bg-sky-50/70 whitespace-nowrap">${escapeHtml(naveRes)}</td>
-            <td class="p-2 border border-slate-200 font-semibold whitespace-nowrap">${escapeHtml(a.ubicacion)}</td>
-            <td class="p-2 border border-slate-200 whitespace-nowrap">${escapeHtml(a.fechaReporte)}</td>
-            <td class="p-2 border border-slate-200 text-center font-bold text-blue-900">${escapeHtml(a.trafico)}</td>
-            <td class="p-2 border border-slate-200 font-semibold">${escapeHtml(a.alarma)}</td>
-            <td class="p-2 border border-slate-200 text-center font-bold">${escapeHtml(a.pti || "PTI")}</td>
-            <td class="p-2 border border-slate-200 text-center font-extrabold">${escapeHtml(a.linea)}</td>
-            <td class="p-2 border border-slate-200 text-center"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-200">${escapeHtml(a.ambito)}</span></td>
-            <td class="p-2 border border-slate-200 text-center"><button type="button" data-toggle-reportada="${a.id}" class="px-2 py-0.5 rounded-md text-[11px] font-extrabold bg-emerald-100 text-emerald-800 cursor-pointer">${escapeHtml(a.reportada)}</button></td>
-            <td class="p-2 border border-slate-200 text-center"><button type="button" data-toggle-estado="${a.id}" class="px-2.5 py-1 rounded-lg text-[11px] font-extrabold text-white cursor-pointer ${a.estado === "UNIT OK" ? "bg-sky-500" : "bg-emerald-600"}">${escapeHtml(a.estado)}</button></td>
-            <td class="p-2 border border-slate-200 text-center whitespace-nowrap">
-              <button type="button" data-send-mail="${a.id}" class="bg-[#003366] text-white font-bold text-[11px] px-2.5 py-1 rounded-lg cursor-pointer">ENVIAR CORREO</button>
-              <button type="button" data-edit-alarma="${a.id}" class="bg-slate-200 text-slate-800 font-bold text-[11px] px-2 py-1 rounded-lg cursor-pointer">✎</button>
-              <button type="button" data-del-alarma="${a.id}" class="bg-rose-100 text-rose-700 font-bold text-[11px] px-2 py-1 rounded-lg cursor-pointer">✕</button>
-            </td>
-          `;
-          tbody.appendChild(tr);
-        });
+        state.alarmas
+          .filter((a) => {
+            const naveRes = resolveNaveByReferencia(a.referencia);
+            if (ambitoFilter !== "ALL" && a.ambito !== ambitoFilter) return false;
+            if (estadoFilter !== "ALL" && a.estado !== estadoFilter) return false;
+            if (textFilter) {
+              const hay = `${a.unidad} ${a.referencia} ${naveRes} ${a.ubicacion} ${a.alarma} ${a.observacion} ${a.linea}`.toLowerCase();
+              if (!hay.includes(textFilter)) return false;
+            }
+            return true;
+          })
+          .forEach((a) => {
+            const realIdx = state.alarmas.findIndex((x) => x.id === a.id);
+            const naveRes = resolveNaveByReferencia(a.referencia) || "NO ENCONTRADA";
+            const tr = document.createElement("tr");
+            tr.className = a.ambito === "REGIMEN_ESPECIAL" ? "bg-rose-100/75" : a.estado === "UNIT OK" ? "bg-sky-100/70" : "bg-white";
+            tr.innerHTML = `
+              <td class="p-2 border border-slate-200 text-center whitespace-nowrap">
+                <button type="button" data-move-up="${a.id}" ${realIdx === 0 ? "disabled" : ""} class="px-1.5 py-0.5 rounded bg-slate-200 text-xs font-bold cursor-pointer">↑</button>
+                <button type="button" data-move-down="${a.id}" ${realIdx === state.alarmas.length - 1 ? "disabled" : ""} class="px-1.5 py-0.5 rounded bg-slate-200 text-xs font-bold cursor-pointer">↓</button>
+                <button type="button" data-toggle-fijar="${a.id}" class="px-1.5 py-0.5 rounded text-xs font-bold cursor-pointer ${a.fijada ? "bg-amber-400" : "bg-slate-100"}">${a.fijada ? "🔒" : "🔓"}</button>
+              </td>
+              <td class="p-2 border border-slate-200 font-extrabold whitespace-nowrap">${escapeHtml(a.unidad)}</td>
+              <td class="p-2 border border-slate-200 font-bold whitespace-nowrap">${escapeHtml(a.referencia)}</td>
+              <td class="p-2 border border-slate-200 font-extrabold text-blue-950 bg-sky-50/70 whitespace-nowrap">${escapeHtml(naveRes)}</td>
+              <td class="p-2 border border-slate-200 font-semibold whitespace-nowrap">${escapeHtml(a.ubicacion)}</td>
+              <td class="p-2 border border-slate-200 whitespace-nowrap">${escapeHtml(a.fechaReporte)}</td>
+              <td class="p-2 border border-slate-200 text-center font-bold text-blue-900">${escapeHtml(a.trafico)}</td>
+              <td class="p-2 border border-slate-200 font-semibold">${escapeHtml(a.alarma)}</td>
+              <td class="p-2 border border-slate-200 text-center font-bold">${escapeHtml(a.pti || "PTI")}</td>
+              <td class="p-2 border border-slate-200 text-center font-extrabold">${escapeHtml(a.linea)}</td>
+              <td class="p-2 border border-slate-200 text-center"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-200">${escapeHtml(a.ambito)}</span></td>
+              <td class="p-2 border border-slate-200 text-center"><button type="button" data-toggle-reportada="${a.id}" class="px-2 py-0.5 rounded-md text-[11px] font-extrabold bg-emerald-100 text-emerald-800 cursor-pointer">${escapeHtml(a.reportada)}</button></td>
+              <td class="p-2 border border-slate-200 text-center"><button type="button" data-toggle-estado="${a.id}" class="px-2.5 py-1 rounded-lg text-[11px] font-extrabold text-white cursor-pointer ${a.estado === "UNIT OK" ? "bg-sky-500" : "bg-emerald-600"}">${escapeHtml(a.estado)}</button></td>
+              <td class="p-2 border border-slate-200 text-center whitespace-nowrap">
+                <button type="button" data-send-mail="${a.id}" class="bg-[#003366] text-white font-bold text-[11px] px-2.5 py-1 rounded-lg cursor-pointer">ENVIAR CORREO</button>
+                <button type="button" data-edit-alarma="${a.id}" class="bg-slate-200 text-slate-800 font-bold text-[11px] px-2 py-1 rounded-lg cursor-pointer">✎</button>
+                <button type="button" data-del-alarma="${a.id}" class="bg-rose-100 text-rose-700 font-bold text-[11px] px-2 py-1 rounded-lg cursor-pointer">✕</button>
+              </td>
+            `;
+            tbody.appendChild(tr);
+          });
         updateKpis();
       }
 
       function renderAll() {
-        document.getElementById("shiftFecha").value = state.header.fecha || "2026-12-13";
-        document.getElementById("shiftHorario").value = state.header.horario || "19:00 A 07:00";
+        document.getElementById("shiftFecha").value = state.header.fecha || "2026-11-20";
+        document.getElementById("shiftHorario").value = state.header.horario || "07:00 A 19:00";
         document.getElementById("turnoSaliente").value = state.header.turnoSaliente || "";
         document.getElementById("turnoEntrante").value = state.header.turnoEntrante || "";
         document.getElementById("shiftObservaciones").value = state.header.observaciones || "";
@@ -1112,55 +1110,155 @@
         showToast("Reporte copiado.", "success");
       });
 
-      // EXPORTAR .XLSX EN UNA SOLA HOJA (CAMBIO_GUARDIA)
+      // EXPORTAR .XLSX EN UNA SOLA HOJA (Hoja1) - SIN CONF_CORREOS
       document.getElementById("btnExportarExcel").addEventListener("click", async () => {
         const wb = new ExcelJS.Workbook();
-        const ws = wb.addWorksheet("CAMBIO_GUARDIA");
+        const ws = wb.addWorksheet("Hoja1");
+
         const navyFill = { type: "pattern", pattern: "solid", fgColor: { argb: "FF002060" } };
-        const subFill = { type: "pattern", pattern: "solid", fgColor: { argb: "FF17365D" } };
-        const thinBorder = { top: { style: "thin", color: { argb: "FF808080" } }, left: { style: "thin", color: { argb: "FF808080" } }, bottom: { style: "thin", color: { argb: "FF808080" } }, right: { style: "thin", color: { argb: "FF808080" } } };
+        const redFill  = { type: "pattern", pattern: "solid", fgColor: { argb: "FFFF0000" } };
+        const ambFill  = { type: "pattern", pattern: "solid", fgColor: { argb: "FFFFC000" } };
+        const okFill   = { type: "pattern", pattern: "solid", fgColor: { argb: "FF00B0F0" } };
+        const thin = { style: "thin", color: { argb: "FF808080" } };
+        const borderAll = { top: thin, left: thin, bottom: thin, right: thin };
 
-        function addBanner(title) {
-          const r = ws.addRow([title]);
-          ws.mergeCells(r.number, 1, r.number, 12);
-          r.eachCell((c) => { c.fill = navyFill; c.font = { bold: true, color: { argb: "FFFFFFFF" }, size: 11 }; c.border = thinBorder; });
+        ws.getCell("C4").value = "OPERACIONES REEFER";
+        ws.getCell("C4").fill = navyFill;
+        ws.getCell("C4").font = { bold: true, color: { argb: "FFFFFFFF" }, size: 11 };
+
+        ws.getCell("C6").value = "FECHA";
+        ws.getCell("E6").value = state.header.fecha || "";
+        ws.getCell("C7").value = "TURNO SALIENTE";
+        ws.getCell("E7").value = state.header.turnoSaliente || "";
+        ws.getCell("C8").value = "TURNO ENTRANTE";
+        ws.getCell("E8").value = state.header.turnoEntrante || "";
+
+        ws.getCell("A10").value = "   REPORTE DE CAMBIO DE TURNO";
+        ws.mergeCells("A10:H10");
+        ws.getCell("A10").fill = navyFill;
+        ws.getCell("A10").font = { bold: true, color: { argb: "FFFFFFFF" }, size: 11 };
+
+        ws.getCell("A12").value = "FECHA";
+        ws.getCell("C12").value = { formula: "E6" };
+        ws.getCell("E12").value = "OBSERACIONES";
+        ws.getCell("F12").value = state.header.observaciones || "";
+        ws.getCell("A13").value = "HORA";
+        ws.getCell("C13").value = state.header.horario || "07:00 A 19:00";
+        ["A12", "E12", "A13"].forEach((ref) => {
+          ws.getCell(ref).fill = navyFill;
+          ws.getCell(ref).font = { bold: true, color: { argb: "FFFFFFFF" }, size: 10 };
+        });
+
+        const rHdrB = ws.getRow(14);
+        [[1, "BLOQUES"], [2, "TECNICOS"], [4, "REEFER EN PATIO"]].forEach(([col, txt]) => {
+          const c = rHdrB.getCell(col);
+          c.value = txt;
+          c.fill = navyFill;
+          c.font = { bold: true, color: { argb: "FFFFFFFF" }, size: 10 };
+          c.border = borderAll;
+        });
+
+        let rowB = 16;
+        const startB = rowB;
+        state.bloques.forEach((b) => {
+          ws.getCell(rowB, 1).value = b.bloque;
+          ws.getCell(rowB, 2).value = b.tecnicos;
+          ws.getCell(rowB, 4).value = Number(b.reeferPatio) || 0;
+          [1, 2, 4].forEach((col) => { ws.getCell(rowB, col).border = borderAll; });
+          rowB++;
+        });
+        const endB = Math.max(startB, rowB - 1);
+        ws.getCell(rowB, 1).value = "TOTAL UNID.";
+        ws.getCell(rowB, 1).font = { bold: true };
+        ws.getCell(rowB, 4).value = { formula: `SUM(D${startB}:D${endB})` };
+        ws.getCell(rowB, 4).font = { bold: true };
+        [1, 2, 4].forEach((col) => { ws.getCell(rowB, col).border = borderAll; });
+
+        ws.getCell("K40").value = "BLOQUE";
+        ws.getCell("L40").value = "T. REEFER";
+        ["K40", "L40"].forEach((ref) => {
+          ws.getCell(ref).fill = navyFill;
+          ws.getCell(ref).font = { bold: true, color: { argb: "FFFFFFFF" }, size: 10 };
+          ws.getCell(ref).border = borderAll;
+        });
+        ["1R", "2R", "3R", "4R", "5R", "6R", "C.C/1.Y/Z.S/AD", "NAVE"].forEach((lbl, idx) => {
+          const r = 41 + idx;
+          ws.getCell(r, 11).value = lbl;
+          ws.getCell(r, 11).border = borderAll;
+          ws.getCell(r, 12).border = borderAll;
+        });
+
+        const rNavHdr = rowB + 3;
+        [[1, "NAVE"], [3, "TECNICOS"], [4, "EMBARCADAS"], [5, "DESCARGADAS"], [6, "PENDIENTE"], [8, "REFERENCIA"]].forEach(([col, txt]) => {
+          const c = ws.getCell(rNavHdr, col);
+          c.value = txt;
+          c.fill = navyFill;
+          c.font = { bold: true, color: { argb: "FFFFFFFF" }, size: 10 };
+          c.border = borderAll;
+        });
+        ws.getCell(rNavHdr + 1, 6).value = "EMBARQUE";
+        ws.getCell(rNavHdr + 1, 7).value = "DESCARGA";
+        [6, 7].forEach((col) => { ws.getCell(rNavHdr + 1, col).font = { bold: true }; ws.getCell(rNavHdr + 1, col).border = borderAll; });
+
+        let rNav = rNavHdr + 2;
+        state.naves.forEach((n) => {
+          ws.getCell(rNav, 1).value = n.nave;
+          ws.getCell(rNav, 3).value = n.tecnicos;
+          ws.getCell(rNav, 4).value = Number(n.embarcadas) || 0;
+          ws.getCell(rNav, 5).value = Number(n.descargadas) || 0;
+          ws.getCell(rNav, 6).value = Number(n.pendienteEmbarque) || 0;
+          ws.getCell(rNav, 7).value = Number(n.pendienteDescarga) || 0;
+          ws.getCell(rNav, 8).value = n.referencia;
+          [1, 3, 4, 5, 6, 7, 8].forEach((col) => { ws.getCell(rNav, col).border = borderAll; });
+          rNav++;
+        });
+
+        function writeAlarmBlock(title, items, startRow) {
+          ws.getCell(startRow, 1).value = title;
+          ws.mergeCells(startRow, 1, startRow, 13);
+          ws.getCell(startRow, 1).fill = navyFill;
+          ws.getCell(startRow, 1).font = { bold: true, color: { argb: "FFFFFFFF" }, size: 11 };
+
+          const hdrRow = startRow + 2;
+          const mapHdr = { 1: "UNIDAD", 3: "REFERENCIA", 4: "UBICACIÓN", 5: "FECHA DE REPORTE", 7: "ALARMA", 9: "LINEA", 11: "REPORTADA", 13: "ESTADO" };
+          Object.entries(mapHdr).forEach(([col, txt]) => {
+            const c = ws.getCell(hdrRow, Number(col));
+            c.value = txt;
+            c.fill = navyFill;
+            c.font = { bold: true, color: { argb: "FFFFFFFF" }, size: 10 };
+            c.border = borderAll;
+          });
+
+          let cur = hdrRow + 1;
+          items.forEach((a) => {
+            ws.getCell(cur, 1).value = a.unidad;
+            ws.getCell(cur, 3).value = a.referencia;
+            ws.getCell(cur, 4).value = a.ubicacion;
+            ws.getCell(cur, 5).value = a.fechaReporte;
+            ws.getCell(cur, 7).value = a.alarma;
+            ws.getCell(cur, 9).value = a.linea;
+            ws.getCell(cur, 11).value = a.reportada || "OK";
+            ws.getCell(cur, 13).value = a.estado === "WAITING" ? "A LA ESPERA" : (a.estado || "WAITING");
+
+            if (/CONFISC/i.test(a.fechaReporte || a.observacion || "")) ws.getCell(cur, 5).fill = redFill;
+            if (/RETIRO/i.test(a.fechaReporte || a.observacion || "")) ws.getCell(cur, 5).fill = ambFill;
+            if (a.estado === "UNIT OK") ws.getCell(cur, 13).fill = okFill;
+            if (/TRASV/i.test(a.estado || "")) ws.getCell(cur, 13).fill = redFill;
+
+            [1, 3, 4, 5, 7, 9, 11, 13].forEach((col) => { ws.getCell(cur, col).border = borderAll; });
+            cur++;
+          });
+          return cur + 2;
         }
-        function addTableHeader(cols) {
-          const r = ws.addRow(cols);
-          r.eachCell((c) => { c.fill = subFill; c.font = { bold: true, color: { argb: "FFFFFFFF" }, size: 10 }; c.alignment = { horizontal: "center", vertical: "middle" }; c.border = thinBorder; });
-        }
 
-        addBanner("DATOS DEL CAMBIO DE GUARDIA");
-        ws.addRow(["FECHA", state.header.fecha, "HORARIO", state.header.horario, "SALIENTE", state.header.turnoSaliente, "ENTRANTE", state.header.turnoEntrante, "OBS", state.header.observaciones]);
-
-        ws.addRow([]);
-        addBanner("BLOQUES Y REEFER EN PATIO");
-        addTableHeader(["BLOQUE", "TECNICOS", "REEFER EN PATIO"]);
-        state.bloques.forEach((b) => ws.addRow([b.bloque, b.tecnicos, Number(b.reeferPatio) || 0]));
-
-        ws.addRow([]);
-        addBanner("OPERACION DE NAVES");
-        addTableHeader(["NAVE", "TECNICOS", "EMBARCADAS", "DESCARGADAS", "PEND. EMB.", "PEND. DESC.", "REFERENCIA"]);
-        state.naves.forEach((n) => ws.addRow([n.nave, n.tecnicos, Number(n.embarcadas) || 0, Number(n.descargadas) || 0, Number(n.pendienteEmbarque) || 0, Number(n.pendienteDescarga) || 0, n.referencia]));
-
-        ws.addRow([]);
-        addBanner("ITINERARIO NAVES (DP WORLD)");
-        addTableHeader(["REFERENCIA", "NAVE", "VIAJE", "LINEA", "ETB"]);
-        state.itinerario.forEach((it) => ws.addRow([it.referencia, it.nave, it.viaje, it.linea, it.etb]));
-
-        ws.addRow([]);
-        addBanner("CONF_CORREOS");
-        addTableHeader(["LINEA", "PARA", "CC", "ASUNTO BASE"]);
-        state.correos.forEach((c) => ws.addRow([c.linea, c.para, c.cc, c.asuntoBase]));
-
-        ws.addRow([]);
-        addBanner("REGISTRO Y CONTROL DE ALARMAS");
-        addTableHeader(["UNIDAD", "REFERENCIA", "NAVE_RESUELTA", "POSICION", "FECHA_REPORTE", "TRAFICO", "NOVEDAD", "PTI", "LINEA", "AMBITO", "REPORTADA", "ESTADO"]);
-        state.alarmas.forEach((a) => ws.addRow([a.unidad, a.referencia, resolveNaveByReferencia(a.referencia), a.ubicacion, a.fechaReporte, a.trafico, a.alarma, a.pti, a.linea, a.ambito, a.reportada, a.estado]));
+        const patioItems = state.alarmas.filter((a) => a.ambito !== "BORDO");
+        const bordoItems = state.alarmas.filter((a) => a.ambito === "BORDO");
+        const nextRow = writeAlarmBlock("**ALARMAS**", patioItems, rNav + 2);
+        writeAlarmBlock("**ALARMAS A BORDO**", bordoItems, nextRow);
 
         ws.columns = [
-          { width: 18 }, { width: 28 }, { width: 28 }, { width: 18 }, { width: 20 }, { width: 14 },
-          { width: 34 }, { width: 12 }, { width: 12 }, { width: 18 }, { width: 14 }, { width: 14 }
+          { width: 18 }, { width: 18 }, { width: 20 }, { width: 20 }, { width: 22 }, { width: 12 },
+          { width: 28 }, { width: 14 }, { width: 12 }, { width: 10 }, { width: 13 }, { width: 13 }, { width: 16 }
         ];
 
         const buf = await wb.xlsx.writeBuffer();
@@ -1168,10 +1266,10 @@
         const url = URL.createObjectURL(blob);
         const a = document.createElement("a");
         a.href = url;
-        a.download = `CAMBIO GUARDIA ${state.header.turnoSaliente || "GRUPO"} ${state.header.fecha || "REPORTE"}.xlsx`;
+        a.download = `CAMBIO DE GUARDIA ${state.header.turnoSaliente || "GRUPO"} ${state.header.fecha || "REPORTE"}.xlsx`;
         a.click();
         URL.revokeObjectURL(url);
-        showToast("Excel exportado en UNA SOLA HOJA (CAMBIO_GUARDIA).", "success");
+        showToast("Excel exportado en Hoja1 sin CONF_CORREOS.", "success");
       });
 
       document.getElementById("btnExportarJson").addEventListener("click", () => {
@@ -1190,7 +1288,7 @@
           try {
             const p = JSON.parse(ev.target.result);
             state = { ...cloneDefault(), ...p, header: { ...DEFAULT_STATE.header, ...(p.header || {}) } };
-            saveState(); renderAll(); showToast("JSON cargado.", "success");
+            saveState(); renderAll(); showToast("JSON base cargado.", "success");
           } catch { showToast("JSON inválido.", "error"); }
         };
         r.readAsText(f); e.target.value = "";
