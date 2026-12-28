@@ -21,6 +21,12 @@
       background-color: #17365D;
       color: #ffffff;
     }
+    .ribbon-btn.active {
+      background-color: #ffffff;
+      color: #002060;
+      font-weight: 800;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.14);
+    }
     ::-webkit-scrollbar {
       width: 8px;
       height: 8px;
@@ -53,7 +59,7 @@
             Operaciones Reefer · Cambio de Guardia
           </h1>
           <p class="text-xs text-blue-200">
-            Control de Patio, Naves, Régimen Especial, Correos por Línea y Exportación Excel
+            Cintas Operativas · Correos por Línea · Exportación Multi-Hoja (.XLSX)
           </p>
         </div>
       </div>
@@ -104,6 +110,60 @@
         </button>
       </div>
     </div>
+
+    <!-- CINTA 1: TURNO Y SECCIONES DIFERENCIADAS -->
+    <div class="bg-[#001642] border-t border-blue-400/20">
+      <div class="max-w-[1600px] mx-auto px-4 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-1.5" role="tablist" aria-label="Cintas de navegación">
+          <button type="button" data-ribbon-tab="ALL" class="ribbon-btn active text-xs px-3 py-1.5 rounded-lg transition cursor-pointer">
+            Todo el Turno
+          </button>
+          <button type="button" data-ribbon-tab="TURNO" class="ribbon-btn text-xs px-3 py-1.5 rounded-lg text-blue-100 hover:bg-white/10 transition cursor-pointer">
+            Datos del Cambio de Guardia
+          </button>
+          <button type="button" data-ribbon-tab="NAVES" class="ribbon-btn text-xs px-3 py-1.5 rounded-lg text-blue-100 hover:bg-white/10 transition cursor-pointer">
+            Operación de Naves / Buques
+          </button>
+          <button type="button" data-ribbon-tab="BLOQUES" class="ribbon-btn text-xs px-3 py-1.5 rounded-lg text-blue-100 hover:bg-white/10 transition cursor-pointer">
+            Bloques, Técnicos y Reefer en Patio
+          </button>
+          <button type="button" data-ribbon-tab="CORREOS" class="ribbon-btn text-xs px-3 py-1.5 rounded-lg text-blue-100 hover:bg-white/10 transition cursor-pointer">
+            Directorio de Correos (CONF_CORREOS)
+          </button>
+          <button type="button" data-ribbon-tab="ALARMAS" class="ribbon-btn text-xs px-3 py-1.5 rounded-lg text-blue-100 hover:bg-white/10 transition cursor-pointer">
+            Registro y Control de Alarmas
+          </button>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2 text-xs font-bold">
+          <span class="px-2.5 py-1 rounded-lg bg-sky-500/20 border border-sky-300/30 text-sky-200" id="ribbonFechaBadge">
+            13/12/2026 · 19:00 A 07:00
+          </span>
+          <span class="px-2.5 py-1 rounded-lg bg-amber-400/20 border border-amber-300/30 text-amber-200" id="ribbonTurnoBadge">
+            DRAGONES → TIBURONES
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <!-- CINTA 2: CORREOS ASIGNADOS / ACCESO RÁPIDO -->
+    <div class="bg-slate-900/95 border-t border-slate-700/80">
+      <div class="max-w-[1600px] mx-auto px-4 sm:px-6 py-2 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2 flex-wrap">
+          <span class="text-[11px] font-extrabold uppercase tracking-wider text-amber-300">
+            ✉ Correos Asignados:
+          </span>
+          <div id="cintaCorreosChips" class="flex flex-wrap items-center gap-1.5"></div>
+        </div>
+        <button
+          type="button"
+          id="btnIrConfigCorreo"
+          class="text-[11px] font-bold px-3 py-1 rounded-lg bg-sky-500 hover:bg-sky-400 text-slate-950 transition cursor-pointer"
+        >
+          + Agregar / Editar Correo
+        </button>
+      </div>
+    </div>
   </header>
 
   <!-- Toast / Alert Banner -->
@@ -113,7 +173,7 @@
     <!-- SECTION 1: SHIFT HEADER & VESSEL OPERATIONS -->
     <section class="grid grid-cols-1 xl:grid-cols-12 gap-6">
       <!-- Shift Header Card -->
-      <div class="xl:col-span-5 bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden flex flex-col">
+      <div id="secTurno" data-section="TURNO" class="xl:col-span-5 bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden flex flex-col">
         <div class="navy-header px-5 py-3 flex items-center justify-between">
           <h2 class="font-bold text-sm sm:text-base tracking-wide uppercase">Datos del Cambio de Guardia</h2>
           <span class="text-xs bg-white/15 px-2.5 py-1 rounded-full font-semibold">Autoguardado Activo</span>
@@ -159,6 +219,16 @@
               class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-semibold uppercase focus:outline-none focus:ring-2 focus:ring-blue-600"
             />
           </div>
+
+          <div class="sm:col-span-2">
+            <label for="shiftObservaciones" class="block text-xs font-bold uppercase text-slate-600 mb-1">Observaciones del Turno</label>
+            <input
+              type="text"
+              id="shiftObservaciones"
+              placeholder="Novedades generales, cortes de energía, reefer críticos..."
+              class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-blue-600"
+            />
+          </div>
         </div>
 
         <div class="bg-slate-50 border-t border-slate-200 px-5 py-3 flex flex-wrap items-center justify-between gap-2 text-xs">
@@ -174,7 +244,7 @@
       </div>
 
       <!-- Vessel Operations Card -->
-      <div class="xl:col-span-7 bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden flex flex-col">
+      <div id="secNaves" data-section="NAVES" class="xl:col-span-7 bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden flex flex-col">
         <div class="navy-header px-5 py-3 flex items-center justify-between gap-2">
           <h2 class="font-bold text-sm sm:text-base tracking-wide uppercase">Operación de Naves / Buques</h2>
           <button
@@ -209,7 +279,7 @@
     <!-- SECTION 2: YARD BLOCKS & SHIPPING LINE EMAIL DIRECTORY -->
     <section class="grid grid-cols-1 lg:grid-cols-12 gap-6">
       <!-- Yard Blocks Table -->
-      <div class="lg:col-span-7 bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+      <div id="secBloques" data-section="BLOQUES" class="lg:col-span-7 bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
         <div class="navy-header px-5 py-3 flex flex-wrap items-center justify-between gap-2">
           <h2 class="font-bold text-sm sm:text-base tracking-wide uppercase">Bloques, Técnicos y Reefer en Patio</h2>
           <div class="flex items-center gap-2">
@@ -253,7 +323,7 @@
       </div>
 
       <!-- Shipping Line Email Directory (CONF_CORREOS) -->
-      <div class="lg:col-span-5 bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden flex flex-col">
+      <div id="secCorreos" data-section="CORREOS" class="lg:col-span-5 bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden flex flex-col">
         <div class="navy-header px-5 py-3 flex items-center justify-between gap-2">
           <div>
             <h2 class="font-bold text-sm sm:text-base tracking-wide uppercase">Directorio de Correos (CONF_CORREOS)</h2>
@@ -343,7 +413,7 @@
     </section>
 
     <!-- SECTION 3: ALARM ENTRY & MANAGEMENT -->
-    <section class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+    <section id="secAlarmas" data-section="ALARMAS" class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
       <div class="navy-header px-5 py-3.5 flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 class="font-bold text-sm sm:text-base tracking-wide uppercase">
@@ -388,52 +458,23 @@
         <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-3">
           <div>
             <label class="block text-[11px] font-bold uppercase text-slate-600 mb-1">Unidad *</label>
-            <input
-              type="text"
-              id="almUnidad"
-              required
-              placeholder="Ej. MNBU3376211"
-              class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm font-bold uppercase bg-white"
-            />
+            <input type="text" id="almUnidad" required placeholder="Ej. MNBU3376211" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm font-bold uppercase bg-white" />
           </div>
-
           <div>
             <label class="block text-[11px] font-bold uppercase text-slate-600 mb-1">Referencia / Nave</label>
-            <input
-              type="text"
-              id="almReferencia"
-              placeholder="MAE2026142 / POLAR ECUADOR"
-              class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm bg-white"
-            />
+            <input type="text" id="almReferencia" placeholder="MAE2026142 / POLAR ECUADOR" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm bg-white" />
           </div>
-
           <div>
             <label class="block text-[11px] font-bold uppercase text-slate-600 mb-1">Ubicación *</label>
-            <input
-              type="text"
-              id="almUbicacion"
-              required
-              placeholder="1D92F.1 o BAY 50-09-74"
-              class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm uppercase bg-white"
-            />
+            <input type="text" id="almUbicacion" required placeholder="1D92F.1 o BAY 50-09-74" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm uppercase bg-white" />
           </div>
-
           <div>
             <label class="block text-[11px] font-bold uppercase text-slate-600 mb-1">Fecha de Reporte</label>
-            <input
-              type="text"
-              id="almFechaReporte"
-              placeholder="13/12/2026 22:30"
-              class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm bg-white"
-            />
+            <input type="text" id="almFechaReporte" placeholder="13/12/2026 22:30" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm bg-white" />
           </div>
-
           <div>
             <label class="block text-[11px] font-bold uppercase text-slate-600 mb-1">Tráfico</label>
-            <select
-              id="almTrafico"
-              class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm font-semibold bg-white"
-            >
+            <select id="almTrafico" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm font-semibold bg-white">
               <option value="IMPORT">IMPORT</option>
               <option value="EXPO">EXPO</option>
               <option value="TRANSITO">TRANSITO</option>
@@ -441,17 +482,9 @@
               <option value="TRASVASIJE">TRASVASIJE</option>
             </select>
           </div>
-
           <div>
             <label class="block text-[11px] font-bold uppercase text-slate-600 mb-1">Línea *</label>
-            <input
-              type="text"
-              id="almLinea"
-              list="lineasDatalist"
-              required
-              placeholder="MAE, CMA, NN, CHQ..."
-              class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm font-bold uppercase bg-white"
-            />
+            <input type="text" id="almLinea" list="lineasDatalist" required placeholder="MAE, CMA, NN, CHQ..." class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm font-bold uppercase bg-white" />
             <datalist id="lineasDatalist"></datalist>
           </div>
         </div>
@@ -459,26 +492,12 @@
         <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-3 items-end">
           <div class="lg:col-span-2">
             <label class="block text-[11px] font-bold uppercase text-slate-600 mb-1">Alarma / Novedad Técnica *</label>
-            <input
-              type="text"
-              id="almAlarma"
-              required
-              placeholder="Ej. FUERA DE RANGO, SALTA BREAKER, AF623..."
-              class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm bg-white"
-            />
+            <input type="text" id="almAlarma" required placeholder="Ej. FUERA DE RANGO, SALTA BREAKER, AF623..." class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm bg-white" />
           </div>
 
           <div class="lg:col-span-2 relative">
-            <label class="block text-[11px] font-bold uppercase text-slate-600 mb-1">
-              Observación / Régimen Especial (Predictivo)
-            </label>
-            <input
-              type="text"
-              id="almObservacion"
-              list="observacionesDatalist"
-              placeholder="Escribe CONFISCADO, RETIRO INMEDIATO, TRASVASIJE..."
-              class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm font-semibold bg-white"
-            />
+            <label class="block text-[11px] font-bold uppercase text-slate-600 mb-1">Observación / Régimen Especial (Predictivo)</label>
+            <input type="text" id="almObservacion" list="observacionesDatalist" placeholder="Escribe CONFISCADO, RETIRO INMEDIATO, TRASVASIJE..." class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm font-semibold bg-white" />
             <datalist id="observacionesDatalist">
               <option value="CONFISCADO"></option>
               <option value="RETIRO INMEDIATO"></option>
@@ -496,10 +515,7 @@
 
           <div>
             <label class="block text-[11px] font-bold uppercase text-slate-600 mb-1">Ámbito / Ubicación</label>
-            <select
-              id="almAmbito"
-              class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm font-semibold bg-white"
-            >
+            <select id="almAmbito" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm font-semibold bg-white">
               <option value="PATIO">PATIO</option>
               <option value="REGIMEN_ESPECIAL">REGIMEN ESPECIAL</option>
               <option value="BORDO">A BORDO (BUQUE)</option>
@@ -508,10 +524,7 @@
 
           <div>
             <label class="block text-[11px] font-bold uppercase text-slate-600 mb-1">Estado</label>
-            <select
-              id="almEstado"
-              class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm font-bold bg-white"
-            >
+            <select id="almEstado" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm font-bold bg-white">
               <option value="WAITING">WAITING</option>
               <option value="UNIT OK">UNIT OK</option>
             </select>
@@ -524,7 +537,6 @@
               <input type="checkbox" id="almFijada" class="rounded border-slate-300 text-blue-700 focus:ring-blue-600" />
               <span>🔒 Fijar posición manualmente (no se moverá al reordenar)</span>
             </label>
-
             <label class="inline-flex items-center gap-2 text-xs font-semibold text-slate-700 cursor-pointer">
               <input type="checkbox" id="almReportada" class="rounded border-slate-300 text-emerald-700 focus:ring-emerald-600" />
               <span>Reportada = OK</span>
@@ -532,20 +544,8 @@
           </div>
 
           <div class="flex items-center gap-2">
-            <button
-              type="button"
-              id="btnLimpiarFormAlarma"
-              class="px-3.5 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm font-semibold text-slate-700 hover:bg-slate-200 transition cursor-pointer"
-            >
-              Limpiar
-            </button>
-            <button
-              type="submit"
-              id="btnSubmitAlarma"
-              class="bg-blue-900 hover:bg-blue-800 text-white font-bold text-xs sm:text-sm px-5 py-2 rounded-xl shadow transition cursor-pointer"
-            >
-              + Agregar Registro
-            </button>
+            <button type="button" id="btnLimpiarFormAlarma" class="px-3.5 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm font-semibold text-slate-700 hover:bg-slate-200 transition cursor-pointer">Limpiar</button>
+            <button type="submit" id="btnSubmitAlarma" class="bg-blue-900 hover:bg-blue-800 text-white font-bold text-xs sm:text-sm px-5 py-2 rounded-xl shadow transition cursor-pointer">+ Agregar Registro</button>
           </div>
         </div>
       </form>
@@ -584,30 +584,10 @@
         <button type="button" data-close-modal="modalReporte" class="text-blue-200 hover:text-white text-xl leading-none cursor-pointer">&times;</button>
       </div>
       <div class="p-5 space-y-4">
-        <p class="text-xs text-slate-600">
-          Resumen listo para copiar y pegar en WhatsApp o grupos operativos del turno.
-        </p>
-        <textarea
-          id="textoReporteConsolidado"
-          rows="14"
-          readonly
-          class="w-full rounded-xl border border-slate-300 bg-slate-50 p-3 text-xs font-mono text-slate-800 focus:outline-none"
-        ></textarea>
+        <textarea id="textoReporteConsolidado" rows="14" readonly class="w-full rounded-xl border border-slate-300 bg-slate-50 p-3 text-xs font-mono text-slate-800 focus:outline-none"></textarea>
         <div class="flex flex-wrap justify-end gap-2">
-          <button
-            type="button"
-            id="btnCopiarReporteTexto"
-            class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm px-4 py-2 rounded-xl cursor-pointer"
-          >
-            📋 Copiar Reporte
-          </button>
-          <button
-            type="button"
-            data-close-modal="modalReporte"
-            class="bg-slate-200 hover:bg-slate-300 text-slate-800 font-semibold text-xs sm:text-sm px-4 py-2 rounded-xl cursor-pointer"
-          >
-            Cerrar
-          </button>
+          <button type="button" id="btnCopiarReporteTexto" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm px-4 py-2 rounded-xl cursor-pointer">📋 Copiar Reporte</button>
+          <button type="button" data-close-modal="modalReporte" class="bg-slate-200 hover:bg-slate-300 text-slate-800 font-semibold text-xs sm:text-sm px-4 py-2 rounded-xl cursor-pointer">Cerrar</button>
         </div>
       </div>
     </div>
@@ -629,35 +609,15 @@
           <div><span class="font-bold text-slate-600">CC:</span> <span id="outlookCcText" class="font-semibold text-slate-900"></span></div>
           <div class="sm:col-span-2"><span class="font-bold text-slate-600">ASUNTO:</span> <span id="outlookAsuntoText" class="font-bold text-blue-900"></span></div>
         </div>
-
         <div>
           <div class="text-xs font-bold uppercase text-slate-600 mb-1.5">Vista previa del cuerpo HTML (encabezado #17365D):</div>
           <div id="outlookPreviewBox" class="border border-slate-300 rounded-xl p-4 bg-white overflow-x-auto"></div>
         </div>
-
         <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
-          <button
-            type="button"
-            id="btnCopiarTablaHtml"
-            class="bg-blue-900 hover:bg-blue-800 text-white font-bold text-xs sm:text-sm px-4 py-2 rounded-xl cursor-pointer"
-          >
-            📑 Copiar Tabla HTML para Pegar en Outlook
-          </button>
+          <button type="button" id="btnCopiarTablaHtml" class="bg-blue-900 hover:bg-blue-800 text-white font-bold text-xs sm:text-sm px-4 py-2 rounded-xl cursor-pointer">📑 Copiar Tabla HTML para Pegar en Outlook</button>
           <div class="flex gap-2">
-            <a
-              id="btnAbrirMailtoLink"
-              href="#"
-              class="bg-sky-600 hover:bg-sky-700 text-white font-bold text-xs sm:text-sm px-4 py-2 rounded-xl inline-flex items-center"
-            >
-              ✉️ Abrir Borrador Mailto
-            </a>
-            <button
-              type="button"
-              data-close-modal="modalOutlook"
-              class="bg-slate-200 hover:bg-slate-300 text-slate-800 font-semibold text-xs sm:text-sm px-4 py-2 rounded-xl cursor-pointer"
-            >
-              Cerrar
-            </button>
+            <a id="btnAbrirMailtoLink" href="#" class="bg-sky-600 hover:bg-sky-700 text-white font-bold text-xs sm:text-sm px-4 py-2 rounded-xl inline-flex items-center">✉️ Abrir Borrador Mailto</a>
+            <button type="button" data-close-modal="modalOutlook" class="bg-slate-200 hover:bg-slate-300 text-slate-800 font-semibold text-xs sm:text-sm px-4 py-2 rounded-xl cursor-pointer">Cerrar</button>
           </div>
         </div>
       </div>
@@ -668,14 +628,15 @@
     (function () {
       "use strict";
 
-      const STORAGE_KEY = "CAMBIO_GUARDIA_REEFER_V1";
+      const STORAGE_KEY = "CAMBIO_GUARDIA_REEFER_V2";
 
       const DEFAULT_STATE = {
         header: {
           fecha: "2026-12-13",
           horario: "19:00 A 07:00",
           turnoSaliente: "DRAGONES",
-          turnoEntrante: "TIBURONES"
+          turnoEntrante: "TIBURONES",
+          observaciones: ""
         },
         bloques: [
           { id: "b-1", bloque: "1D", tecnicos: "LZZO - HERAS", reeferPatio: 322 },
@@ -736,6 +697,7 @@
       };
 
       let state = loadState();
+      let activeRibbonTab = "ALL";
       let editingCorreoId = null;
       let editingAlarmaId = null;
 
@@ -756,7 +718,6 @@
             alarmas: Array.isArray(parsed.alarmas) ? parsed.alarmas : cloneDefault().alarmas
           };
         } catch (err) {
-          console.error("Error cargando localStorage:", err);
           return cloneDefault();
         }
       }
@@ -802,12 +763,54 @@
         return "Buenas noches";
       }
 
+      function applyRibbonVisibility() {
+        document.querySelectorAll("[data-section]").forEach((sec) => {
+          const code = sec.dataset.section;
+          if (activeRibbonTab === "ALL") {
+            sec.classList.remove("hidden");
+          } else {
+            sec.classList.toggle("hidden", code !== activeRibbonTab);
+          }
+        });
+        document.querySelectorAll(".ribbon-btn").forEach((btn) => {
+          const isAct = btn.dataset.ribbonTab === activeRibbonTab;
+          btn.classList.toggle("active", isAct);
+          btn.classList.toggle("text-blue-100", !isAct);
+        });
+      }
+
+      function renderRibbonBadges() {
+        const f = state.header.fecha || "2026-12-13";
+        const parts = f.split("-");
+        const fFmt = parts.length === 3 ? `${parts[2]}/${parts[1]}/${parts[0]}` : f;
+        document.getElementById("ribbonFechaBadge").textContent = `${fFmt} · ${state.header.horario || "19:00 A 07:00"}`;
+        document.getElementById("ribbonTurnoBadge").textContent = `${state.header.turnoSaliente || "SALIENTE"} → ${state.header.turnoEntrante || "ENTRANTE"}`;
+
+        const chips = document.getElementById("cintaCorreosChips");
+        chips.innerHTML = "";
+        if (!state.correos.length) {
+          chips.innerHTML = `<span class="text-[11px] text-slate-400">Sin líneas configuradas</span>`;
+          return;
+        }
+        state.correos.forEach((c) => {
+          const b = document.createElement("button");
+          b.type = "button";
+          b.dataset.ribbonCorreo = c.id;
+          b.title = `PARA: ${c.para}${c.cc ? " | CC: " + c.cc : ""}`;
+          b.className = "text-[11px] font-bold px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-blue-900 text-sky-200 border border-slate-600 transition cursor-pointer";
+          b.textContent = `${c.linea} · ${c.para.split(";")[0].trim()}`;
+          chips.appendChild(b);
+        });
+      }
+
       function renderAll() {
         renderHeader();
         renderNaves();
         renderBloques();
         renderCorreos();
         renderAlarmas();
+        renderRibbonBadges();
+        applyRibbonVisibility();
         updateKpis();
       }
 
@@ -816,6 +819,7 @@
         document.getElementById("shiftHorario").value = state.header.horario || "19:00 A 07:00";
         document.getElementById("turnoSaliente").value = state.header.turnoSaliente || "";
         document.getElementById("turnoEntrante").value = state.header.turnoEntrante || "";
+        document.getElementById("shiftObservaciones").value = state.header.observaciones || "";
       }
 
       function updateKpis() {
@@ -898,6 +902,7 @@
           `;
           tbody.appendChild(tr);
         });
+        renderRibbonBadges();
       }
 
       function getRowVisualStyle(a) {
@@ -988,12 +993,50 @@
         updateKpis();
       }
 
+      // Cinta events
+      document.querySelectorAll(".ribbon-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          activeRibbonTab = btn.dataset.ribbonTab;
+          applyRibbonVisibility();
+        });
+      });
+
+      document.getElementById("btnIrConfigCorreo").addEventListener("click", () => {
+        activeRibbonTab = "CORREOS";
+        applyRibbonVisibility();
+        document.getElementById("correoLineaInput").focus();
+      });
+
+      document.getElementById("cintaCorreosChips").addEventListener("click", (e) => {
+        const chip = e.target.closest("[data-ribbon-correo]");
+        if (!chip) return;
+        const item = state.correos.find((c) => c.id === chip.dataset.ribbonCorreo);
+        if (!item) return;
+        activeRibbonTab = "CORREOS";
+        applyRibbonVisibility();
+        editingCorreoId = item.id;
+        document.getElementById("correoLineaInput").value = item.linea;
+        document.getElementById("correoParaInput").value = item.para;
+        document.getElementById("correoCcInput").value = item.cc || "";
+        document.getElementById("correoAsuntoInput").value = item.asuntoBase || "";
+        document.getElementById("btnGuardarCorreoLinea").textContent = "Actualizar Línea";
+        document.getElementById("btnCancelarEdicionCorreo").classList.remove("hidden");
+      });
+
       // Header & CRUD listeners
-      ["shiftFecha", "shiftHorario", "turnoSaliente", "turnoEntrante"].forEach((id) => {
+      ["shiftFecha", "shiftHorario", "turnoSaliente", "turnoEntrante", "shiftObservaciones"].forEach((id) => {
         document.getElementById(id).addEventListener("input", (e) => {
-          const map = { shiftFecha: "fecha", shiftHorario: "horario", turnoSaliente: "turnoSaliente", turnoEntrante: "turnoEntrante" };
-          state.header[map[id]] = id === "turnoSaliente" || id === "turnoEntrante" ? e.target.value.toUpperCase() : e.target.value;
+          const map = {
+            shiftFecha: "fecha",
+            shiftHorario: "horario",
+            turnoSaliente: "turnoSaliente",
+            turnoEntrante: "turnoEntrante",
+            shiftObservaciones: "observaciones"
+          };
+          state.header[map[id]] =
+            id === "turnoSaliente" || id === "turnoEntrante" ? e.target.value.toUpperCase() : e.target.value;
           saveState();
+          renderRibbonBadges();
         });
       });
 
@@ -1075,7 +1118,7 @@
         e.target.reset();
         saveState();
         renderCorreos();
-        showToast(`Línea ${linea} guardada.`, "success");
+        showToast(`Línea ${linea} guardada en cinta y CONF_CORREOS.`, "success");
       });
 
       document.getElementById("btnCancelarEdicionCorreo").addEventListener("click", () => {
@@ -1221,6 +1264,8 @@
           document.getElementById("almFijada").checked = Boolean(item.fijada);
           document.getElementById("almReportada").checked = item.reportada === "OK";
           document.getElementById("btnSubmitAlarma").textContent = "Guardar Cambios";
+          activeRibbonTab = "ALL";
+          applyRibbonVisibility();
           document.getElementById("formAlarma").scrollIntoView({ behavior: "smooth", block: "center" });
         }
         if (delBtn) {
@@ -1328,6 +1373,7 @@
           `📋 *REPORTE CAMBIO DE GUARDIA - OPERACIONES REEFER*`,
           `📅 Fecha: ${state.header.fecha} | 🕒 Horario: ${state.header.horario}`,
           `🔄 Saliente: *${state.header.turnoSaliente}* ➡️ Entrante: *${state.header.turnoEntrante}*`,
+          ...(state.header.observaciones ? [`📝 Obs: ${state.header.observaciones}`] : []),
           ``,
           `📦 *REEFER EN PATIO:* ${totalPatio} unidades`,
           ...bloquesConCarga,
@@ -1352,7 +1398,8 @@
       });
 
       // =========================================================
-      // EXPORT EXCEL (.XLSX) REPLICA EXACTA DEL ARCHIVO BASE
+      // EXPORT EXCEL (.XLSX) CON CINTAS / HOJAS DIFERENCIADAS
+      // Inspirado en CAMBIO GUARDIA GRUPO DRAGONES 13-12-2026.xlsx
       // =========================================================
       document.getElementById("btnExportarExcel").addEventListener("click", async () => {
         if (typeof ExcelJS === "undefined") {
@@ -1362,14 +1409,15 @@
 
         try {
           const wb = new ExcelJS.Workbook();
-          const ws = wb.addWorksheet("CAMBIO DE GUARDIA");
-
           const navyFill = { type: "pattern", pattern: "solid", fgColor: { argb: "FF002060" } };
+          const ribbonFill = { type: "pattern", pattern: "solid", fgColor: { argb: "FF17365D" } };
           const amberFill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFC65911" } };
-          const specialRedFill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFFFC7CE" } };
-          const specialGoldFill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFFFEB9C" } };
+          const cyanFill = { type: "pattern", pattern: "solid", fgColor: { argb: "FF6FC3D7" } };
+          const confiscFill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFFF0000" } };
+          const retiroFill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFFFC000" } };
           const okBlueFill = { type: "pattern", pattern: "solid", fgColor: { argb: "FF00B0F0" } };
           const waitingGreenFill = { type: "pattern", pattern: "solid", fgColor: { argb: "FF92D050" } };
+          const totalFill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFD9E1F2" } };
 
           const thinBorder = {
             top: { style: "thin", color: { argb: "FF808080" } },
@@ -1377,212 +1425,240 @@
             bottom: { style: "thin", color: { argb: "FF808080" } },
             right: { style: "thin", color: { argb: "FF808080" } }
           };
-
           const centerAlign = { horizontal: "center", vertical: "middle", wrapText: true };
+          const leftAlign = { horizontal: "left", vertical: "middle", wrapText: true };
 
-          // A1:D1 - OPERACIONES REEFER
-          ws.mergeCells("A1:D1");
-          const titleCell = ws.getCell("A1");
-          titleCell.value = "OPERACIONES REEFER";
-          titleCell.fill = navyFill;
-          titleCell.font = { name: "Calibri", size: 13, bold: true, color: { argb: "FFFFFFFF" } };
-          titleCell.alignment = { horizontal: "left", vertical: "middle" };
+          function addSheetBanner(ws, title, subtitle, lastCol) {
+            ws.mergeCells(`A1:${lastCol}1`);
+            const c1 = ws.getCell("A1");
+            c1.value = title;
+            c1.fill = navyFill;
+            c1.font = { name: "Calibri", size: 13, bold: true, color: { argb: "FFFFFFFF" } };
+            c1.alignment = leftAlign;
+            ws.rowConstants = ws.rowConstants || {};
+            ws.getRow(1).height = 26;
 
-          const metaRows = [
-            ["FECHA", state.header.fecha || ""],
-            ["TURNO SALIENTE", state.header.turnoSaliente || ""],
-            ["TURNO ENTRANTE", state.header.turnoEntrante || ""]
+            ws.mergeCells(`A2:${lastCol}2`);
+            const c2 = ws.getCell("A2");
+            c2.value = subtitle;
+            c2.fill = ribbonFill;
+            c2.font = { name: "Calibri", size: 10, italic: true, color: { argb: "FFE2E8F0" } };
+            c2.alignment = leftAlign;
+            ws.getRow(2).height = 20;
+          }
+
+          // -------------------------------------------------------
+          // HOJA 1: TURNO_Y_PATIO (Estructura del archivo subido)
+          // -------------------------------------------------------
+          const wsTurno = wb.addWorksheet("TURNO_Y_PATIO");
+          addSheetBanner(
+            wsTurno,
+            "OPERACIONES REEFER · REPORTE DE CAMBIO DE TURNO",
+            `Fecha: ${state.header.fecha} | Horario: ${state.header.horario} | Saliente: ${state.header.turnoSaliente} | Entrante: ${state.header.turnoEntrante}`,
+            "L"
+          );
+
+          // Encabezado del turno (filas 4-8)
+          wsTurno.mergeCells("C4:F5");
+          wsTurno.getCell("C4").value = "OPERACIONES REEFER";
+          wsTurno.getCell("C4").fill = navyFill;
+          wsTurno.getCell("C4").font = { name: "Calibri", size: 13, bold: true, color: { argb: "FFFFFFFF" } };
+          wsTurno.getCell("C4").alignment = centerAlign;
+
+          const turnoMeta = [
+            [6, "FECHA", state.header.fecha],
+            [7, "TURNO SALIENTE", state.header.turnoSaliente],
+            [8, "TURNO ENTRANTE", state.header.turnoEntrante]
           ];
-
-          metaRows.forEach((r, idx) => {
-            const rowNum = idx + 2;
-            ws.mergeCells(`A${rowNum}:B${rowNum}`);
-            ws.mergeCells(`C${rowNum}:D${rowNum}`);
-            const cLabel = ws.getCell(`A${rowNum}`);
-            const cValue = ws.getCell(`C${rowNum}`);
-            cLabel.value = r[0];
-            cValue.value = r[1];
-            cLabel.font = { name: "Calibri", size: 11, bold: true, color: { argb: "FF000000" } };
-            cValue.font = { name: "Calibri", size: 11, bold: true, color: { argb: "FF000000" } };
-            cLabel.alignment = centerAlign;
-            cValue.alignment = centerAlign;
-            ["A", "B", "C", "D"].forEach((col) => {
-              ws.getCell(`${col}${rowNum}`).border = thinBorder;
+          turnoMeta.forEach(([r, lbl, val]) => {
+            wsTurno.mergeCells(`C${r}:D${r}`);
+            wsTurno.mergeCells(`E${r}:F${r}`);
+            wsTurno.getCell(`C${r}`).value = lbl;
+            wsTurno.getCell(`E${r}`).value = val;
+            wsTurno.getCell(`C${r}`).font = { bold: true, size: 10 };
+            wsTurno.getCell(`E${r}`).font = { bold: true, size: 10 };
+            ["C", "D", "E", "F"].forEach((col) => {
+              wsTurno.getCell(`${col}${r}`).alignment = centerAlign;
+              wsTurno.getCell(`${col}${r}`).border = thinBorder;
             });
           });
 
-          // F1:L1 - Naves header (fila 1) y datos (fila 2)
-          const navHeaders = ["NAVE", "TECNICOS", "EMBARCADAS", "DESCARGADAS", "PEND. EMBARQUE", "PEND. DESCARGA", "REFERENCIA"];
-          navHeaders.forEach((h, i) => {
-            const cell = ws.getCell(1, 6 + i);
-            cell.value = h;
-            cell.fill = h.includes("PEND.") ? amberFill : navyFill;
-            cell.font = { name: "Calibri", size: 10, bold: true, color: { argb: "FFFFFFFF" } };
-            cell.alignment = centerAlign;
-            cell.border = thinBorder;
+          // Observaciones (H5:L8)
+          wsTurno.mergeCells("H5:L5");
+          wsTurno.getCell("H5").value = "OBSERVACIONES";
+          wsTurno.getCell("H5").fill = navyFill;
+          wsTurno.getCell("H5").font = { bold: true, color: { argb: "FFFFFFFF" }, size: 10 };
+          wsTurno.getCell("H5").alignment = centerAlign;
+          wsTurno.mergeCells("H6:L8");
+          wsTurno.getCell("H6").value = state.header.observaciones || "Sin novedades adicionales.";
+          wsTurno.getCell("H6").alignment = leftAlign;
+          for (let r = 5; r <= 8; r++) {
+            for (let c = 8; c <= 12; c++) wsTurno.getCell(r, c).border = thinBorder;
+          }
+
+          // Bloques (filas 10-34)
+          wsTurno.getCell("A10").value = "BLOQUES";
+          wsTurno.mergeCells("B10:C10");
+          wsTurno.getCell("B10").value = "TECNICOS";
+          wsTurno.getCell("D10").value = "REEFER EN PATIO";
+          ["A10", "B10", "C10", "D10"].forEach((ref) => {
+            wsTurno.getCell(ref).fill = navyFill;
+            wsTurno.getCell(ref).font = { bold: true, color: { argb: "FFFFFFFF" }, size: 10 };
+            wsTurno.getCell(ref).alignment = centerAlign;
+            wsTurno.getCell(ref).border = thinBorder;
           });
 
-          const primaryVessel = state.naves[0] || {
-            nave: "",
-            tecnicos: "",
-            embarcadas: 0,
-            descargadas: 0,
-            pendienteEmbarque: 0,
-            pendienteDescarga: 0,
-            referencia: ""
-          };
-          const navVals = [
-            primaryVessel.nave,
-            primaryVessel.tecnicos,
-            Number(primaryVessel.embarcadas) || 0,
-            Number(primaryVessel.descargadas) || 0,
-            Number(primaryVessel.pendienteEmbarque) || 0,
-            Number(primaryVessel.pendienteDescarga) || 0,
-            primaryVessel.referencia
-          ];
-          navVals.forEach((v, i) => {
-            const cell = ws.getCell(2, 6 + i);
-            cell.value = v;
-            cell.font = { name: "Calibri", size: 10, bold: true, color: { argb: "FF000000" } };
-            cell.alignment = centerAlign;
-            cell.border = thinBorder;
-          });
-
-          // Fila 6: Bloques (A6:C6) y **ALARMAS** (F6:N6)
-          const blkHeaders = ["BLOQUES", "TECNICOS", "REEFER EN PATIO"];
-          blkHeaders.forEach((h, i) => {
-            const cell = ws.getCell(6, i + 1);
-            cell.value = h;
-            cell.fill = navyFill;
-            cell.font = { name: "Calibri", size: 11, bold: true, color: { argb: "FFFFFFFF" } };
-            cell.alignment = centerAlign;
-            cell.border = thinBorder;
-          });
-
-          let curRow = 7;
-          const startBlkRow = curRow;
+          let bRow = 11;
+          const bStart = bRow;
           state.bloques.forEach((b) => {
-            const c1 = ws.getCell(curRow, 1);
-            const c2 = ws.getCell(curRow, 2);
-            const c3 = ws.getCell(curRow, 3);
-            c1.value = b.bloque;
-            c2.value = b.tecnicos;
-            c3.value = Number(b.reeferPatio) || 0;
-            [c1, c2, c3].forEach((c) => {
-              c.font = { name: "Calibri", size: 10, bold: true, color: { argb: "FF000000" } };
-              c.alignment = centerAlign;
-              c.border = thinBorder;
-            });
-            curRow++;
-          });
-          const endBlkRow = curRow - 1;
-
-          ws.mergeCells(`A${curRow}:B${curRow}`);
-          const totLabel = ws.getCell(`A${curRow}`);
-          totLabel.value = "TOTAL UNID.";
-          totLabel.font = { name: "Calibri", size: 11, bold: true, color: { argb: "FF000000" } };
-          totLabel.alignment = centerAlign;
-          ws.getCell(`A${curRow}`).border = thinBorder;
-          ws.getCell(`B${curRow}`).border = thinBorder;
-
-          const totVal = ws.getCell(`C${curRow}`);
-          totVal.value = { formula: `SUM(C${startBlkRow}:C${endBlkRow})` };
-          totVal.font = { name: "Calibri", size: 11, bold: true, color: { argb: "FF000000" } };
-          totVal.alignment = centerAlign;
-          totVal.border = thinBorder;
-
-          // **ALARMAS** F6:N6
-          ws.mergeCells("F6:N6");
-          const almTitle = ws.getCell("F6");
-          almTitle.value = "**ALARMAS**";
-          almTitle.fill = navyFill;
-          almTitle.font = { name: "Calibri", size: 11, bold: true, color: { argb: "FFFFFFFF" } };
-          almTitle.alignment = centerAlign;
-          for (let col = 6; col <= 14; col++) ws.getCell(6, col).border = thinBorder;
-
-          const almHeaders = [
-            "UNIDAD",
-            "REFERENCIA",
-            "UBICACIÓN",
-            "FECHA DE REPORTE",
-            "TRÁFICO",
-            "ALARMA",
-            "OBSERVACIÓN",
-            "LINEA",
-            "REPORTADA / ESTADO"
-          ];
-          almHeaders.forEach((h, i) => {
-            const cell = ws.getCell(7, 6 + i);
-            cell.value = h;
-            cell.fill = navyFill;
-            cell.font = { name: "Calibri", size: 10, bold: true, color: { argb: "FFFFFFFF" } };
-            cell.alignment = centerAlign;
-            cell.border = thinBorder;
-          });
-
-          let aRow = 8;
-          state.alarmas.forEach((a) => {
-            const obsUp = String(a.observacion || "").toUpperCase();
-            const rowVals = [
-              a.unidad,
-              a.referencia,
-              a.ubicacion,
-              a.fechaReporte,
-              a.trafico,
-              a.alarma,
-              a.observacion || "",
-              a.linea,
-              `${a.reportada} - ${a.estado}`
-            ];
-            rowVals.forEach((val, idx) => {
-              const cell = ws.getCell(aRow, 6 + idx);
-              cell.value = val;
-              cell.font = { name: "Calibri", size: 10, bold: idx === 0 || idx === 8, color: { argb: "FF000000" } };
+            wsTurno.getCell(`A${bRow}`).value = b.bloque;
+            wsTurno.mergeCells(`B${bRow}:C${bRow}`);
+            wsTurno.getCell(`B${bRow}`).value = b.tecnicos;
+            wsTurno.getCell(`D${bRow}`).value = Number(b.reeferPatio) || 0;
+            ["A", "B", "C", "D"].forEach((col) => {
+              const cell = wsTurno.getCell(`${col}${bRow}`);
+              cell.font = { bold: true, size: 10 };
               cell.alignment = centerAlign;
               cell.border = thinBorder;
-
-              if (idx === 3 || idx === 6) {
-                if (obsUp.includes("CONFISC") || (a.ambito === "REGIMEN_ESPECIAL" && obsUp.includes("TRASVASIJE"))) {
-                  cell.fill = specialRedFill;
-                } else if (obsUp.includes("RETIRO")) {
-                  cell.fill = specialGoldFill;
-                }
-              }
-              if (idx === 8) {
-                cell.fill = a.estado === "UNIT OK" ? okBlueFill : waitingGreenFill;
-              }
             });
-            aRow++;
+            ["E", "F"].forEach((col) => {
+              wsTurno.getCell(`${col}${bRow}`).fill = cyanFill;
+              wsTurno.getCell(`${col}${bRow}`).border = thinBorder;
+            });
+            bRow++;
+          });
+          const bEnd = bRow - 1;
+          wsTurno.mergeCells(`A${bRow}:C${bRow}`);
+          wsTurno.getCell(`A${bRow}`).value = "TOTAL UNID.";
+          wsTurno.getCell(`D${bRow}`).value = { formula: `SUM(D${bStart}:D${bEnd})` };
+          ["A", "B", "C", "D"].forEach((col) => {
+            wsTurno.getCell(`${col}${bRow}`).fill = totalFill;
+            wsTurno.getCell(`${col}${bRow}`).font = { bold: true, size: 11 };
+            wsTurno.getCell(`${col}${bRow}`).alignment = centerAlign;
+            wsTurno.getCell(`${col}${bRow}`).border = thinBorder;
           });
 
-          ws.columns = [
-            { width: 15 }, { width: 24 }, { width: 18 }, { width: 12 }, { width: 4 },
-            { width: 20 }, { width: 16 }, { width: 16 }, { width: 19 }, { width: 14 },
-            { width: 32 }, { width: 20 }, { width: 10 }, { width: 20 }
-          ];
-
-          // Sheet 2: CONF_CORREOS
-          const wsCorr = wb.addWorksheet("CONF_CORREOS");
-          const corrHeaders = ["LINEA", "PARA", "CC", "ASUNTO_BASE"];
-          corrHeaders.forEach((h, i) => {
-            const cell = wsCorr.getCell(1, i + 1);
+          // Tabla de Naves (filas 10-12, cols H:L)
+          const navHeaders = ["NAVE", "TECNICOS", "EMBARCADAS", "DESCARGADAS", "REFERENCIA"];
+          navHeaders.forEach((h, i) => {
+            const cell = wsTurno.getCell(10, 8 + i);
             cell.value = h;
             cell.fill = navyFill;
-            cell.font = { name: "Calibri", size: 11, bold: true, color: { argb: "FFFFFFFF" } };
+            cell.font = { bold: true, color: { argb: "FFFFFFFF" }, size: 10 };
+            cell.alignment = centerAlign;
+            cell.border = thinBorder;
+          });
+          state.naves.forEach((n, idx) => {
+            const r = 11 + idx;
+            const vals = [n.nave, n.tecnicos, Number(n.embarcadas) || 0, Number(n.descargadas) || 0, n.referencia];
+            vals.forEach((v, i) => {
+              const cell = wsTurno.getCell(r, 8 + i);
+              cell.value = v;
+              cell.font = { bold: true, size: 10 };
+              cell.alignment = centerAlign;
+              cell.border = thinBorder;
+            });
+          });
+
+          // Pendientes de nave (fila 14-15, cols H:I)
+          wsTurno.getCell("H14").value = "PEND. EMBARQUE";
+          wsTurno.getCell("I14").value = "PEND. DESCARGA";
+          ["H14", "I14"].forEach((ref) => {
+            wsTurno.getCell(ref).fill = amberFill;
+            wsTurno.getCell(ref).font = { bold: true, color: { argb: "FFFFFFFF" }, size: 10 };
+            wsTurno.getCell(ref).alignment = centerAlign;
+            wsTurno.getCell(ref).border = thinBorder;
+          });
+          const pNave = state.naves[0] || { pendienteEmbarque: 0, pendienteDescarga: 0 };
+          wsTurno.getCell("H15").value = Number(pNave.pendienteEmbarque) || 0;
+          wsTurno.getCell("I15").value = Number(pNave.pendienteDescarga) || 0;
+          ["H15", "I15"].forEach((ref) => {
+            wsTurno.getCell(ref).font = { bold: true, size: 10 };
+            wsTurno.getCell(ref).alignment = centerAlign;
+            wsTurno.getCell(ref).border = thinBorder;
+          });
+
+          wsTurno.columns = [
+            { width: 14 }, { width: 16 }, { width: 16 }, { width: 18 }, { width: 5 }, { width: 5 },
+            { width: 4 }, { width: 22 }, { width: 18 }, { width: 15 }, { width: 15 }, { width: 18 }
+          ];
+
+          // Helper para poblar hojas de alarmas
+          function buildAlarmSheet(sheetName, title, items) {
+            const ws = wb.addWorksheet(sheetName);
+            addSheetBanner(ws, title, `Turno ${state.header.turnoSaliente} → ${state.header.turnoEntrante} · Total: ${items.length}`, "I");
+            const headers = ["UNIDAD", "REFERENCIA", "UBICACIÓN", "FECHA DE REPORTE", "TRÁFICO", "ALARMA", "OBSERVACIÓN", "LINEA", "REPORTADA / ESTADO"];
+            headers.forEach((h, i) => {
+              const cell = ws.getCell(4, i + 1);
+              cell.value = h;
+              cell.fill = navyFill;
+              cell.font = { bold: true, color: { argb: "FFFFFFFF" }, size: 10 };
+              cell.alignment = centerAlign;
+              cell.border = thinBorder;
+            });
+            items.forEach((a, idx) => {
+              const r = 5 + idx;
+              const obsUp = String(a.observacion || "").toUpperCase();
+              const vals = [a.unidad, a.referencia, a.ubicacion, a.fechaReporte, a.trafico, a.alarma, a.observacion || "", a.linea, `${a.reportada} - ${a.estado}`];
+              vals.forEach((v, i) => {
+                const cell = ws.getCell(r, i + 1);
+                cell.value = v;
+                cell.font = { bold: i === 0 || i === 8, size: 10 };
+                cell.alignment = centerAlign;
+                cell.border = thinBorder;
+                if (i === 3 || i === 6) {
+                  if (obsUp.includes("CONFISC") || obsUp.includes("TRASVASIJE")) {
+                    cell.fill = confiscFill;
+                    cell.font = { bold: true, color: { argb: "FFFFFFFF" }, size: 10 };
+                  } else if (obsUp.includes("RETIRO")) {
+                    cell.fill = retiroFill;
+                  }
+                }
+                if (i === 8) {
+                  cell.fill = a.estado === "UNIT OK" ? okBlueFill : waitingGreenFill;
+                }
+              });
+            });
+            ws.columns = [
+              { width: 16 }, { width: 16 }, { width: 18 }, { width: 20 }, { width: 14 },
+              { width: 34 }, { width: 20 }, { width: 10 }, { width: 20 }
+            ];
+          }
+
+          // HOJA 2: REGIMEN_ESPECIAL
+          const regItems = state.alarmas.filter((a) => a.ambito === "REGIMEN_ESPECIAL" || /CONFISC|RETIRO|TRASVASIJE/.test(String(a.observacion || "").toUpperCase()));
+          buildAlarmSheet("REGIMEN_ESPECIAL", "**ALARMAS** · RÉGIMEN ESPECIAL (CONFISCADO / RETIRO / TRASVASIJE)", regItems);
+
+          // HOJA 3: ALARMAS_PATIO
+          const patioItems = state.alarmas.filter((a) => a.ambito === "PATIO");
+          buildAlarmSheet("ALARMAS_PATIO", "**ALARMAS** · PATIO Y DEPOT", patioItems);
+
+          // HOJA 4: ALARMAS_ABORDO
+          const bordoItems = state.alarmas.filter((a) => a.ambito === "BORDO");
+          buildAlarmSheet("ALARMAS_ABORDO", "UNIDADES ALARMADAS ABORDO", bordoItems);
+
+          // HOJA 5: CONF_CORREOS
+          const wsCorr = wb.addWorksheet("CONF_CORREOS");
+          addSheetBanner(wsCorr, "DIRECTORIO DE CORREOS (CONF_CORREOS)", "Destinatarios asignados por línea / naviera para envío rápido desde la cinta", "D");
+          ["LINEA", "PARA", "CC", "ASUNTO_BASE"].forEach((h, i) => {
+            const cell = wsCorr.getCell(4, i + 1);
+            cell.value = h;
+            cell.fill = navyFill;
+            cell.font = { bold: true, color: { argb: "FFFFFFFF" }, size: 10 };
             cell.alignment = centerAlign;
             cell.border = thinBorder;
           });
           state.correos.forEach((c, idx) => {
-            const r = idx + 2;
-            [c.linea, c.para, c.cc, c.asuntoBase].forEach((val, i) => {
+            const r = 5 + idx;
+            [c.linea, c.para, c.cc, c.asuntoBase].forEach((v, i) => {
               const cell = wsCorr.getCell(r, i + 1);
-              cell.value = val;
-              cell.font = { name: "Calibri", size: 10, bold: i === 0, color: { argb: "FF000000" } };
-              cell.alignment = i === 0 ? centerAlign : { horizontal: "left", vertical: "middle" };
+              cell.value = v;
+              cell.font = { bold: i === 0, size: 10 };
+              cell.alignment = i === 0 ? centerAlign : leftAlign;
               cell.border = thinBorder;
             });
           });
-          wsCorr.columns = [{ width: 14 }, { width: 32 }, { width: 34 }, { width: 26 }];
+          wsCorr.columns = [{ width: 14 }, { width: 34 }, { width: 34 }, { width: 28 }];
 
           const buffer = await wb.xlsx.writeBuffer();
           const blob = new Blob([buffer], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
@@ -1595,7 +1671,7 @@
           a.click();
           a.remove();
           URL.revokeObjectURL(url);
-          showToast("Archivo Excel (.xlsx) exportado con estructura base.", "success");
+          showToast("Excel multi-hoja exportado (TURNO_Y_PATIO, REGIMEN_ESPECIAL, ALARMAS_PATIO, ALARMAS_ABORDO, CONF_CORREOS).", "success");
         } catch (err) {
           console.error("Error exportando Excel:", err);
           showToast("Error al generar el archivo Excel.", "error");
