@@ -26,7 +26,6 @@
   </style>
 </head>
 <body class="bg-slate-100 text-slate-800 min-h-screen flex flex-col">
-  <!-- Top Navigation & Action Bar -->
   <header class="navy-header shadow-lg sticky top-0 z-30">
     <div class="max-w-[1600px] mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
       <div class="flex items-center gap-3">
@@ -40,7 +39,7 @@
             Operaciones Reefer · Cambio de Guardia
           </h1>
           <p class="text-xs text-blue-200">
-            Cinta NAVES (Itinerario DP World) · Resolución Automática por Referencia · Exportación .XLSX
+            Cinta NAVES (DP World) · Formato Correo DPW · Exportación .XLSX Multi-Hoja
           </p>
         </div>
       </div>
@@ -65,7 +64,7 @@
       </div>
     </div>
 
-    <!-- CINTA 1: NAVEGACIÓN -->
+    <!-- CINTA 1 -->
     <div class="bg-[#001642] border-t border-blue-400/20">
       <div class="max-w-[1600px] mx-auto px-4 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-3">
         <div class="flex flex-wrap items-center gap-1.5" role="tablist">
@@ -101,7 +100,7 @@
   <div id="toastContainer" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-md w-full px-4 sm:px-0 pointer-events-none"></div>
 
   <main class="max-w-[1600px] w-full mx-auto px-4 sm:px-6 py-6 space-y-6 flex-1">
-    <!-- SECTION 1: SHIFT HEADER & VESSEL OPS -->
+    <!-- SECTION 1 -->
     <section class="grid grid-cols-1 xl:grid-cols-12 gap-6">
       <div id="secTurno" data-section="TURNO" class="xl:col-span-5 bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden flex flex-col">
         <div class="navy-header px-5 py-3 flex items-center justify-between">
@@ -143,13 +142,13 @@
         </div>
       </div>
 
-      <!-- CINTA / SECCIÓN NAVES: ITINERARIO DP WORLD + OPERACIÓN -->
+      <!-- CINTA NAVES -->
       <div id="secNaves" data-section="NAVES" class="xl:col-span-7 bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden flex flex-col">
         <div class="navy-header px-5 py-3 flex flex-wrap items-center justify-between gap-2">
           <div>
             <h2 class="font-bold text-sm sm:text-base tracking-wide uppercase">NAVES · Itinerario DP World &amp; Operación</h2>
             <p class="text-[11px] text-blue-200">
-              Pega filas copiadas de <span class="underline">dponline.dpworldposorja.ec/ItinerarioNaves</span> para resolver referencia → nave
+              Pega directo de <span class="underline">dponline.dpworldposorja.ec/ItinerarioNaves</span> (separa automáticamente Referencia y Nave)
             </p>
           </div>
           <div class="flex items-center gap-2">
@@ -162,18 +161,16 @@
           </div>
         </div>
 
-        <!-- Panel Pegar Itinerario DP World -->
         <div id="panelPegarItinerario" class="hidden p-4 bg-amber-50 border-b border-amber-200 space-y-2.5">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <label for="pasteItinerarioTextarea" class="text-xs font-extrabold uppercase text-amber-950">
-              Pegar texto/tabla de DP World (Referencia / Viaje | Nave | Línea | ETA/ETD)
+              Pegar tabla/texto de DP World (con o sin cabecera Nave / Viaje / Linea / ETB)
             </label>
-            <span class="text-[11px] text-amber-800">Soporta TSV (copiar/pegar directo de web/Excel), CSV o formato <code>MAE2026142 - POLAR ECUADOR</code></span>
           </div>
           <textarea
             id="pasteItinerarioTextarea"
-            rows="4"
-            placeholder="Ejemplo:&#10;MAE2026142	POLAR ECUADOR	MAE	13/12/2026&#10;CMA2026133	CMA CGM COPPER	CMA	14/12/2026"
+            rows="5"
+            placeholder="Nave	Viaje	Reefer CutOff	Dry CutOff	Linea	ETB	ETD	ATA	ATD	STATUS	PTO.ORIGEN	PTO.DESTINO	SERVICIO&#10;CMA2026148 - CMA CGM JACQUES JOSEPH	WCC080S19			CMA	2027-01-11 17:00:00.0	2027-01-12 08:00:00.0			TO ARRIVE	COCTG	COCTG	SWX_SB"
             class="w-full rounded-xl border border-amber-300 bg-white p-2.5 text-xs font-mono"
           ></textarea>
           <div class="flex justify-end gap-2">
@@ -182,21 +179,21 @@
           </div>
         </div>
 
-        <!-- Tabla Itinerario / Catálogo de Referencias -->
         <div class="p-4 space-y-4 flex-1">
           <div>
             <div class="flex items-center justify-between mb-1.5">
-              <h3 class="text-xs font-extrabold uppercase text-slate-700">Tabla Itinerario (Referencia → Nave)</h3>
+              <h3 class="text-xs font-extrabold uppercase text-slate-700">Tabla Itinerario (Referencia limpia → Nave limpia)</h3>
               <span id="itinerarioCountLabel" class="text-[11px] text-slate-500 font-semibold">0 registros</span>
             </div>
-            <div class="overflow-x-auto max-h-[175px] overflow-y-auto border border-slate-200 rounded-xl">
+            <div class="overflow-x-auto max-h-[180px] overflow-y-auto border border-slate-200 rounded-xl">
               <table class="w-full text-xs border-collapse">
                 <thead class="sticky top-0 bg-slate-800 text-white">
                   <tr>
-                    <th class="p-2 text-left">REFERENCIA / VIAJE</th>
+                    <th class="p-2 text-left">REFERENCIA</th>
                     <th class="p-2 text-left">NAVE</th>
+                    <th class="p-2 text-center">VIAJE</th>
                     <th class="p-2 text-center">LÍNEA</th>
-                    <th class="p-2 text-center">ETA / OBS</th>
+                    <th class="p-2 text-center">ETB</th>
                     <th class="p-2 text-center w-12"></th>
                   </tr>
                 </thead>
@@ -205,7 +202,6 @@
             </div>
           </div>
 
-          <!-- Operación de Naves en Turno -->
           <div class="overflow-x-auto">
             <table class="w-full text-xs sm:text-sm border-collapse min-w-[740px]">
               <thead>
@@ -227,7 +223,7 @@
       </div>
     </section>
 
-    <!-- SECTION 2: BLOQUES & CONF_CORREOS -->
+    <!-- SECTION 2 -->
     <section class="grid grid-cols-1 lg:grid-cols-12 gap-6">
       <div id="secBloques" data-section="BLOQUES" class="lg:col-span-7 bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
         <div class="navy-header px-5 py-3 flex flex-wrap items-center justify-between gap-2">
@@ -270,21 +266,21 @@
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
               <div>
                 <label class="block text-[11px] font-bold uppercase text-slate-600 mb-1">Línea / Naviera</label>
-                <input type="text" id="correoLineaInput" required placeholder="MAE" class="w-full rounded-xl border border-slate-300 px-2.5 py-1.5 text-xs sm:text-sm font-bold uppercase bg-white" />
+                <input type="text" id="correoLineaInput" required placeholder="HLC" class="w-full rounded-xl border border-slate-300 px-2.5 py-1.5 text-xs sm:text-sm font-bold uppercase bg-white" />
               </div>
               <div class="sm:col-span-2">
                 <label class="block text-[11px] font-bold uppercase text-slate-600 mb-1">Para (Destinatarios)</label>
-                <input type="text" id="correoParaInput" required placeholder="reefer.mae@naviera.com" class="w-full rounded-xl border border-slate-300 px-2.5 py-1.5 text-xs sm:text-sm bg-white" />
+                <input type="text" id="correoParaInput" required placeholder="reefer.hlc@naviera.com" class="w-full rounded-xl border border-slate-300 px-2.5 py-1.5 text-xs sm:text-sm bg-white" />
               </div>
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
               <div>
                 <label class="block text-[11px] font-bold uppercase text-slate-600 mb-1">CC (Copia)</label>
-                <input type="text" id="correoCcInput" placeholder="control.reefer@terminal.com" class="w-full rounded-xl border border-slate-300 px-2.5 py-1.5 text-xs sm:text-sm bg-white" />
+                <input type="text" id="correoCcInput" placeholder="planeamiento@dpworld.com; reefers@dpworld.com" class="w-full rounded-xl border border-slate-300 px-2.5 py-1.5 text-xs sm:text-sm bg-white" />
               </div>
               <div>
                 <label class="block text-[11px] font-bold uppercase text-slate-600 mb-1">Texto Asunto Base</label>
-                <input type="text" id="correoAsuntoInput" placeholder="NOVEDAD REEFER - " class="w-full rounded-xl border border-slate-300 px-2.5 py-1.5 text-xs sm:text-sm bg-white" />
+                <input type="text" id="correoAsuntoInput" placeholder="UNIDAD CON PROBLEMAS TÉCNICOS M/N" class="w-full rounded-xl border border-slate-300 px-2.5 py-1.5 text-xs sm:text-sm bg-white" />
               </div>
             </div>
             <div class="flex justify-end gap-2 pt-1">
@@ -309,12 +305,12 @@
       </div>
     </section>
 
-    <!-- SECTION 3: ALARMAS -->
+    <!-- SECTION 3 -->
     <section id="secAlarmas" data-section="ALARMAS" class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
       <div class="navy-header px-5 py-3.5 flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 class="font-bold text-sm sm:text-base tracking-wide uppercase">Registro y Control de Alarmas · Patio, Régimen Especial y A Bordo</h2>
-          <p class="text-xs text-blue-200">La Nave se resuelve automáticamente desde <strong>ITINERARIO NAVES</strong> (y si es <code>GEN_CARRIER</code> o <code>GEN_VESSEL</code>, usa ese mismo valor).</p>
+          <p class="text-xs text-blue-200">La Nave se resuelve desde <strong>ITINERARIO NAVES</strong> (si es <code>GEN_CARRIER</code> o <code>GEN_VESSEL</code>, usa ese mismo valor).</p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
           <select id="filtroAmbito" class="rounded-xl bg-white/10 border border-white/25 text-white text-xs px-3 py-2">
@@ -336,11 +332,11 @@
         <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 lg:grid-cols-7 gap-3">
           <div>
             <label class="block text-[11px] font-bold uppercase text-slate-600 mb-1">Unidad *</label>
-            <input type="text" id="almUnidad" required placeholder="MNBU3376211" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm font-bold uppercase bg-white" />
+            <input type="text" id="almUnidad" required placeholder="TTNU8079247" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm font-bold uppercase bg-white" />
           </div>
           <div>
             <label class="block text-[11px] font-bold uppercase text-slate-600 mb-1">Referencia / Viaje</label>
-            <input type="text" id="almReferencia" list="referenciasDatalist" placeholder="MAE2026142 / GEN_CARRIER" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm font-bold uppercase bg-white" />
+            <input type="text" id="almReferencia" list="referenciasDatalist" placeholder="HLC2026121 / GEN_CARRIER" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm font-bold uppercase bg-white" />
             <datalist id="referenciasDatalist"></datalist>
           </div>
           <div>
@@ -348,18 +344,18 @@
             <input type="text" id="almNaveResuelta" readonly placeholder="Se resuelve de NAVES" class="w-full rounded-xl border border-sky-300 bg-sky-50 px-3 py-2 text-xs sm:text-sm font-extrabold uppercase text-blue-950" />
           </div>
           <div>
-            <label class="block text-[11px] font-bold uppercase text-slate-600 mb-1">Ubicación *</label>
-            <input type="text" id="almUbicacion" required placeholder="1D92F.1 o BAY 50-09-74" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm uppercase bg-white" />
+            <label class="block text-[11px] font-bold uppercase text-slate-600 mb-1">Ubicación / Posición *</label>
+            <input type="text" id="almUbicacion" required placeholder="1G80G.5" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm uppercase bg-white" />
           </div>
           <div>
             <label class="block text-[11px] font-bold uppercase text-slate-600 mb-1">Fecha Reporte</label>
-            <input type="text" id="almFechaReporte" placeholder="13/12/2026 22:30" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm bg-white" />
+            <input type="text" id="almFechaReporte" placeholder="25/12/2026 00:00" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm bg-white" />
           </div>
           <div>
             <label class="block text-[11px] font-bold uppercase text-slate-600 mb-1">Tráfico</label>
             <select id="almTrafico" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm font-semibold bg-white">
+              <option value="EXPORT">EXPORT</option>
               <option value="IMPORT">IMPORT</option>
-              <option value="EXPO">EXPO</option>
               <option value="TRANSITO">TRANSITO</option>
               <option value="TRASBORDO">TRASBORDO</option>
               <option value="TRASVASIJE">TRASVASIJE</option>
@@ -367,29 +363,28 @@
           </div>
           <div>
             <label class="block text-[11px] font-bold uppercase text-slate-600 mb-1">Línea *</label>
-            <input type="text" id="almLinea" list="lineasDatalist" required placeholder="MAE, CMA, NN..." class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm font-bold uppercase bg-white" />
+            <input type="text" id="almLinea" list="lineasDatalist" required placeholder="HLC, MAE, CMA..." class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm font-bold uppercase bg-white" />
             <datalist id="lineasDatalist"></datalist>
           </div>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-3 items-end">
           <div class="lg:col-span-2">
-            <label class="block text-[11px] font-bold uppercase text-slate-600 mb-1">Alarma / Novedad Técnica *</label>
-            <input type="text" id="almAlarma" required placeholder="FUERA DE RANGO, SALTA BREAKER, AF623..." class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm bg-white" />
+            <label class="block text-[11px] font-bold uppercase text-slate-600 mb-1">Novedad Técnica *</label>
+            <input type="text" id="almAlarma" required placeholder="UNIDAD SIN CABLE DESDE LA GUARDA" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm bg-white" />
           </div>
-          <div class="lg:col-span-2">
-            <label class="block text-[11px] font-bold uppercase text-slate-600 mb-1">Observación / Régimen Especial</label>
-            <input type="text" id="almObservacion" list="observacionesDatalist" placeholder="CONFISCADO, RETIRO INMEDIATO, TRASVASIJE" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm font-semibold bg-white" />
+          <div>
+            <label class="block text-[11px] font-bold uppercase text-slate-600 mb-1">PTI / Condición</label>
+            <input type="text" id="almPti" value="PTI" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm font-bold uppercase bg-white" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold uppercase text-slate-600 mb-1">Observación / Régimen</label>
+            <input type="text" id="almObservacion" list="observacionesDatalist" placeholder="CONFISCADO, RETIRO INMEDIATO" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm font-semibold bg-white" />
             <datalist id="observacionesDatalist">
               <option value="CONFISCADO"></option>
               <option value="RETIRO INMEDIATO"></option>
               <option value="TRASVASIJE"></option>
             </datalist>
-            <div class="flex flex-wrap gap-1 mt-1">
-              <button type="button" data-obs="CONFISCADO" class="quick-obs text-[10px] px-2 py-0.5 rounded-md bg-rose-100 text-rose-800 font-bold cursor-pointer">CONFISCADO</button>
-              <button type="button" data-obs="RETIRO INMEDIATO" class="quick-obs text-[10px] px-2 py-0.5 rounded-md bg-amber-100 text-amber-800 font-bold cursor-pointer">RETIRO INMEDIATO</button>
-              <button type="button" data-obs="TRASVASIJE" class="quick-obs text-[10px] px-2 py-0.5 rounded-md bg-orange-100 text-orange-800 font-bold cursor-pointer">TRASVASIJE</button>
-            </div>
           </div>
           <div>
             <label class="block text-[11px] font-bold uppercase text-slate-600 mb-1">Ámbito</label>
@@ -427,18 +422,18 @@
       </form>
 
       <div class="p-4 overflow-x-auto">
-        <table class="w-full text-xs border-collapse min-w-[1260px]">
+        <table class="w-full text-xs border-collapse min-w-[1280px]">
           <thead>
             <tr class="navy-header text-center">
               <th class="p-2 border border-blue-900 w-24">ORDEN / FIJAR</th>
               <th class="p-2 border border-blue-900">UNIDAD</th>
               <th class="p-2 border border-blue-900">REFERENCIA</th>
               <th class="p-2 border border-blue-900 bg-sky-900">NAVE (AUTO)</th>
-              <th class="p-2 border border-blue-900">UBICACIÓN</th>
+              <th class="p-2 border border-blue-900">POSICIÓN</th>
               <th class="p-2 border border-blue-900">FECHA REPORTE</th>
               <th class="p-2 border border-blue-900">TRÁFICO</th>
-              <th class="p-2 border border-blue-900">ALARMA</th>
-              <th class="p-2 border border-blue-900">OBSERVACIÓN</th>
+              <th class="p-2 border border-blue-900">NOVEDAD</th>
+              <th class="p-2 border border-blue-900">PTI</th>
               <th class="p-2 border border-blue-900">LÍNEA</th>
               <th class="p-2 border border-blue-900">ÁMBITO</th>
               <th class="p-2 border border-blue-900">REPORTADA</th>
@@ -474,7 +469,7 @@
     <div class="bg-white rounded-2xl shadow-2xl max-w-3xl w-full overflow-hidden border border-slate-200">
       <div class="outlook-header px-5 py-3.5 flex items-center justify-between">
         <div>
-          <h3 class="font-bold text-sm sm:text-base uppercase">Correo Preparado &amp; Tabla HTML para Outlook</h3>
+          <h3 class="font-bold text-sm sm:text-base uppercase">Correo DP World · Tabla HTML para Outlook</h3>
           <p class="text-xs text-blue-100">REPORTADA marcada automáticamente como OK</p>
         </div>
         <button type="button" data-close-modal="modalOutlook" class="text-blue-200 hover:text-white text-xl cursor-pointer">&times;</button>
@@ -487,7 +482,7 @@
         </div>
         <div id="outlookPreviewBox" class="border border-slate-300 rounded-xl p-4 bg-white overflow-x-auto"></div>
         <div class="flex flex-wrap items-center justify-between gap-2">
-          <button type="button" id="btnCopiarTablaHtml" class="bg-blue-900 hover:bg-blue-800 text-white font-bold text-xs sm:text-sm px-4 py-2 rounded-xl cursor-pointer">📑 Copiar Tabla HTML para Outlook</button>
+          <button type="button" id="btnCopiarTablaHtml" class="bg-blue-900 hover:bg-blue-800 text-white font-bold text-xs sm:text-sm px-4 py-2 rounded-xl cursor-pointer">📑 Copiar Correo Completo HTML para Outlook</button>
           <div class="flex gap-2">
             <a id="btnAbrirMailtoLink" href="#" class="bg-sky-600 hover:bg-sky-700 text-white font-bold text-xs sm:text-sm px-4 py-2 rounded-xl inline-flex items-center">✉️ Abrir Mailto</a>
             <button type="button" data-close-modal="modalOutlook" class="bg-slate-200 hover:bg-slate-300 text-slate-800 font-semibold text-xs sm:text-sm px-4 py-2 rounded-xl cursor-pointer">Cerrar</button>
@@ -501,7 +496,7 @@
     (function () {
       "use strict";
 
-      const STORAGE_KEY = "CAMBIO_GUARDIA_REEFER_V3";
+      const STORAGE_KEY = "CAMBIO_GUARDIA_REEFER_V4";
 
       const DEFAULT_STATE = {
         header: {
@@ -512,11 +507,10 @@
           observaciones: ""
         },
         itinerario: [
-          { id: "it-1", referencia: "MAE2026142", nave: "POLAR ECUADOR", linea: "MAE", eta: "13/12/2026" },
-          { id: "it-2", referencia: "MAE2026144", nave: "MAERSK HIDALGO", linea: "MAE", eta: "14/12/2026" },
-          { id: "it-3", referencia: "CMA2026133", nave: "CMA CGM COPPER", linea: "CMA", eta: "13/12/2026" },
-          { id: "it-4", referencia: "HLC2026113", nave: "HAPAG EXPRESS", linea: "HLC", eta: "13/12/2026" },
-          { id: "it-5", referencia: "ONE2026011", nave: "ONE SPARKLE", linea: "ONE", eta: "13/12/2026" }
+          { id: "it-1", referencia: "HLC2026121", nave: "CAUCEDO EXPRESS", viaje: "", linea: "HLC", etb: "" },
+          { id: "it-2", referencia: "CMA2026148", nave: "CMA CGM JACQUES JOSEPH", viaje: "WCC080S19", linea: "CMA", etb: "2027-01-11 17:00" },
+          { id: "it-3", referencia: "MAE2026152", nave: "SEALAND PHILADELPHIA", viaje: "653S", linea: "MAE", etb: "2027-01-10 18:00" },
+          { id: "it-4", referencia: "MAE2026153", nave: "LAUST MAERSK", viaje: "701E", linea: "MAE", etb: "2027-01-09 23:00" }
         ],
         bloques: [
           { id: "b-1", bloque: "1D", tecnicos: "LZZO - HERAS", reeferPatio: 322 },
@@ -524,49 +518,20 @@
           { id: "b-3", bloque: "1F", tecnicos: "CLEMENTE - GUERRERO", reeferPatio: 336 },
           { id: "b-4", bloque: "1G", tecnicos: "MORA", reeferPatio: 354 },
           { id: "b-5", bloque: "1H", tecnicos: "PANTA", reeferPatio: 333 },
-          { id: "b-6", bloque: "1I", tecnicos: "RESTREPO - MORALES", reeferPatio: 320 },
-          { id: "b-7", bloque: "1A", tecnicos: "MEJIA / CORREA", reeferPatio: 0 },
-          { id: "b-8", bloque: "1B", tecnicos: "MEJIA / CORREA", reeferPatio: 0 },
-          { id: "b-9", bloque: "1C", tecnicos: "MEJIA / CORREA", reeferPatio: 0 },
-          { id: "b-10", bloque: "1X", tecnicos: "MEJIA / CORREA", reeferPatio: 2 },
-          { id: "b-11", bloque: "1Y", tecnicos: "MEJIA / CORREA", reeferPatio: 33 },
-          { id: "b-12", bloque: "1K", tecnicos: "MEJIA / CORREA", reeferPatio: 74 },
-          { id: "b-13", bloque: "1V", tecnicos: "MEJIA / CORREA", reeferPatio: 35 },
-          { id: "b-14", bloque: "7R", tecnicos: "MEJIA / CORREA", reeferPatio: 0 },
-          { id: "b-15", bloque: "S1", tecnicos: "MEJIA / CORREA", reeferPatio: 0 },
-          { id: "b-16", bloque: "2X", tecnicos: "MEJIA / CORREA", reeferPatio: 15 },
-          { id: "b-17", bloque: "SCANER", tecnicos: "MEJIA / CORREA", reeferPatio: 0 },
-          { id: "b-18", bloque: "DEPOT", tecnicos: "MEJIA / CORREA", reeferPatio: 11 },
-          { id: "b-19", bloque: "SERVIC", tecnicos: "MEJIA / CORREA", reeferPatio: 0 },
-          { id: "b-20", bloque: "CC", tecnicos: "MEJIA / CORREA", reeferPatio: 0 },
-          { id: "b-21", bloque: "2I", tecnicos: "MEJIA / CORREA", reeferPatio: 10 },
-          { id: "b-22", bloque: "AD", tecnicos: "MEJIA / CORREA", reeferPatio: 0 }
+          { id: "b-6", bloque: "1I", tecnicos: "RESTREPO - MORALES", reeferPatio: 320 }
         ],
         naves: [
-          {
-            id: "n-1",
-            nave: "POLAR ECUADOR",
-            tecnicos: "SANCHEZ, ALTAMIRANO",
-            embarcadas: 424,
-            descargadas: 69,
-            pendienteEmbarque: 420,
-            pendienteDescarga: 0,
-            referencia: "MAE2026142"
-          }
+          { id: "n-1", nave: "CAUCEDO EXPRESS", tecnicos: "SANCHEZ, ALTAMIRANO", embarcadas: 424, descargadas: 69, pendienteEmbarque: 420, pendienteDescarga: 0, referencia: "HLC2026121" }
         ],
         correos: [
-          { id: "c-1", linea: "MAE", para: "reefer.mae@naviera.com", cc: "operaciones.reefer@terminal.com", asuntoBase: "NOVEDAD REEFER - " },
-          { id: "c-2", linea: "CMA", para: "reefer.cma@naviera.com", cc: "operaciones.reefer@terminal.com", asuntoBase: "NOVEDAD REEFER - " },
-          { id: "c-3", linea: "NN", para: "reefer.nn@naviera.com", cc: "operaciones.reefer@terminal.com", asuntoBase: "NOVEDAD REEFER - " },
-          { id: "c-4", linea: "CHQ", para: "reefer.chq@naviera.com", cc: "operaciones.reefer@terminal.com", asuntoBase: "NOVEDAD REEFER - " },
-          { id: "c-5", linea: "HLC", para: "reefer.hlc@naviera.com", cc: "operaciones.reefer@terminal.com", asuntoBase: "NOVEDAD REEFER - " },
-          { id: "c-6", linea: "ONE", para: "reefer.one@naviera.com", cc: "operaciones.reefer@terminal.com", asuntoBase: "NOVEDAD REEFER - " }
+          { id: "c-1", linea: "HLC", para: "Cristin.Figueira@hlag.com; Carla.Zurita@hlag.com", cc: "Planeamiento DP World Posorja; Reefers DP World Posorja", asuntoBase: "UNIDAD CON PROBLEMAS TÉCNICOS M/N" },
+          { id: "c-2", linea: "MAE", para: "reefer.mae@naviera.com", cc: "Planeamiento DP World Posorja; Reefers DP World Posorja", asuntoBase: "UNIDAD CON PROBLEMAS TÉCNICOS M/N" },
+          { id: "c-3", linea: "CMA", para: "reefer.cma@naviera.com", cc: "Planeamiento DP World Posorja; Reefers DP World Posorja", asuntoBase: "UNIDAD CON PROBLEMAS TÉCNICOS M/N" },
+          { id: "c-4", linea: "NN", para: "reefer.nn@naviera.com", cc: "Planeamiento DP World Posorja; Reefers DP World Posorja", asuntoBase: "UNIDAD CON PROBLEMAS TÉCNICOS M/N" }
         ],
         alarmas: [
-          { id: "a-1", unidad: "HLBU9791416", referencia: "GEN_CARRIER", ubicacion: "1D92F.1", fechaReporte: "CONFISCADA", trafico: "IMPORT", alarma: "SALTA BREAKER", observacion: "CONFISCADO", linea: "NN", ambito: "REGIMEN_ESPECIAL", reportada: "OK", estado: "WAITING", fijada: true },
-          { id: "a-2", unidad: "MNBU4361155", referencia: "GEN_VESSEL", ubicacion: "1D96A.1", fechaReporte: "CONFISCADA", trafico: "IMPORT", alarma: "AF623", observacion: "CONFISCADO", linea: "NN", ambito: "REGIMEN_ESPECIAL", reportada: "OK", estado: "WAITING", fijada: true },
-          { id: "a-3", unidad: "MNBU3623482", referencia: "MAE2026142", ubicacion: "1D64G.5", fechaReporte: "11/12/2026 23:41", trafico: "EXPO", alarma: "UNIDAD ALARMADA EN 5 DEGREES", observacion: "", linea: "MAE", ambito: "PATIO", reportada: "OK", estado: "UNIT OK", fijada: false },
-          { id: "a-4", unidad: "MNBU3003922", referencia: "MAE2026142", ubicacion: "BAY 50-09-74", fechaReporte: "13/12/2026 7:45", trafico: "EXPO", alarma: "FUERA DE RANGO / AL 50", observacion: "", linea: "MAE", ambito: "BORDO", reportada: "OK", estado: "UNIT OK", fijada: false }
+          { id: "a-1", unidad: "TTNU8079247", referencia: "HLC2026121", ubicacion: "1G80G.5", fechaReporte: "25/12/2026 00:00", trafico: "EXPORT", alarma: "UNIDAD SIN CABLE DESDE LA GUARDA", pti: "PTI", observacion: "", linea: "HLC", ambito: "PATIO", reportada: "OK", estado: "WAITING", fijada: false },
+          { id: "a-2", unidad: "HLBU9791416", referencia: "GEN_CARRIER", ubicacion: "1D92F.1", fechaReporte: "CONFISCADA", trafico: "IMPORT", alarma: "SALTA BREAKER", pti: "PTI", observacion: "CONFISCADO", linea: "NN", ambito: "REGIMEN_ESPECIAL", reportada: "OK", estado: "WAITING", fijada: true }
         ]
       };
 
@@ -575,31 +540,25 @@
       let editingCorreoId = null;
       let editingAlarmaId = null;
 
-      function cloneDefault() {
-        return JSON.parse(JSON.stringify(DEFAULT_STATE));
-      }
+      function cloneDefault() { return JSON.parse(JSON.stringify(DEFAULT_STATE)); }
 
       function loadState() {
         try {
           const raw = localStorage.getItem(STORAGE_KEY);
           if (!raw) return cloneDefault();
-          const parsed = JSON.parse(raw);
+          const p = JSON.parse(raw);
           return {
-            header: { ...DEFAULT_STATE.header, ...(parsed.header || {}) },
-            itinerario: Array.isArray(parsed.itinerario) ? parsed.itinerario : cloneDefault().itinerario,
-            bloques: Array.isArray(parsed.bloques) ? parsed.bloques : cloneDefault().bloques,
-            naves: Array.isArray(parsed.naves) ? parsed.naves : cloneDefault().naves,
-            correos: Array.isArray(parsed.correos) ? parsed.correos : cloneDefault().correos,
-            alarmas: Array.isArray(parsed.alarmas) ? parsed.alarmas : cloneDefault().alarmas
+            header: { ...DEFAULT_STATE.header, ...(p.header || {}) },
+            itinerario: Array.isArray(p.itinerario) ? p.itinerario : cloneDefault().itinerario,
+            bloques: Array.isArray(p.bloques) ? p.bloques : cloneDefault().bloques,
+            naves: Array.isArray(p.naves) ? p.naves : cloneDefault().naves,
+            correos: Array.isArray(p.correos) ? p.correos : cloneDefault().correos,
+            alarmas: Array.isArray(p.alarmas) ? p.alarmas : cloneDefault().alarmas
           };
-        } catch {
-          return cloneDefault();
-        }
+        } catch { return cloneDefault(); }
       }
 
-      function saveState() {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      }
+      function saveState() { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
 
       function showToast(msg, type = "info") {
         const container = document.getElementById("toastContainer");
@@ -624,10 +583,44 @@
         return String(ref || "").trim().toUpperCase().replace(/\s+/g, "");
       }
 
-      // Regla solicitada:
-      // 1) GEN_CARRIER -> GEN_CARRIER
-      // 2) GEN_VESSEL -> GEN_VESSEL
-      // 3) Consulta en tabla ITINERARIO (cinta NAVES) por referencia (con tolerancia MA2026142 <-> MAE2026142)
+      // Parsea líneas copiadas de DP World:
+      // "CMA2026148 - CMA CGM JACQUES JOSEPH\tWCC080S19\t\t\tCMA\t2027-01-11 17:00:00.0..."
+      function parseItinerarioLine(rawLine) {
+        const line = String(rawLine || "").trim();
+        if (!line) return null;
+
+        // Ignorar cabecera si el usuario copió el encabezado de la tabla
+        if (/^nave\s+viaje\s+reefer\s*cutoff/i.test(line)) return null;
+
+        const cols = line.includes("\t")
+          ? line.split("\t").map((c) => c.trim())
+          : line.split(",").map((c) => c.trim());
+
+        let col0 = cols[0] || "";
+        let viaje = cols[1] || "";
+        let lineaNav = (cols[4] || cols[2] || "").toUpperCase();
+        let etb = cols[5] || cols[3] || "";
+
+        let referencia = "";
+        let nave = "";
+
+        // Caso principal DP World: "CMA2026148 - CMA CGM JACQUES JOSEPH"
+        const dashMatch = col0.match(/^([A-Z]{2,5}\d{5,8})\s*[-–—]\s*(.+)$/i);
+        if (dashMatch) {
+          referencia = normalizeRef(dashMatch[1]);
+          nave = dashMatch[2].trim().toUpperCase();
+        } else if (cols.length >= 2 && !/^\d/.test(cols[1]) && cols[1].length > 3 && !/^[A-Z0-9]{4,12}$/.test(cols[1])) {
+          referencia = normalizeRef(cols[0]);
+          nave = cols[1].trim().toUpperCase();
+        } else {
+          referencia = normalizeRef(cols[0]);
+          nave = (cols[1] || cols[0]).trim().toUpperCase();
+        }
+
+        if (!referencia || !nave) return null;
+        return { referencia, nave, viaje: viaje.toUpperCase(), linea: lineaNav, etb };
+      }
+
       function resolveNaveByReferencia(ref) {
         const clean = normalizeRef(ref);
         if (!clean) return "";
@@ -637,7 +630,6 @@
         const exact = state.itinerario.find((it) => normalizeRef(it.referencia) === clean);
         if (exact) return exact.nave;
 
-        // Tolerancia si el usuario escribe MA2026142 en vez de MAE2026142
         const alt = clean.replace(/^MA(\d)/, "MAE$1");
         const fuzzy = state.itinerario.find((it) => {
           const itRef = normalizeRef(it.referencia);
@@ -647,6 +639,13 @@
 
         const opNave = state.naves.find((n) => normalizeRef(n.referencia) === clean);
         return opNave ? opNave.nave : "";
+      }
+
+      function getGreetingByHour() {
+        const h = new Date().getHours();
+        if (h >= 0 && h <= 11) return "Buenos días";
+        if (h >= 12 && h <= 18) return "Buenas tardes";
+        return "Buenas noches";
       }
 
       function applyRibbonVisibility() {
@@ -708,8 +707,9 @@
           tr.innerHTML = `
             <td class="p-1.5 font-extrabold text-blue-950">${escapeHtml(it.referencia)}</td>
             <td class="p-1.5 font-bold">${escapeHtml(it.nave)}</td>
+            <td class="p-1.5 text-center text-slate-600">${escapeHtml(it.viaje || "")}</td>
             <td class="p-1.5 text-center">${escapeHtml(it.linea || "")}</td>
-            <td class="p-1.5 text-center text-slate-500">${escapeHtml(it.eta || "")}</td>
+            <td class="p-1.5 text-center text-slate-500">${escapeHtml(it.etb || "")}</td>
             <td class="p-1.5 text-center"><button type="button" data-del-it="${it.id}" class="text-rose-600 hover:bg-rose-50 px-1.5 py-0.5 rounded cursor-pointer">✕</button></td>
           `;
           tbody.appendChild(tr);
@@ -818,7 +818,7 @@
             <td class="p-1.5 border border-slate-200 whitespace-nowrap">${escapeHtml(a.fechaReporte)}</td>
             <td class="p-1.5 border border-slate-200 text-center font-bold text-blue-900">${escapeHtml(a.trafico)}</td>
             <td class="p-1.5 border border-slate-200 font-semibold">${escapeHtml(a.alarma)}</td>
-            <td class="p-1.5 border border-slate-200 font-extrabold text-rose-800">${escapeHtml(a.observacion || "")}</td>
+            <td class="p-1.5 border border-slate-200 text-center font-bold">${escapeHtml(a.pti || "PTI")}</td>
             <td class="p-1.5 border border-slate-200 text-center font-extrabold">${escapeHtml(a.linea)}</td>
             <td class="p-1.5 border border-slate-200 text-center"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-200">${escapeHtml(a.ambito)}</span></td>
             <td class="p-1.5 border border-slate-200 text-center"><button type="button" data-toggle-reportada="${a.id}" class="px-2 py-0.5 rounded-md text-[11px] font-extrabold bg-emerald-100 text-emerald-800 cursor-pointer">${escapeHtml(a.reportada)}</button></td>
@@ -849,7 +849,7 @@
         applyRibbonVisibility();
       }
 
-      // Cinta events
+      // Cinta
       document.querySelectorAll(".ribbon-btn").forEach((btn) => {
         btn.addEventListener("click", () => { activeRibbonTab = btn.dataset.ribbonTab; applyRibbonVisibility(); });
       });
@@ -857,7 +857,7 @@
         activeRibbonTab = "CORREOS"; applyRibbonVisibility(); document.getElementById("correoLineaInput").focus();
       });
 
-      // Pegar itinerario DP World
+      // Itinerario DP World
       document.getElementById("btnTogglePegarItinerario").addEventListener("click", () => {
         document.getElementById("panelPegarItinerario").classList.toggle("hidden");
       });
@@ -866,30 +866,22 @@
       });
       document.getElementById("btnProcesarItinerario").addEventListener("click", () => {
         const raw = document.getElementById("pasteItinerarioTextarea").value || "";
-        const lines = raw.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+        const lines = raw.split(/\r?\n/);
         let count = 0;
 
-        lines.forEach((line) => {
-          let cols = line.includes("\t") ? line.split("\t").map((c) => c.trim()) : line.split(",").map((c) => c.trim());
-          let referencia = "", nave = "", lineaNav = "", eta = "";
-
-          if (cols.length >= 2) {
-            referencia = normalizeRef(cols[0]);
-            nave = cols[1].toUpperCase();
-            lineaNav = (cols[2] || "").toUpperCase();
-            eta = cols[3] || "";
-          } else if (line.includes(" - ")) {
-            const parts = line.split(" - ");
-            referencia = normalizeRef(parts[0]);
-            nave = parts.slice(1).join(" - ").trim().toUpperCase();
-          }
-
-          if (!referencia || !nave) return;
-          const existing = state.itinerario.find((it) => normalizeRef(it.referencia) === referencia);
+        lines.forEach((rawLine, idx) => {
+          const parsed = parseItinerarioLine(rawLine);
+          if (!parsed) return;
+          const existing = state.itinerario.find((it) => normalizeRef(it.referencia) === parsed.referencia);
           if (existing) {
-            Object.assign(existing, { nave, linea: lineaNav || existing.linea, eta: eta || existing.eta });
+            Object.assign(existing, {
+              nave: parsed.nave,
+              viaje: parsed.viaje || existing.viaje,
+              linea: parsed.linea || existing.linea,
+              etb: parsed.etb || existing.etb
+            });
           } else {
-            state.itinerario.unshift({ id: "it-" + Date.now() + "-" + count, referencia, nave, linea: lineaNav, eta });
+            state.itinerario.unshift({ id: "it-" + Date.now() + "-" + idx, ...parsed });
           }
           count++;
         });
@@ -899,19 +891,17 @@
         renderAlarmas();
         document.getElementById("pasteItinerarioTextarea").value = "";
         document.getElementById("panelPegarItinerario").classList.add("hidden");
-        showToast(`Itinerario actualizado (${count} referencias).`, "success");
+        showToast(`Itinerario importado (${count} naves separadas limpiamente).`, "success");
       });
 
       document.getElementById("itinerarioTbody").addEventListener("click", (e) => {
         const btn = e.target.closest("[data-del-it]");
         if (!btn) return;
         state.itinerario = state.itinerario.filter((it) => it.id !== btn.dataset.delIt);
-        saveState();
-        renderItinerario();
-        renderAlarmas();
+        saveState(); renderItinerario(); renderAlarmas();
       });
 
-      // Resolver nave en tiempo real al escribir referencia en formulario de alarma
+      // Auto-resolver nave
       const almRefInput = document.getElementById("almReferencia");
       const almNaveInput = document.getElementById("almNaveResuelta");
       function syncFormNave() {
@@ -920,13 +910,12 @@
       }
       almRefInput.addEventListener("input", syncFormNave);
 
-      // Header inputs
+      // Header
       ["shiftFecha", "shiftHorario", "turnoSaliente", "turnoEntrante", "shiftObservaciones"].forEach((id) => {
         document.getElementById(id).addEventListener("input", (e) => {
           const map = { shiftFecha: "fecha", shiftHorario: "horario", turnoSaliente: "turnoSaliente", turnoEntrante: "turnoEntrante", shiftObservaciones: "observaciones" };
           state.header[map[id]] = id === "turnoSaliente" || id === "turnoEntrante" ? e.target.value.toUpperCase() : e.target.value;
-          saveState();
-          renderRibbonBadges();
+          saveState(); renderRibbonBadges();
         });
       });
 
@@ -980,7 +969,7 @@
         const linea = document.getElementById("correoLineaInput").value.trim().toUpperCase();
         const para = document.getElementById("correoParaInput").value.trim();
         const cc = document.getElementById("correoCcInput").value.trim();
-        const asuntoBase = document.getElementById("correoAsuntoInput").value.trim() || "NOVEDAD REEFER - ";
+        const asuntoBase = document.getElementById("correoAsuntoInput").value.trim() || "UNIDAD CON PROBLEMAS TÉCNICOS M/N";
         if (!linea || !para) return;
         if (editingCorreoId) {
           const it = state.correos.find((c) => c.id === editingCorreoId);
@@ -1016,18 +1005,6 @@
       });
 
       // Alarmas
-      const obsInput = document.getElementById("almObservacion");
-      obsInput.addEventListener("input", () => {
-        const v = obsInput.value.toUpperCase();
-        if (v.includes("CONFISC") || v.includes("RETIRO") || v.includes("TRASVASIJE")) {
-          document.getElementById("almAmbito").value = "REGIMEN_ESPECIAL";
-          document.getElementById("almFijada").checked = true;
-        }
-      });
-      document.querySelectorAll(".quick-obs").forEach((btn) => {
-        btn.addEventListener("click", () => { obsInput.value = btn.dataset.obs; obsInput.dispatchEvent(new Event("input")); });
-      });
-
       document.getElementById("formAlarma").addEventListener("submit", (e) => {
         e.preventDefault();
         const unidad = document.getElementById("almUnidad").value.trim().toUpperCase();
@@ -1036,7 +1013,8 @@
         const fechaReporte = document.getElementById("almFechaReporte").value.trim() || new Date().toLocaleString("es-EC");
         const trafico = document.getElementById("almTrafico").value;
         const linea = document.getElementById("almLinea").value.trim().toUpperCase();
-        const alarma = document.getElementById("almAlarma").value.trim();
+        const alarma = document.getElementById("almAlarma").value.trim().toUpperCase();
+        const pti = document.getElementById("almPti").value.trim().toUpperCase() || "PTI";
         const observacion = document.getElementById("almObservacion").value.trim().toUpperCase();
         const ambito = document.getElementById("almAmbito").value;
         const estado = document.getElementById("almEstado").value;
@@ -1045,13 +1023,14 @@
 
         if (editingAlarmaId) {
           const it = state.alarmas.find((a) => a.id === editingAlarmaId);
-          if (it) Object.assign(it, { unidad, referencia, ubicacion, fechaReporte, trafico, linea, alarma, observacion, ambito, estado, fijada, reportada });
+          if (it) Object.assign(it, { unidad, referencia, ubicacion, fechaReporte, trafico, alarma, pti, observacion, linea, ambito, estado, fijada, reportada });
           editingAlarmaId = null;
           document.getElementById("btnSubmitAlarma").textContent = "+ Agregar Registro";
         } else {
-          state.alarmas.unshift({ id: "a-" + Date.now(), unidad, referencia, ubicacion, fechaReporte, trafico, alarma, observacion, linea, ambito, reportada, estado, fijada });
+          state.alarmas.unshift({ id: "a-" + Date.now(), unidad, referencia, ubicacion, fechaReporte, trafico, alarma, pti, observacion, linea, ambito, reportada, estado, fijada });
         }
         e.target.reset();
+        document.getElementById("almPti").value = "PTI";
         almNaveInput.value = "";
         saveState(); renderAlarmas();
         showToast(`Registro ${unidad} guardado · Nave: ${resolveNaveByReferencia(referencia) || "N/A"}`, "success");
@@ -1060,6 +1039,7 @@
       document.getElementById("btnLimpiarFormAlarma").addEventListener("click", () => {
         editingAlarmaId = null;
         document.getElementById("formAlarma").reset();
+        document.getElementById("almPti").value = "PTI";
         almNaveInput.value = "";
         document.getElementById("btnSubmitAlarma").textContent = "+ Agregar Registro";
       });
@@ -1094,9 +1074,10 @@
           syncFormNave();
           document.getElementById("almUbicacion").value = it.ubicacion;
           document.getElementById("almFechaReporte").value = it.fechaReporte;
-          document.getElementById("almTrafico").value = it.trafico || "IMPORT";
+          document.getElementById("almTrafico").value = it.trafico || "EXPORT";
           document.getElementById("almLinea").value = it.linea;
           document.getElementById("almAlarma").value = it.alarma;
+          document.getElementById("almPti").value = it.pti || "PTI";
           document.getElementById("almObservacion").value = it.observacion || "";
           document.getElementById("almAmbito").value = it.ambito || "PATIO";
           document.getElementById("almEstado").value = it.estado || "WAITING";
@@ -1107,58 +1088,89 @@
         if (dl) { state.alarmas = state.alarmas.filter((a) => a.id !== dl.dataset.delAlarma); saveState(); renderAlarmas(); }
       });
 
+      // Correo exacto estilo DP World (imagen de referencia)
       function triggerEmailForAlarm(item) {
-        const dir = state.correos.find((c) => c.linea.toUpperCase() === String(item.linea || "").toUpperCase());
-        if (!dir) { showToast(`No se encontró la línea '${item.linea}' en CONF_CORREOS.`, "warn"); return; }
-        item.reportada = "OK"; saveState(); renderAlarmas();
+        const dir = state.correos.find((c) => c.linea.toUpperCase() === String(item.linea || "").toUpperCase()) || {
+          linea: item.linea,
+          para: "",
+          cc: "Planeamiento DP World Posorja; Reefers DP World Posorja",
+          asuntoBase: "UNIDAD CON PROBLEMAS TÉCNICOS M/N"
+        };
+        item.reportada = "OK";
+        saveState();
+        renderAlarmas();
 
         const naveRes = resolveNaveByReferencia(item.referencia) || item.referencia || "TERMINAL";
-        const asunto = `${item.unidad} ${dir.asuntoBase || ""}${item.referencia || ""} - ${naveRes}`.trim();
+        const saludo = getGreetingByHour();
+        const asunto = `${item.unidad} ${dir.asuntoBase || "UNIDAD CON PROBLEMAS TÉCNICOS M/N"} ${item.referencia || ""} - ${naveRes}`.trim();
         const novedad = item.observacion ? `${item.alarma} (${item.observacion})` : item.alarma;
 
-        const htmlTable = `
-          <div style="font-family:Arial,sans-serif;font-size:10pt;color:#000;">
-            <p>Estimados Sres. <strong>${escapeHtml(item.linea)}</strong></p>
-            <table style="border-collapse:collapse;font-size:9pt;width:100%;">
+        const htmlEmail = `
+          <div id="outlookCorreoCompleto" style="font-family:Calibri,Arial,sans-serif;font-size:11pt;color:#111827;line-height:1.45;">
+            <p style="margin:0 0 10px 0;">Estimados Sres. ${escapeHtml(item.linea)}</p>
+            <p style="margin:0 0 14px 0;">${escapeHtml(saludo)}, notar la siguiente unidad que presenta problemas técnicos en la terminal.</p>
+            <table style="border-collapse:collapse;font-family:Calibri,Arial,sans-serif;font-size:9.5pt;width:100%;margin:0 0 16px 0;">
               <thead>
                 <tr>
-                  <th style="background:#17365D;color:#fff;border:1px solid #808080;padding:6px;">UNIDAD</th>
-                  <th style="background:#17365D;color:#fff;border:1px solid #808080;padding:6px;">NAVE</th>
-                  <th style="background:#17365D;color:#fff;border:1px solid #808080;padding:6px;">REF</th>
-                  <th style="background:#17365D;color:#fff;border:1px solid #808080;padding:6px;">UBICACIÓN</th>
-                  <th style="background:#17365D;color:#fff;border:1px solid #808080;padding:6px;">NOVEDAD</th>
-                  <th style="background:#17365D;color:#fff;border:1px solid #808080;padding:6px;">ESTADO</th>
+                  <th style="background-color:#17365D;color:#ffffff;border:1px solid #17365D;padding:7px 8px;text-align:center;">UNIDAD</th>
+                  <th style="background-color:#17365D;color:#ffffff;border:1px solid #17365D;padding:7px 8px;text-align:center;">NAVE</th>
+                  <th style="background-color:#17365D;color:#ffffff;border:1px solid #17365D;padding:7px 8px;text-align:center;">TRÁFICO</th>
+                  <th style="background-color:#17365D;color:#ffffff;border:1px solid #17365D;padding:7px 8px;text-align:center;">LÍNEA</th>
+                  <th style="background-color:#17365D;color:#ffffff;border:1px solid #17365D;padding:7px 8px;text-align:center;">POSICIÓN</th>
+                  <th style="background-color:#17365D;color:#ffffff;border:1px solid #17365D;padding:7px 8px;text-align:center;">NOVEDAD</th>
+                  <th style="background-color:#17365D;color:#ffffff;border:1px solid #17365D;padding:7px 8px;text-align:center;">PTI</th>
                 </tr>
               </thead>
               <tbody>
                 <tr>
-                  <td style="border:1px solid #808080;padding:6px;text-align:center;font-weight:bold;">${escapeHtml(item.unidad)}</td>
-                  <td style="border:1px solid #808080;padding:6px;text-align:center;">${escapeHtml(naveRes)}</td>
-                  <td style="border:1px solid #808080;padding:6px;text-align:center;">${escapeHtml(item.referencia)}</td>
-                  <td style="border:1px solid #808080;padding:6px;text-align:center;">${escapeHtml(item.ubicacion)}</td>
-                  <td style="border:1px solid #808080;padding:6px;text-align:center;">${escapeHtml(novedad)}</td>
-                  <td style="border:1px solid #808080;padding:6px;text-align:center;">${escapeHtml(item.estado)}</td>
+                  <td style="border:1px solid #cbd5e1;padding:7px 8px;text-align:center;font-weight:700;">${escapeHtml(item.unidad)}</td>
+                  <td style="border:1px solid #cbd5e1;padding:7px 8px;text-align:center;">${escapeHtml(naveRes)}</td>
+                  <td style="border:1px solid #cbd5e1;padding:7px 8px;text-align:center;">${escapeHtml(item.trafico || "EXPORT")}</td>
+                  <td style="border:1px solid #cbd5e1;padding:7px 8px;text-align:center;">${escapeHtml(item.linea)}</td>
+                  <td style="border:1px solid #cbd5e1;padding:7px 8px;text-align:center;">${escapeHtml(item.ubicacion)}</td>
+                  <td style="border:1px solid #cbd5e1;padding:7px 8px;text-align:center;">${escapeHtml(novedad)}</td>
+                  <td style="border:1px solid #cbd5e1;padding:7px 8px;text-align:center;">${escapeHtml(item.pti || "PTI")}</td>
                 </tr>
               </tbody>
             </table>
+            <p style="margin:0 0 10px 0;">Favor confirmar por esta vía tiempo estimado de asistencia a la unidad y el término de la reparación.</p>
+            <p style="margin:0 0 18px 0;">Quedamos a la espera de la asistencia del departamento técnico.</p>
+            <p style="margin:0 0 12px 0;">Saludos cordiales/Kind Regards,</p>
+            <p style="margin:0;font-weight:700;">José Jarrín Gaibor</p>
+            <p style="margin:0;color:#475569;">Reefer Monitor</p>
+            <p style="margin:6px 0 0 0;font-weight:800;color:#002060;letter-spacing:0.5px;">DP WORLD</p>
           </div>
         `;
 
-        document.getElementById("outlookParaText").textContent = dir.para;
+        const plainBody = [
+          `Estimados Sres. ${item.linea}`,
+          `${saludo}, notar la siguiente unidad que presenta problemas técnicos en la terminal.`,
+          `UNIDAD: ${item.unidad} | NAVE: ${naveRes} | TRÁFICO: ${item.trafico || "EXPORT"} | LÍNEA: ${item.linea} | POSICIÓN: ${item.ubicacion} | NOVEDAD: ${novedad} | PTI: ${item.pti || "PTI"}`,
+          `Favor confirmar por esta vía tiempo estimado de asistencia a la unidad y el término de la reparación.`,
+          `Quedamos a la espera de la asistencia del departamento técnico.`,
+          `Saludos cordiales/Kind Regards,\nJosé Jarrín Gaibor\nReefer Monitor\nDP WORLD`
+        ].join("\n\n");
+
+        document.getElementById("outlookParaText").textContent = dir.para || "(Configurar en CONF_CORREOS)";
         document.getElementById("outlookCcText").textContent = dir.cc || "(Ninguno)";
         document.getElementById("outlookAsuntoText").textContent = asunto;
-        document.getElementById("outlookPreviewBox").innerHTML = htmlTable;
-        document.getElementById("btnAbrirMailtoLink").href = `mailto:${encodeURIComponent(dir.para)}?cc=${encodeURIComponent(dir.cc || "")}&subject=${encodeURIComponent(asunto)}&body=${encodeURIComponent(`${item.unidad} | Nave: ${naveRes} | Ref: ${item.referencia} | Ubic: ${item.ubicacion} | ${novedad}`)}`;
+        document.getElementById("outlookPreviewBox").innerHTML = htmlEmail;
+        document.getElementById("btnAbrirMailtoLink").href = `mailto:${encodeURIComponent(dir.para || "")}?cc=${encodeURIComponent(dir.cc || "")}&subject=${encodeURIComponent(asunto)}&body=${encodeURIComponent(plainBody)}`;
         document.getElementById("modalOutlook").classList.remove("hidden");
       }
 
       document.getElementById("btnCopiarTablaHtml").addEventListener("click", async () => {
         const el = document.getElementById("outlookPreviewBox");
         try {
-          await navigator.clipboard.write([new ClipboardItem({ "text/html": new Blob([el.innerHTML], { type: "text/html" }), "text/plain": new Blob([el.innerText], { type: "text/plain" }) })]);
-          showToast("Tabla HTML copiada para Outlook.", "success");
+          await navigator.clipboard.write([
+            new ClipboardItem({
+              "text/html": new Blob([el.innerHTML], { type: "text/html" }),
+              "text/plain": new Blob([el.innerText], { type: "text/plain" })
+            })
+          ]);
+          showToast("Correo HTML completo copiado para Outlook.", "success");
         } catch {
-          showToast("No se pudo copiar la tabla HTML.", "error");
+          showToast("No se pudo copiar automáticamente.", "error");
         }
       });
 
@@ -1191,14 +1203,14 @@
         state.bloques.forEach((b) => wsTurno.addRow([b.bloque, b.tecnicos, Number(b.reeferPatio) || 0]));
 
         const wsNav = wb.addWorksheet("ITINERARIO_NAVES");
-        const hNav = wsNav.addRow(["REFERENCIA", "NAVE", "LINEA", "ETA"]);
+        const hNav = wsNav.addRow(["REFERENCIA", "NAVE", "VIAJE", "LINEA", "ETB"]);
         hNav.eachCell((c) => { c.fill = navyFill; c.font = { bold: true, color: { argb: "FFFFFFFF" } }; c.border = thinBorder; });
-        state.itinerario.forEach((it) => wsNav.addRow([it.referencia, it.nave, it.linea, it.eta]));
+        state.itinerario.forEach((it) => wsNav.addRow([it.referencia, it.nave, it.viaje, it.linea, it.etb]));
 
         const wsAlm = wb.addWorksheet("ALARMAS_CON_NAVE");
-        const hAlm = wsAlm.addRow(["UNIDAD", "REFERENCIA", "NAVE_RESUELTA", "UBICACION", "FECHA_REPORTE", "TRAFICO", "ALARMA", "OBSERVACION", "LINEA", "AMBITO", "REPORTADA", "ESTADO"]);
+        const hAlm = wsAlm.addRow(["UNIDAD", "REFERENCIA", "NAVE_RESUELTA", "POSICION", "FECHA_REPORTE", "TRAFICO", "NOVEDAD", "PTI", "LINEA", "AMBITO", "REPORTADA", "ESTADO"]);
         hAlm.eachCell((c) => { c.fill = navyFill; c.font = { bold: true, color: { argb: "FFFFFFFF" } }; c.border = thinBorder; });
-        state.alarmas.forEach((a) => wsAlm.addRow([a.unidad, a.referencia, resolveNaveByReferencia(a.referencia), a.ubicacion, a.fechaReporte, a.trafico, a.alarma, a.observacion, a.linea, a.ambito, a.reportada, a.estado]));
+        state.alarmas.forEach((a) => wsAlm.addRow([a.unidad, a.referencia, resolveNaveByReferencia(a.referencia), a.ubicacion, a.fechaReporte, a.trafico, a.alarma, a.pti, a.linea, a.ambito, a.reportada, a.estado]));
 
         const wsCorr = wb.addWorksheet("CONF_CORREOS");
         state.correos.forEach((c) => wsCorr.addRow([c.linea, c.para, c.cc, c.asuntoBase]));
@@ -1211,7 +1223,7 @@
         a.download = `CAMBIO GUARDIA ${state.header.turnoSaliente || "GRUPO"} ${state.header.fecha || "REPORTE"}.xlsx`;
         a.click();
         URL.revokeObjectURL(url);
-        showToast("Excel multi-hoja exportado (incluye ITINERARIO_NAVES y NAVE_RESUELTA).", "success");
+        showToast("Excel multi-hoja exportado.", "success");
       });
 
       document.getElementById("btnExportarJson").addEventListener("click", () => {
