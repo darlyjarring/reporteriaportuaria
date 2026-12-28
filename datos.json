@@ -1,7 +1,7 @@
 {
   "fuente": "https://dponline.dpworldposorja.ec/ItinerarioNaves/data",
-  "actualizado_utc": "2026-12-27T23:38:25.757951+00:00",
-  "actualizado_ec": "2026-12-27 18:38:25",
+  "actualizado_utc": "2026-12-28T03:21:21.494302+00:00",
+  "actualizado_ec": "2026-12-27 22:21:21",
   "total": 55,
   "naves": [
     {
@@ -275,24 +275,6 @@
       "servicio": "MSW"
     },
     {
-      "gkey": "1990537058",
-      "referencia": "CMA2026142",
-      "nave": "CMA CGM CARL ANTOINE",
-      "viaje": "WCC040S19",
-      "viaje_salida": "WCC040S19",
-      "reefer": "2026-12-28 07:00:00",
-      "dry": "2026-12-28 07:00:00",
-      "linea": "CMA",
-      "etb": "2026-12-28 18:00:00",
-      "etd": "2026-12-29 11:00:00",
-      "ata": "",
-      "atd": "",
-      "status": "TO ARRIVE",
-      "origen": "COBUN",
-      "destino": "COBUN",
-      "servicio": "SWX_SB"
-    },
-    {
       "gkey": "1983444789",
       "referencia": "MAE2026146",
       "nave": "LEDA MAERSK",
@@ -311,6 +293,24 @@
       "servicio": "ECUMED"
     },
     {
+      "gkey": "1990537058",
+      "referencia": "CMA2026142",
+      "nave": "CMA CGM CARL ANTOINE",
+      "viaje": "WCC040S19",
+      "viaje_salida": "WCC040S19",
+      "reefer": "2026-12-28 07:00:00",
+      "dry": "2026-12-28 07:00:00",
+      "linea": "CMA",
+      "etb": "2026-12-28 16:00:00",
+      "etd": "2026-12-29 11:00:00",
+      "ata": "",
+      "atd": "",
+      "status": "TO ARRIVE",
+      "origen": "COBUN",
+      "destino": "COBUN",
+      "servicio": "SWX_SB"
+    },
+    {
       "gkey": "1983444930",
       "referencia": "MAE2026148",
       "nave": "SEALAND LOS ANGELES",
@@ -320,7 +320,7 @@
       "dry": "2026-12-27 00:00:00",
       "linea": "MAE",
       "etb": "2026-12-27 09:30:00",
-      "etd": "2026-12-28 14:00:00",
+      "etd": "2026-12-28 13:00:00",
       "ata": "2026-12-27 09:35:00",
       "atd": "",
       "status": "IN OPERATION",
