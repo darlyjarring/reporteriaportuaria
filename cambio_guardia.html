@@ -39,7 +39,7 @@
             Operaciones Reefer · Cambio de Guardia
           </h1>
           <p class="text-xs text-blue-200">
-            Excel Hoja1 (Sin Correos) · Cintas Amplias · NAVES DP World · Correo DPW
+            Excel Hoja1 + Logo DPW (Sin Correos) · Cintas Amplias · NAVES DP World
           </p>
         </div>
       </div>
@@ -485,7 +485,7 @@
     (function () {
       "use strict";
 
-      const STORAGE_KEY = "CAMBIO_GUARDIA_REEFER_V6";
+      const STORAGE_KEY = "CAMBIO_GUARDIA_REEFER_V7";
 
       const DEFAULT_STATE = {
         header: {
@@ -613,6 +613,57 @@
         if (h >= 0 && h <= 11) return "Buenos días";
         if (h >= 12 && h <= 18) return "Buenas tardes";
         return "Buenas noches";
+      }
+
+      function getDpWorldLogoBase64() {
+        const canvas = document.createElement("canvas");
+        canvas.width = 260;
+        canvas.height = 240;
+        const ctx = canvas.getContext("2d");
+
+        ctx.fillStyle = "#FFFFFF";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.lineWidth = 14;
+        ctx.strokeStyle = "#000000";
+        ctx.strokeRect(7, 7, canvas.width - 14, canvas.height - 14);
+
+        ctx.save();
+        ctx.strokeStyle = "#E11D5A";
+        ctx.lineWidth = 22;
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.arc(130, 96, 56, Math.PI * 0.95, Math.PI * 1.85);
+        ctx.stroke();
+        ctx.restore();
+
+        ctx.save();
+        ctx.strokeStyle = "#1F2937";
+        ctx.lineWidth = 16;
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.arc(130, 108, 52, Math.PI * 0.15, Math.PI * 0.78);
+        ctx.stroke();
+        ctx.restore();
+
+        ctx.save();
+        ctx.fillStyle = "#10B981";
+        ctx.beginPath();
+        ctx.moveTo(42, 128);
+        ctx.quadraticCurveTo(95, 132, 148, 102);
+        ctx.quadraticCurveTo(182, 84, 214, 72);
+        ctx.quadraticCurveTo(184, 118, 132, 136);
+        ctx.quadraticCurveTo(86, 152, 42, 128);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+
+        ctx.fillStyle = "#111827";
+        ctx.font = "800 34px Inter, Arial, sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText("DP WORLD", 130, 196);
+
+        return canvas.toDataURL("image/png").split(",")[1];
       }
 
       function applyRibbonVisibility() {
@@ -1110,240 +1161,247 @@
         showToast("Reporte copiado.", "success");
       });
 
-      // EXPORTAR .XLSX EN UNA SOLA HOJA (Hoja1) — DISEÑO IDÉNTICO A LA CAPTURA
-document.getElementById("btnExportarExcel").addEventListener("click", async () => {
-  const wb = new ExcelJS.Workbook();
-  const ws = wb.addWorksheet("Hoja1");
+      // EXPORTAR .XLSX EN UNA SOLA HOJA (Hoja1) — SIN CONF_CORREOS, CON LOGO DPW Y 3 BLOQUES DE ALARMAS
+      document.getElementById("btnExportarExcel").addEventListener("click", async () => {
+        const wb = new ExcelJS.Workbook();
+        const ws = wb.addWorksheet("Hoja1");
 
-  const navyFill   = { type: "pattern", pattern: "solid", fgColor: { argb: "FF002060" } };
-  const redFill    = { type: "pattern", pattern: "solid", fgColor: { argb: "FFFF0000" } };
-  const ambFill    = { type: "pattern", pattern: "solid", fgColor: { argb: "FFFFC000" } };
-  const yellowFill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFFFFF00" } };
-  const okFill     = { type: "pattern", pattern: "solid", fgColor: { argb: "FF00B0F0" } };
-  const waitFill   = { type: "pattern", pattern: "solid", fgColor: { argb: "FF92D050" } };
-  const whiteFill  = { type: "pattern", pattern: "solid", fgColor: { argb: "FFFFFFFF" } };
-  const thin       = { style: "thin", color: { argb: "FF000000" } };
-  const borderAll  = { top: thin, left: thin, bottom: thin, right: thin };
+        const navyFill   = { type: "pattern", pattern: "solid", fgColor: { argb: "FF002060" } };
+        const redFill    = { type: "pattern", pattern: "solid", fgColor: { argb: "FFFF0000" } };
+        const ambFill    = { type: "pattern", pattern: "solid", fgColor: { argb: "FFFFC000" } };
+        const yellowFill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFFFFF00" } };
+        const okFill     = { type: "pattern", pattern: "solid", fgColor: { argb: "FF00B0F0" } };
+        const waitFill   = { type: "pattern", pattern: "solid", fgColor: { argb: "FF92D050" } };
+        const whiteFill  = { type: "pattern", pattern: "solid", fgColor: { argb: "FFFFFFFF" } };
+        const thin       = { style: "thin", color: { argb: "FF000000" } };
+        const borderAll  = { top: thin, left: thin, bottom: thin, right: thin };
 
-  function styleRange(r1, c1, r2, c2, fill, font, alignment, border) {
-    for (let r = r1; r <= r2; r++) {
-      for (let c = c1; c <= c2; c++) {
-        const cell = ws.getCell(r, c);
-        if (fill) cell.fill = fill;
-        if (font) cell.font = font;
-        if (alignment) cell.alignment = alignment;
-        if (border) cell.border = border;
-      }
-    }
-  }
-
-  // 1. CAJA LOGO DP WORLD (A2:B6)
-  ws.mergeCells("A2:B6");
-  ws.getCell("A2").value = "DP WORLD";
-  styleRange(2, 1, 6, 2, whiteFill, { bold: true, color: { argb: "FF002060" }, size: 12 }, { horizontal: "center", vertical: "middle" }, borderAll);
-
-  // 2. BANNER OPERACIONES REEFER (C4:H4)
-  ws.mergeCells("C4:H4");
-  ws.getCell("C4").value = "OPERACIONES REEFER";
-  styleRange(4, 3, 4, 8, navyFill, { bold: true, color: { argb: "FFFFFFFF" }, size: 11 }, { horizontal: "center", vertical: "middle" }, borderAll);
-
-  // 3. TABLA FECHA / SALIENTE / ENTRANTE (C6:H8)
-  const metaRows = [
-    [6, "FECHA", state.header.fecha || ""],
-    [7, "TURNO SALIENTE", state.header.turnoSaliente || ""],
-    [8, "TURNO ENTRANTE", state.header.turnoEntrante || ""]
-  ];
-  metaRows.forEach(([r, lbl, val]) => {
-    ws.mergeCells(r, 3, r, 4);
-    ws.mergeCells(r, 5, r, 8);
-    ws.getCell(r, 3).value = lbl;
-    ws.getCell(r, 5).value = val;
-    styleRange(r, 3, r, 4, whiteFill, { bold: true, size: 10 }, { horizontal: "center", vertical: "middle" }, borderAll);
-    styleRange(r, 5, r, 8, whiteFill, { bold: true, size: 10 }, { horizontal: "center", vertical: "middle" }, borderAll);
-  });
-
-  // 4. FRANJA REPORTE DE CAMBIO DE TURNO (A10:M10)
-  ws.mergeCells("A10:M10");
-  ws.getCell("A10").value = "   REPORTE DE CAMBIO DE TURNO";
-  styleRange(10, 1, 10, 13, navyFill, { bold: true, color: { argb: "FFFFFFFF" }, size: 11 }, { horizontal: "left", vertical: "middle" }, borderAll);
-
-  // 5. FECHA / HORA (A12:D13) + OBSERVACIONES (E12:M13)
-  ws.mergeCells("A12:B12");
-  ws.mergeCells("C12:D12");
-  ws.getCell("A12").value = "FECHA";
-  ws.getCell("C12").value = { formula: "E6" };
-  styleRange(12, 1, 12, 2, navyFill, { bold: true, color: { argb: "FFFFFFFF" }, size: 10 }, { horizontal: "center", vertical: "middle" }, borderAll);
-  styleRange(12, 3, 12, 4, whiteFill, { bold: true, size: 10 }, { horizontal: "center", vertical: "middle" }, borderAll);
-
-  ws.mergeCells("A13:B13");
-  ws.mergeCells("C13:D13");
-  ws.getCell("A13").value = "HORA";
-  ws.getCell("C13").value = state.header.horario || "07:00 A 19:00";
-  styleRange(13, 1, 13, 2, navyFill, { bold: true, color: { argb: "FFFFFFFF" }, size: 10 }, { horizontal: "center", vertical: "middle" }, borderAll);
-  styleRange(13, 3, 13, 4, whiteFill, { bold: true, size: 10 }, { horizontal: "center", vertical: "middle" }, borderAll);
-
-  ws.mergeCells("E12:M13");
-  ws.getCell("E12").value = state.header.observaciones ? `OBSERVACIONES: ${state.header.observaciones}` : "OBSERVACIONES";
-  styleRange(12, 5, 13, 13, navyFill, { bold: true, color: { argb: "FFFFFFFF" }, size: 10 }, { horizontal: "left", vertical: "middle", wrapText: true }, borderAll);
-
-  // 6. TABLA BLOQUES (A14:D...)
-  ws.getCell("A14").value = "BLOQUES";
-  ws.mergeCells("B14:C14");
-  ws.getCell("B14").value = "TECNICOS";
-  ws.getCell("D14").value = "REEFER EN PATIO";
-  styleRange(14, 1, 14, 4, navyFill, { bold: true, color: { argb: "FFFFFFFF" }, size: 10 }, { horizontal: "center", vertical: "middle" }, borderAll);
-
-  let rowB = 16;
-  const startB = rowB;
-  state.bloques.forEach((b) => {
-    ws.getCell(rowB, 1).value = b.bloque;
-    ws.mergeCells(rowB, 2, rowB, 3);
-    ws.getCell(rowB, 2).value = b.tecnicos;
-    ws.getCell(rowB, 4).value = Number(b.reeferPatio) || 0;
-    styleRange(rowB, 1, rowB, 4, whiteFill, { bold: true, size: 9.5 }, { horizontal: "center", vertical: "middle" }, borderAll);
-    rowB++;
-  });
-  const endB = Math.max(startB, rowB - 1);
-  ws.mergeCells(rowB, 1, rowB, 3);
-  ws.getCell(rowB, 1).value = "TOTAL UNID.";
-  ws.getCell(rowB, 4).value = { formula: `SUM(D${startB}:D${endB})` };
-  styleRange(rowB, 1, rowB, 4, whiteFill, { bold: true, size: 10 }, { horizontal: "center", vertical: "middle" }, borderAll);
-
-  // 7. RECUADRO AMARILLO LATERAL (E15:M{rowB}) PARA PEGAR TABLA/CAPTURA
-  const yellowEndRow = Math.max(36, rowB);
-  ws.mergeCells(15, 5, yellowEndRow, 13);
-  styleRange(15, 5, yellowEndRow, 13, yellowFill, { bold: true, color: { argb: "FF808000" }, size: 10 }, { horizontal: "center", vertical: "middle" }, borderAll);
-
-  // 8. TABLA NAVES (A:H) + CUADRO LATERAL BLOQUE / T. REEFER (K:L)
-  const rNavHdr = yellowEndRow + 2;
-  ws.mergeCells(rNavHdr, 1, rNavHdr + 1, 2);
-  ws.getCell(rNavHdr, 1).value = "NAVE";
-  ws.mergeCells(rNavHdr, 3, rNavHdr + 1, 3);
-  ws.getCell(rNavHdr, 3).value = "TECNICOS";
-  ws.mergeCells(rNavHdr, 4, rNavHdr + 1, 4);
-  ws.getCell(rNavHdr, 4).value = "EMBARCADAS";
-  ws.mergeCells(rNavHdr, 5, rNavHdr + 1, 5);
-  ws.getCell(rNavHdr, 5).value = "DESCARGADAS";
-  ws.mergeCells(rNavHdr, 6, rNavHdr, 7);
-  ws.getCell(rNavHdr, 6).value = "PENDIENTE";
-  ws.mergeCells(rNavHdr, 8, rNavHdr + 1, 8);
-  ws.getCell(rNavHdr, 8).value = "REFERENCIA";
-  styleRange(rNavHdr, 1, rNavHdr + 1, 8, navyFill, { bold: true, color: { argb: "FFFFFFFF" }, size: 9.5 }, { horizontal: "center", vertical: "middle" }, borderAll);
-
-  ws.getCell(rNavHdr + 1, 6).value = "EMBARQUE";
-  ws.getCell(rNavHdr + 1, 7).value = "DESCARGA";
-  styleRange(rNavHdr + 1, 6, rNavHdr + 1, 7, whiteFill, { bold: true, size: 9 }, { horizontal: "center", vertical: "middle" }, borderAll);
-
-  let rNav = rNavHdr + 2;
-  state.naves.forEach((n) => {
-    ws.mergeCells(rNav, 1, rNav, 2);
-    ws.getCell(rNav, 1).value = n.nave;
-    ws.getCell(rNav, 3).value = n.tecnicos;
-    ws.getCell(rNav, 4).value = Number(n.embarcadas) || 0;
-    ws.getCell(rNav, 5).value = Number(n.descargadas) || 0;
-    ws.getCell(rNav, 6).value = Number(n.pendienteEmbarque) || 0;
-    ws.getCell(rNav, 7).value = Number(n.pendienteDescarga) || 0;
-    ws.getCell(rNav, 8).value = n.referencia;
-    styleRange(rNav, 1, rNav, 8, whiteFill, { bold: false, size: 9.5 }, { horizontal: "center", vertical: "middle" }, borderAll);
-    rNav++;
-  });
-
-  // Cuadro lateral K:L
-  ws.getCell(rNavHdr, 11).value = "BLOQUE";
-  ws.getCell(rNavHdr, 12).value = "T. REEFER";
-  styleRange(rNavHdr, 11, rNavHdr, 12, navyFill, { bold: true, color: { argb: "FFFFFFFF" }, size: 9.5 }, { horizontal: "center", vertical: "middle" }, borderAll);
-  ["1R", "2R", "3R", "4R", "5R", "6R", "C.C/1.Y/Z.S/AD", "NAVE"].forEach((lbl, idx) => {
-    const r = rNavHdr + 1 + idx;
-    ws.getCell(r, 11).value = lbl;
-    styleRange(r, 11, r, 12, whiteFill, { bold: true, size: 9 }, { horizontal: "center", vertical: "middle" }, borderAll);
-  });
-
-  // 9. HELPER BLOQUES DE ALARMAS (CON COLORES EXACTOS DE TU FOTO)
-  function writeAlarmBlock(title, items, startRow) {
-    ws.mergeCells(startRow, 1, startRow, 13);
-    ws.getCell(startRow, 1).value = title;
-    styleRange(startRow, 1, startRow, 13, navyFill, { bold: true, color: { argb: "FFFFFFFF" }, size: 11 }, { horizontal: "center", vertical: "middle" }, borderAll);
-
-    const hdrRow = startRow + 1;
-    const hdrDefs = [
-      [1, 2, "UNIDAD"],
-      [3, 4, "REFERENCIA"],
-      [5, 5, "UBICACIÓN"],
-      [6, 7, "FECHA DE REPORTE"],
-      [8, 9, "ALARMA"],
-      [10, 10, "LINEA"],
-      [11, 11, "REPORTADA"],
-      [12, 13, "ESTADO"]
-    ];
-    hdrDefs.forEach(([c1, c2, txt]) => {
-      if (c1 !== c2) ws.mergeCells(hdrRow, c1, hdrRow, c2);
-      ws.getCell(hdrRow, c1).value = txt;
-      styleRange(hdrRow, c1, hdrRow, c2, navyFill, { bold: true, color: { argb: "FFFFFFFF" }, size: 9.5 }, { horizontal: "center", vertical: "middle" }, borderAll);
-    });
-
-    let cur = hdrRow + 1;
-    items.forEach((a) => {
-      ws.mergeCells(cur, 1, cur, 2);
-      ws.mergeCells(cur, 3, cur, 4);
-      ws.mergeCells(cur, 6, cur, 7);
-      ws.mergeCells(cur, 8, cur, 9);
-      ws.mergeCells(cur, 12, cur, 13);
-
-      ws.getCell(cur, 1).value = a.unidad;
-      ws.getCell(cur, 3).value = a.referencia;
-      ws.getCell(cur, 5).value = a.ubicacion;
-      ws.getCell(cur, 6).value = a.fechaReporte;
-      ws.getCell(cur, 8).value = a.alarma;
-      ws.getCell(cur, 10).value = a.linea;
-      ws.getCell(cur, 11).value = a.reportada || "OK";
-      ws.getCell(cur, 12).value = a.estado || "WAITING";
-
-      const isUnitOk = String(a.estado || "").toUpperCase() === "UNIT OK";
-      const baseFill = isUnitOk ? okFill : whiteFill;
-      styleRange(cur, 1, cur, 13, baseFill, { bold: false, size: 9 }, { horizontal: "center", vertical: "middle", wrapText: true }, borderAll);
-      ws.getCell(cur, 1).font = { bold: true, size: 9 };
-
-      // Colores puntuales según tu captura
-      if (!isUnitOk) {
-        if (/CONFISC/i.test(`${a.fechaReporte} ${a.observacion}`)) {
-          styleRange(cur, 6, cur, 7, redFill, { bold: true, size: 9 }, { horizontal: "center", vertical: "middle" }, borderAll);
-        } else if (/RETIRO/i.test(`${a.fechaReporte} ${a.observacion}`)) {
-          styleRange(cur, 6, cur, 7, ambFill, { bold: true, size: 9 }, { horizontal: "center", vertical: "middle" }, borderAll);
+        function styleRange(r1, c1, r2, c2, fill, font, alignment, border) {
+          for (let r = r1; r <= r2; r++) {
+            for (let c = c1; c <= c2; c++) {
+              const cell = ws.getCell(r, c);
+              if (fill) cell.fill = fill;
+              if (font) cell.font = font;
+              if (alignment) cell.alignment = alignment;
+              if (border) cell.border = border;
+            }
+          }
         }
-        if (/DEPOT/i.test(a.ubicacion || "")) {
-          ws.getCell(cur, 5).fill = yellowFill;
+
+        // 1. ENCABEZADO SUPERIOR + LOGO DP WORLD
+        ws.mergeCells("C4:F5");
+        ws.getCell("C4").value = "OPERACIONES REEFER";
+        styleRange(4, 3, 5, 6, navyFill, { bold: true, color: { argb: "FFFFFFFF" }, size: 11 }, { horizontal: "center", vertical: "middle" }, borderAll);
+
+        [
+          [6, "FECHA", state.header.fecha || ""],
+          [7, "TURNO SALIENTE", state.header.turnoSaliente || ""],
+          [8, "TURNO ENTRANTE", state.header.turnoEntrante || ""]
+        ].forEach(([r, lbl, val]) => {
+          ws.mergeCells(r, 3, r, 4);
+          ws.mergeCells(r, 5, r, 6);
+          ws.getCell(r, 3).value = lbl;
+          ws.getCell(r, 5).value = val;
+          styleRange(r, 3, r, 4, whiteFill, { bold: true, size: 10 }, { horizontal: "center", vertical: "middle" }, borderAll);
+          styleRange(r, 5, r, 6, whiteFill, { bold: true, size: 10 }, { horizontal: "center", vertical: "middle" }, borderAll);
+        });
+
+        const logoBase64 = getDpWorldLogoBase64();
+        const logoId = wb.addImage({ base64: logoBase64, extension: "png" });
+        ws.addImage(logoId, {
+          tl: { col: 0.35, row: 2.85 },
+          ext: { width: 122, height: 114 }
+        });
+
+        ws.mergeCells("A10:M10");
+        ws.getCell("A10").value = "   REPORTE DE CAMBIO DE TURNO";
+        styleRange(10, 1, 10, 13, navyFill, { bold: true, color: { argb: "FFFFFFFF" }, size: 11 }, { horizontal: "left", vertical: "middle" }, borderAll);
+
+        ws.mergeCells("A12:B12");
+        ws.mergeCells("C12:D12");
+        ws.getCell("A12").value = "FECHA";
+        ws.getCell("C12").value = { formula: "E6" };
+        styleRange(12, 1, 12, 2, navyFill, { bold: true, color: { argb: "FFFFFFFF" }, size: 10 }, { horizontal: "center", vertical: "middle" }, borderAll);
+        styleRange(12, 3, 12, 4, whiteFill, { bold: true, size: 10 }, { horizontal: "center", vertical: "middle" }, borderAll);
+
+        ws.mergeCells("A13:B13");
+        ws.mergeCells("C13:D13");
+        ws.getCell("A13").value = "HORA";
+        ws.getCell("C13").value = state.header.horario || "07:00 A 19:00";
+        styleRange(13, 1, 13, 2, navyFill, { bold: true, color: { argb: "FFFFFFFF" }, size: 10 }, { horizontal: "center", vertical: "middle" }, borderAll);
+        styleRange(13, 3, 13, 4, whiteFill, { bold: true, size: 10 }, { horizontal: "center", vertical: "middle" }, borderAll);
+
+        ws.mergeCells("E12:M13");
+        ws.getCell("E12").value = state.header.observaciones ? `OBSERVACIONES: ${state.header.observaciones}` : "OBSERVACIONES";
+        styleRange(12, 5, 13, 13, navyFill, { bold: true, color: { argb: "FFFFFFFF" }, size: 10 }, { horizontal: "left", vertical: "middle", wrapText: true }, borderAll);
+
+        // 2. BLOQUES + RECUADRO AMARILLO
+        ws.getCell("A14").value = "BLOQUES";
+        ws.mergeCells("B14:C14");
+        ws.getCell("B14").value = "TECNICOS";
+        ws.getCell("D14").value = "REEFER EN PATIO";
+        styleRange(14, 1, 14, 4, navyFill, { bold: true, color: { argb: "FFFFFFFF" }, size: 10 }, { horizontal: "center", vertical: "middle" }, borderAll);
+
+        let rowB = 16;
+        const startB = rowB;
+        state.bloques.forEach((b) => {
+          ws.getCell(rowB, 1).value = b.bloque;
+          ws.mergeCells(rowB, 2, rowB, 3);
+          ws.getCell(rowB, 2).value = b.tecnicos;
+          ws.getCell(rowB, 4).value = Number(b.reeferPatio) || 0;
+          styleRange(rowB, 1, rowB, 4, whiteFill, { bold: true, size: 9.5 }, { horizontal: "center", vertical: "middle" }, borderAll);
+          rowB++;
+        });
+        const endB = Math.max(startB, rowB - 1);
+        ws.mergeCells(rowB, 1, rowB, 3);
+        ws.getCell(rowB, 1).value = "TOTAL UNID.";
+        ws.getCell(rowB, 4).value = { formula: `SUM(D${startB}:D${endB})` };
+        styleRange(rowB, 1, rowB, 4, whiteFill, { bold: true, size: 10 }, { horizontal: "center", vertical: "middle" }, borderAll);
+
+        const yellowEndRow = Math.max(36, rowB);
+        ws.mergeCells(15, 5, yellowEndRow, 13);
+        styleRange(15, 5, yellowEndRow, 13, yellowFill, { bold: true, color: { argb: "FF808000" }, size: 10 }, { horizontal: "center", vertical: "middle" }, borderAll);
+
+        // 3. NAVES + CUADRO LATERAL
+        const rNavHdr = yellowEndRow + 2;
+        ws.mergeCells(rNavHdr, 1, rNavHdr + 1, 2);
+        ws.getCell(rNavHdr, 1).value = "NAVE";
+        ws.mergeCells(rNavHdr, 3, rNavHdr + 1, 3);
+        ws.getCell(rNavHdr, 3).value = "TECNICOS";
+        ws.mergeCells(rNavHdr, 4, rNavHdr + 1, 4);
+        ws.getCell(rNavHdr, 4).value = "EMBARCADAS";
+        ws.mergeCells(rNavHdr, 5, rNavHdr + 1, 5);
+        ws.getCell(rNavHdr, 5).value = "DESCARGADAS";
+        ws.mergeCells(rNavHdr, 6, rNavHdr, 7);
+        ws.getCell(rNavHdr, 6).value = "PENDIENTE";
+        ws.mergeCells(rNavHdr, 8, rNavHdr + 1, 8);
+        ws.getCell(rNavHdr, 8).value = "REFERENCIA";
+        styleRange(rNavHdr, 1, rNavHdr + 1, 8, navyFill, { bold: true, color: { argb: "FFFFFFFF" }, size: 9.5 }, { horizontal: "center", vertical: "middle" }, borderAll);
+
+        ws.getCell(rNavHdr + 1, 6).value = "EMBARQUE";
+        ws.getCell(rNavHdr + 1, 7).value = "DESCARGA";
+        styleRange(rNavHdr + 1, 6, rNavHdr + 1, 7, whiteFill, { bold: true, size: 9 }, { horizontal: "center", vertical: "middle" }, borderAll);
+
+        let rNav = rNavHdr + 2;
+        state.naves.forEach((n) => {
+          ws.mergeCells(rNav, 1, rNav, 2);
+          ws.getCell(rNav, 1).value = n.nave;
+          ws.getCell(rNav, 3).value = n.tecnicos;
+          ws.getCell(rNav, 4).value = Number(n.embarcadas) || 0;
+          ws.getCell(rNav, 5).value = Number(n.descargadas) || 0;
+          ws.getCell(rNav, 6).value = Number(n.pendienteEmbarque) || 0;
+          ws.getCell(rNav, 7).value = Number(n.pendienteDescarga) || 0;
+          ws.getCell(rNav, 8).value = n.referencia;
+          styleRange(rNav, 1, rNav, 8, whiteFill, { bold: false, size: 9.5 }, { horizontal: "center", vertical: "middle" }, borderAll);
+          rNav++;
+        });
+
+        ws.getCell(rNavHdr, 11).value = "BLOQUE";
+        ws.getCell(rNavHdr, 12).value = "T. REEFER";
+        styleRange(rNavHdr, 11, rNavHdr, 12, navyFill, { bold: true, color: { argb: "FFFFFFFF" }, size: 9.5 }, { horizontal: "center", vertical: "middle" }, borderAll);
+        ["1R", "2R", "3R", "4R", "5R", "6R", "C.C/1.Y/Z.S/AD", "NAVE"].forEach((lbl, idx) => {
+          const r = rNavHdr + 1 + idx;
+          ws.getCell(r, 11).value = lbl;
+          styleRange(r, 11, r, 12, whiteFill, { bold: true, size: 9 }, { horizontal: "center", vertical: "middle" }, borderAll);
+        });
+
+        // 4. 3 BLOQUES DE ALARMAS
+        function writeAlarmBlock(title, items, startRow, mode) {
+          ws.mergeCells(startRow, 1, startRow, 13);
+          ws.getCell(startRow, 1).value = title;
+          styleRange(startRow, 1, startRow, 13, navyFill, { bold: true, color: { argb: "FFFFFFFF" }, size: 11 }, { horizontal: "center", vertical: "middle" }, borderAll);
+
+          const hdrRow = startRow + 1;
+          const statusLabel = mode === "ESPECIALES" ? "ESTADO" : "STATUS";
+          const lineLabel = mode === "ESPECIALES" ? "LINEA" : "LINE";
+          [
+            [1, 2, "UNIDAD"],
+            [3, 4, "REFERENCIA"],
+            [5, 5, "UBICACIÓN"],
+            [6, 7, "FECHA DE REPORTE"],
+            [8, 9, "ALARMA"],
+            [10, 10, lineLabel],
+            [11, 11, "REPORTADA"],
+            [12, 13, statusLabel]
+          ].forEach(([c1, c2, txt]) => {
+            if (c1 !== c2) ws.mergeCells(hdrRow, c1, hdrRow, c2);
+            ws.getCell(hdrRow, c1).value = txt;
+            styleRange(hdrRow, c1, hdrRow, c2, navyFill, { bold: true, color: { argb: "FFFFFFFF" }, size: 9.5 }, { horizontal: "center", vertical: "middle" }, borderAll);
+          });
+
+          let cur = hdrRow + 1;
+          items.forEach((a) => {
+            ws.mergeCells(cur, 1, cur, 2);
+            ws.mergeCells(cur, 3, cur, 4);
+            ws.mergeCells(cur, 6, cur, 7);
+            ws.mergeCells(cur, 8, cur, 9);
+            ws.mergeCells(cur, 12, cur, 13);
+
+            const estadoTxt = a.estado || "WAITING";
+            const isUnitOk = estadoTxt.toUpperCase() === "UNIT OK";
+
+            ws.getCell(cur, 1).value = a.unidad;
+            ws.getCell(cur, 3).value = a.referencia;
+            ws.getCell(cur, 5).value = a.ubicacion;
+            ws.getCell(cur, 6).value = a.fechaReporte;
+            ws.getCell(cur, 8).value = a.alarma;
+            ws.getCell(cur, 10).value = a.linea;
+            ws.getCell(cur, 11).value = a.reportada || "OK";
+            ws.getCell(cur, 12).value = estadoTxt;
+
+            const rowFill = (mode !== "ESPECIALES" && isUnitOk) ? okFill : whiteFill;
+            styleRange(cur, 1, cur, 13, rowFill, { bold: true, size: 9 }, { horizontal: "center", vertical: "middle", wrapText: true }, borderAll);
+
+            if (/DEPOT/i.test(a.ubicacion || "")) {
+              ws.getCell(cur, 5).fill = yellowFill;
+            }
+
+            if (mode === "ESPECIALES") {
+              const refObs = `${a.fechaReporte || ""} ${a.observacion || ""}`;
+              if (/CONFISC/i.test(refObs)) {
+                styleRange(cur, 6, cur, 7, redFill, { bold: true, size: 9 }, { horizontal: "center", vertical: "middle" }, borderAll);
+              } else if (/RETIRO/i.test(refObs)) {
+                styleRange(cur, 6, cur, 7, ambFill, { bold: true, size: 9 }, { horizontal: "center", vertical: "middle" }, borderAll);
+              }
+              styleRange(cur, 12, cur, 13, isUnitOk ? okFill : waitFill, { bold: true, size: 9 }, { horizontal: "center", vertical: "middle" }, borderAll);
+            } else {
+              if (/TRASV/i.test(`${a.alarma || ""} ${a.observacion || ""}`)) {
+                styleRange(cur, 3, cur, 4, redFill, { bold: true, size: 9 }, { horizontal: "center", vertical: "middle" }, borderAll);
+                styleRange(cur, 8, cur, 9, redFill, { bold: true, size: 9 }, { horizontal: "center", vertical: "middle" }, borderAll);
+              }
+              if (!isUnitOk && /WAITING|ESPERA/i.test(estadoTxt)) {
+                styleRange(cur, 12, cur, 13, waitFill, { bold: true, size: 9 }, { horizontal: "center", vertical: "middle" }, borderAll);
+              }
+            }
+            cur++;
+          });
+          return cur + 2;
         }
-        if (/WAITING|ESPERA/i.test(a.estado || "")) {
-          styleRange(cur, 12, cur, 13, waitFill, { bold: true, size: 9 }, { horizontal: "center", vertical: "middle" }, borderAll);
-        }
-      }
-      cur++;
-    });
-    return cur + 2;
-  }
 
-  const patioItems = state.alarmas.filter((a) => a.ambito !== "BORDO");
-  const bordoItems = state.alarmas.filter((a) => a.ambito === "BORDO");
-  const startAlarmRow = Math.max(rNav, rNavHdr + 9) + 2;
-  const nextRow = writeAlarmBlock("**ALARMAS**", patioItems, startAlarmRow);
-  writeAlarmBlock("UNIDADES ALARMADAS ABORDO", bordoItems, nextRow);
+        const especialesItems = state.alarmas.filter((a) => a.ambito === "REGIMEN_ESPECIAL");
+        const bordoItems      = state.alarmas.filter((a) => a.ambito === "BORDO");
+        const patioItems      = state.alarmas.filter((a) => a.ambito !== "REGIMEN_ESPECIAL" && a.ambito !== "BORDO");
 
-  ws.columns = [
-    { width: 12 }, { width: 10 }, { width: 12 }, { width: 12 }, { width: 20 }, { width: 12 },
-    { width: 12 }, { width: 15 }, { width: 15 }, { width: 10 }, { width: 12 }, { width: 9 }, { width: 9 }
-  ];
+        let nextRow = Math.max(rNav, rNavHdr + 9) + 2;
+        nextRow = writeAlarmBlock("**ALARMAS ESPECIALES**", especialesItems, nextRow, "ESPECIALES");
+        nextRow = writeAlarmBlock("**ALARMAS PATIO**", patioItems, nextRow, "PATIO");
+        writeAlarmBlock("UNIDADES ALARMADAS ABORDO", bordoItems, nextRow, "BORDO");
 
-  const buf = await wb.xlsx.writeBuffer();
-  const blob = new Blob([buf], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = `CAMBIO DE GUARDIA ${state.header.turnoSaliente || "GRUPO"} ${state.header.fecha || "REPORTE"}.xlsx`;
-  a.click();
-  URL.revokeObjectURL(url);
-  showToast("Excel exportado en Hoja1 con el diseño de tu captura.", "success");
-});
+        ws.columns = [
+          { width: 12 }, { width: 10 }, { width: 12 }, { width: 12 }, { width: 20 }, { width: 12 },
+          { width: 12 }, { width: 15 }, { width: 15 }, { width: 10 }, { width: 12 }, { width: 9 }, { width: 9 }
+        ];
 
+        const buf = await wb.xlsx.writeBuffer();
+        const blob = new Blob([buf], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `CAMBIO DE GUARDIA ${state.header.turnoSaliente || "GRUPO"} ${state.header.fecha || "REPORTE"}.xlsx`;
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast("Excel exportado en Hoja1 con Logo DP World y 3 bloques.", "success");
+      });
 
       document.getElementById("btnExportarJson").addEventListener("click", () => {
         const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
