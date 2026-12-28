@@ -21,7 +21,6 @@
       background-color: #17365D;
       color: #ffffff;
     }
-    /* Smooth custom scrollbars for wide operational tables */
     ::-webkit-scrollbar {
       width: 8px;
       height: 8px;
@@ -343,7 +342,7 @@
       </div>
     </section>
 
-    <!-- SECTION 3: ALARM ENTRY & MANAGEMENT (PATIO, REGIMEN ESPECIAL, BORDO) -->
+    <!-- SECTION 3: ALARM ENTRY & MANAGEMENT -->
     <section class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
       <div class="navy-header px-5 py-3.5 flex flex-wrap items-center justify-between gap-3">
         <div>
@@ -577,7 +576,7 @@
     </section>
   </main>
 
-  <!-- MODAL 1: GENERAR REPORTE (WHATSAPP / COPIA RÁPIDA / IMPRIMIR) -->
+  <!-- MODAL 1: GENERAR REPORTE -->
   <div id="modalReporte" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl shadow-2xl max-w-2xl w-full overflow-hidden border border-slate-200">
       <div class="navy-header px-5 py-3.5 flex items-center justify-between">
@@ -586,7 +585,7 @@
       </div>
       <div class="p-5 space-y-4">
         <p class="text-xs text-slate-600">
-          Resumen listo para copiar y pegar en WhatsApp o grupos operativos del turno. También puedes exportar el archivo Excel completo desde la barra superior.
+          Resumen listo para copiar y pegar en WhatsApp o grupos operativos del turno.
         </p>
         <textarea
           id="textoReporteConsolidado"
@@ -671,17 +670,16 @@
 
       const STORAGE_KEY = "CAMBIO_GUARDIA_REEFER_V1";
 
-      // Default baseline data from CAMBIO GUARDIA GRUPO DRAGONES 13-12-2026.xlsx & user screenshots
       const DEFAULT_STATE = {
         header: {
           fecha: "2026-12-13",
           horario: "19:00 A 07:00",
           turnoSaliente: "DRAGONES",
-          turnoEntrante: "TIBUERONES"
+          turnoEntrante: "TIBURONES"
         },
         bloques: [
           { id: "b-1", bloque: "1D", tecnicos: "LZZO - HERAS", reeferPatio: 322 },
-          { id: "b-2", bloque: "1E", tecnicos: "CAMPOVERDE -SALAZAR", reeferPatio: 349 },
+          { id: "b-2", bloque: "1E", tecnicos: "CAMPOVERDE - SALAZAR", reeferPatio: 349 },
           { id: "b-3", bloque: "1F", tecnicos: "CLEMENTE - GUERRERO", reeferPatio: 336 },
           { id: "b-4", bloque: "1G", tecnicos: "MORA", reeferPatio: 354 },
           { id: "b-5", bloque: "1H", tecnicos: "PANTA", reeferPatio: 333 },
@@ -716,200 +714,24 @@
           }
         ],
         correos: [
-          {
-            id: "c-1",
-            linea: "MAE",
-            para: "reefer.mae@naviera.com",
-            cc: "operaciones.reefer@terminal.com",
-            asuntoBase: "NOVEDAD REEFER - "
-          },
-          {
-            id: "c-2",
-            linea: "CMA",
-            para: "reefer.cma@naviera.com",
-            cc: "operaciones.reefer@terminal.com",
-            asuntoBase: "NOVEDAD REEFER - "
-          },
-          {
-            id: "c-3",
-            linea: "NN",
-            para: "reefer.nn@naviera.com",
-            cc: "operaciones.reefer@terminal.com",
-            asuntoBase: "NOVEDAD REEFER - "
-          },
-          {
-            id: "c-4",
-            linea: "CHQ",
-            para: "reefer.chq@naviera.com",
-            cc: "operaciones.reefer@terminal.com",
-            asuntoBase: "NOVEDAD REEFER - "
-          },
-          {
-            id: "c-5",
-            linea: "HLC",
-            para: "reefer.hlc@naviera.com",
-            cc: "operaciones.reefer@terminal.com",
-            asuntoBase: "NOVEDAD REEFER - "
-          },
-          {
-            id: "c-6",
-            linea: "ONE",
-            para: "reefer.one@naviera.com",
-            cc: "operaciones.reefer@terminal.com",
-            asuntoBase: "NOVEDAD REEFER - "
-          }
+          { id: "c-1", linea: "MAE", para: "reefer.mae@naviera.com", cc: "operaciones.reefer@terminal.com", asuntoBase: "NOVEDAD REEFER - " },
+          { id: "c-2", linea: "CMA", para: "reefer.cma@naviera.com", cc: "operaciones.reefer@terminal.com", asuntoBase: "NOVEDAD REEFER - " },
+          { id: "c-3", linea: "NN", para: "reefer.nn@naviera.com", cc: "operaciones.reefer@terminal.com", asuntoBase: "NOVEDAD REEFER - " },
+          { id: "c-4", linea: "CHQ", para: "reefer.chq@naviera.com", cc: "operaciones.reefer@terminal.com", asuntoBase: "NOVEDAD REEFER - " },
+          { id: "c-5", linea: "HLC", para: "reefer.hlc@naviera.com", cc: "operaciones.reefer@terminal.com", asuntoBase: "NOVEDAD REEFER - " },
+          { id: "c-6", linea: "ONE", para: "reefer.one@naviera.com", cc: "operaciones.reefer@terminal.com", asuntoBase: "NOVEDAD REEFER - " }
         ],
         alarmas: [
-          {
-            id: "a-1",
-            unidad: "HLBU9791416",
-            referencia: "GEN_CARRIER",
-            ubicacion: "1D92F.1",
-            fechaReporte: "CONFISCADA",
-            trafico: "IMPORT",
-            alarma: "SALTA BREAKER",
-            observacion: "CONFISCADO",
-            linea: "NN",
-            ambito: "REGIMEN_ESPECIAL",
-            reportada: "OK",
-            estado: "WAITING",
-            fijada: true
-          },
-          {
-            id: "a-2",
-            unidad: "MNBU4361155",
-            referencia: "GEN_VESSEL",
-            ubicacion: "1D96A.1",
-            fechaReporte: "CONFISCADA",
-            trafico: "IMPORT",
-            alarma: "AF623",
-            observacion: "CONFISCADO",
-            linea: "NN",
-            ambito: "REGIMEN_ESPECIAL",
-            reportada: "OK",
-            estado: "WAITING",
-            fijada: true
-          },
-          {
-            id: "a-3",
-            unidad: "MNBU3820959",
-            referencia: "GEN_CARRIER",
-            ubicacion: "1D96G.2",
-            fechaReporte: "RETIRO INMEDIATO",
-            trafico: "EXPO",
-            alarma: "AF603",
-            observacion: "RETIRO INMEDIATO",
-            linea: "NN",
-            ambito: "REGIMEN_ESPECIAL",
-            reportada: "OK",
-            estado: "WAITING",
-            fijada: true
-          },
-          {
-            id: "a-4",
-            unidad: "MNBU0334505",
-            referencia: "GEN_CARRIER",
-            ubicacion: "1D92A.2",
-            fechaReporte: "TRASVASIJE",
-            trafico: "TRASVASIJE",
-            alarma: "SALTA BREAKER",
-            observacion: "TRASVASIJE",
-            linea: "NN",
-            ambito: "REGIMEN_ESPECIAL",
-            reportada: "OK",
-            estado: "WAITING",
-            fijada: true
-          },
-          {
-            id: "a-5",
-            unidad: "MNBU3623482",
-            referencia: "MAE2026142",
-            ubicacion: "1D64G.5",
-            fechaReporte: "11/12/2026 23:41",
-            trafico: "EXPO",
-            alarma: "UNIDAD ALARMADA EN 5 DEGREES",
-            observacion: "",
-            linea: "MAE",
-            ambito: "PATIO",
-            reportada: "OK",
-            estado: "UNIT OK",
-            fijada: false
-          },
-          {
-            id: "a-6",
-            unidad: "SUDO8182810",
-            referencia: "MAE2026142",
-            ubicacion: "1E88C.3",
-            fechaReporte: "11/12/2026 23:42",
-            trafico: "EXPO",
-            alarma: "FUERA DE RANGO",
-            observacion: "",
-            linea: "MAE",
-            ambito: "PATIO",
-            reportada: "OK",
-            estado: "WAITING",
-            fijada: false
-          },
-          {
-            id: "a-7",
-            unidad: "TEMU9603320",
-            referencia: "MAE2026142",
-            ubicacion: "1I84F.5",
-            fechaReporte: "12/12/2026 11:57",
-            trafico: "TRASVASIJE",
-            alarma: "TRASVASIJE",
-            observacion: "TRASVASIJE",
-            linea: "CHQ",
-            ambito: "PATIO",
-            reportada: "OK",
-            estado: "WAITING",
-            fijada: false
-          },
-          {
-            id: "a-8",
-            unidad: "MNBU3003922",
-            referencia: "MAE2026142",
-            ubicacion: "BAY 50-09-74",
-            fechaReporte: "13/12/2026 7:45",
-            trafico: "EXPO",
-            alarma: "FUERA DE RANGO / AL 50",
-            observacion: "",
-            linea: "MAE",
-            ambito: "BORDO",
-            reportada: "OK",
-            estado: "UNIT OK",
-            fijada: false
-          },
-          {
-            id: "a-9",
-            unidad: "MNBU3224409",
-            referencia: "MAE2026142",
-            ubicacion: "BAY 46-06-74",
-            fechaReporte: "13/12/2026 15:22",
-            trafico: "EXPO",
-            alarma: "Evaporator door leakage",
-            observacion: "",
-            linea: "MAE",
-            ambito: "BORDO",
-            reportada: "OK",
-            estado: "WAITING",
-            fijada: false
-          },
-          {
-            id: "a-10",
-            unidad: "MCDU1100770",
-            referencia: "MAE2026142",
-            ubicacion: "BAY 38-04-04",
-            fechaReporte: "13/12/2026 18:30",
-            trafico: "EXPO",
-            alarma: "Damage power cable - Unit is off",
-            observacion: "",
-            linea: "CHQ",
-            ambito: "BORDO",
-            reportada: "OK",
-            estado: "WAITING",
-            fijada: false
-          }
+          { id: "a-1", unidad: "HLBU9791416", referencia: "GEN_CARRIER", ubicacion: "1D92F.1", fechaReporte: "CONFISCADA", trafico: "IMPORT", alarma: "SALTA BREAKER", observacion: "CONFISCADO", linea: "NN", ambito: "REGIMEN_ESPECIAL", reportada: "OK", estado: "WAITING", fijada: true },
+          { id: "a-2", unidad: "MNBU4361155", referencia: "GEN_VESSEL", ubicacion: "1D96A.1", fechaReporte: "CONFISCADA", trafico: "IMPORT", alarma: "AF623", observacion: "CONFISCADO", linea: "NN", ambito: "REGIMEN_ESPECIAL", reportada: "OK", estado: "WAITING", fijada: true },
+          { id: "a-3", unidad: "MNBU3820959", referencia: "GEN_CARRIER", ubicacion: "1D96G.2", fechaReporte: "RETIRO INMEDIATO", trafico: "EXPO", alarma: "AF603", observacion: "RETIRO INMEDIATO", linea: "NN", ambito: "REGIMEN_ESPECIAL", reportada: "OK", estado: "WAITING", fijada: true },
+          { id: "a-4", unidad: "MNBU0334505", referencia: "GEN_CARRIER", ubicacion: "1D92A.2", fechaReporte: "TRASVASIJE", trafico: "TRASVASIJE", alarma: "SALTA BREAKER", observacion: "TRASVASIJE", linea: "NN", ambito: "REGIMEN_ESPECIAL", reportada: "OK", estado: "WAITING", fijada: true },
+          { id: "a-5", unidad: "MNBU3623482", referencia: "MAE2026142", ubicacion: "1D64G.5", fechaReporte: "11/12/2026 23:41", trafico: "EXPO", alarma: "UNIDAD ALARMADA EN 5 DEGREES", observacion: "", linea: "MAE", ambito: "PATIO", reportada: "OK", estado: "UNIT OK", fijada: false },
+          { id: "a-6", unidad: "SUDO8182810", referencia: "MAE2026142", ubicacion: "1E88C.3", fechaReporte: "11/12/2026 23:42", trafico: "EXPO", alarma: "FUERA DE RANGO", observacion: "", linea: "MAE", ambito: "PATIO", reportada: "OK", estado: "WAITING", fijada: false },
+          { id: "a-7", unidad: "TEMU9603320", referencia: "MAE2026142", ubicacion: "1I84F.5", fechaReporte: "12/12/2026 11:57", trafico: "TRASVASIJE", alarma: "TRASVASIJE", observacion: "TRASVASIJE", linea: "CHQ", ambito: "PATIO", reportada: "OK", estado: "WAITING", fijada: false },
+          { id: "a-8", unidad: "MNBU3003922", referencia: "MAE2026142", ubicacion: "BAY 50-09-74", fechaReporte: "13/12/2026 7:45", trafico: "EXPO", alarma: "FUERA DE RANGO / AL 50", observacion: "", linea: "MAE", ambito: "BORDO", reportada: "OK", estado: "UNIT OK", fijada: false },
+          { id: "a-9", unidad: "MNBU3224409", referencia: "MAE2026142", ubicacion: "BAY 46-06-74", fechaReporte: "13/12/2026 15:22", trafico: "EXPO", alarma: "Evaporator door leakage", observacion: "", linea: "MAE", ambito: "BORDO", reportada: "OK", estado: "WAITING", fijada: false },
+          { id: "a-10", unidad: "MCDU1100770", referencia: "MAE2026142", ubicacion: "BAY 38-04-04", fechaReporte: "13/12/2026 18:30", trafico: "EXPO", alarma: "Damage power cable - Unit is off", observacion: "", linea: "CHQ", ambito: "BORDO", reportada: "OK", estado: "WAITING", fijada: false }
         ]
       };
 
@@ -943,7 +765,6 @@
         try {
           localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
         } catch (err) {
-          console.error("Error guardando localStorage:", err);
           showToast("No se pudo guardar en localStorage.", "error");
         }
       }
@@ -981,9 +802,6 @@
         return "Buenas noches";
       }
 
-      // =========================================================
-      // RENDER FUNCTIONS
-      // =========================================================
       function renderAll() {
         renderHeader();
         renderNaves();
@@ -1017,40 +835,22 @@
       function renderNaves() {
         const tbody = document.getElementById("navesTbody");
         tbody.innerHTML = "";
-
         if (state.naves.length === 0) {
           tbody.innerHTML = `<tr><td colspan="8" class="p-4 text-center text-slate-400">No hay naves registradas. Haz clic en "+ Agregar Nave".</td></tr>`;
           return;
         }
-
         state.naves.forEach((n) => {
           const tr = document.createElement("tr");
           tr.className = "hover:bg-slate-50 font-semibold";
           tr.innerHTML = `
-            <td class="p-1.5 border border-slate-200">
-              <input type="text" value="${escapeHtml(n.nave)}" data-nave-id="${n.id}" data-field="nave" class="nave-input w-full rounded-lg border border-slate-200 px-2 py-1 text-xs font-bold uppercase" />
-            </td>
-            <td class="p-1.5 border border-slate-200">
-              <input type="text" value="${escapeHtml(n.tecnicos)}" data-nave-id="${n.id}" data-field="tecnicos" class="nave-input w-full rounded-lg border border-slate-200 px-2 py-1 text-xs uppercase" />
-            </td>
-            <td class="p-1.5 border border-slate-200">
-              <input type="number" min="0" value="${Number(n.embarcadas) || 0}" data-nave-id="${n.id}" data-field="embarcadas" class="nave-input w-20 mx-auto block rounded-lg border border-slate-200 px-2 py-1 text-xs text-center font-bold" />
-            </td>
-            <td class="p-1.5 border border-slate-200">
-              <input type="number" min="0" value="${Number(n.descargadas) || 0}" data-nave-id="${n.id}" data-field="descargadas" class="nave-input w-20 mx-auto block rounded-lg border border-slate-200 px-2 py-1 text-xs text-center font-bold" />
-            </td>
-            <td class="p-1.5 border border-slate-200 bg-amber-50/60">
-              <input type="number" min="0" value="${Number(n.pendienteEmbarque) || 0}" data-nave-id="${n.id}" data-field="pendienteEmbarque" class="nave-input w-20 mx-auto block rounded-lg border border-amber-300 px-2 py-1 text-xs text-center font-bold" />
-            </td>
-            <td class="p-1.5 border border-slate-200 bg-amber-50/60">
-              <input type="number" min="0" value="${Number(n.pendienteDescarga) || 0}" data-nave-id="${n.id}" data-field="pendienteDescarga" class="nave-input w-20 mx-auto block rounded-lg border border-amber-300 px-2 py-1 text-xs text-center font-bold" />
-            </td>
-            <td class="p-1.5 border border-slate-200">
-              <input type="text" value="${escapeHtml(n.referencia)}" data-nave-id="${n.id}" data-field="referencia" class="nave-input w-full rounded-lg border border-slate-200 px-2 py-1 text-xs font-bold uppercase" />
-            </td>
-            <td class="p-1.5 border border-slate-200 text-center">
-              <button type="button" data-del-nave="${n.id}" class="text-rose-600 hover:bg-rose-50 px-2 py-1 rounded-lg text-xs font-bold cursor-pointer" title="Eliminar nave">✕</button>
-            </td>
+            <td class="p-1.5 border border-slate-200"><input type="text" value="${escapeHtml(n.nave)}" data-nave-id="${n.id}" data-field="nave" class="nave-input w-full rounded-lg border border-slate-200 px-2 py-1 text-xs font-bold uppercase" /></td>
+            <td class="p-1.5 border border-slate-200"><input type="text" value="${escapeHtml(n.tecnicos)}" data-nave-id="${n.id}" data-field="tecnicos" class="nave-input w-full rounded-lg border border-slate-200 px-2 py-1 text-xs uppercase" /></td>
+            <td class="p-1.5 border border-slate-200"><input type="number" min="0" value="${Number(n.embarcadas) || 0}" data-nave-id="${n.id}" data-field="embarcadas" class="nave-input w-20 mx-auto block rounded-lg border border-slate-200 px-2 py-1 text-xs text-center font-bold" /></td>
+            <td class="p-1.5 border border-slate-200"><input type="number" min="0" value="${Number(n.descargadas) || 0}" data-nave-id="${n.id}" data-field="descargadas" class="nave-input w-20 mx-auto block rounded-lg border border-slate-200 px-2 py-1 text-xs text-center font-bold" /></td>
+            <td class="p-1.5 border border-slate-200 bg-amber-50/60"><input type="number" min="0" value="${Number(n.pendienteEmbarque) || 0}" data-nave-id="${n.id}" data-field="pendienteEmbarque" class="nave-input w-20 mx-auto block rounded-lg border border-amber-300 px-2 py-1 text-xs text-center font-bold" /></td>
+            <td class="p-1.5 border border-slate-200 bg-amber-50/60"><input type="number" min="0" value="${Number(n.pendienteDescarga) || 0}" data-nave-id="${n.id}" data-field="pendienteDescarga" class="nave-input w-20 mx-auto block rounded-lg border border-amber-300 px-2 py-1 text-xs text-center font-bold" /></td>
+            <td class="p-1.5 border border-slate-200"><input type="text" value="${escapeHtml(n.referencia)}" data-nave-id="${n.id}" data-field="referencia" class="nave-input w-full rounded-lg border border-slate-200 px-2 py-1 text-xs font-bold uppercase" /></td>
+            <td class="p-1.5 border border-slate-200 text-center"><button type="button" data-del-nave="${n.id}" class="text-rose-600 hover:bg-rose-50 px-2 py-1 rounded-lg text-xs font-bold cursor-pointer">✕</button></td>
           `;
           tbody.appendChild(tr);
         });
@@ -1060,35 +860,19 @@
         const tbody = document.getElementById("bloquesTbody");
         const filterText = (document.getElementById("filtroBloque").value || "").trim().toLowerCase();
         tbody.innerHTML = "";
-
-        const filtered = state.bloques.filter((b) => {
-          if (!filterText) return true;
-          return (
-            String(b.bloque).toLowerCase().includes(filterText) ||
-            String(b.tecnicos).toLowerCase().includes(filterText)
-          );
-        });
-
-        filtered.forEach((b) => {
-          const tr = document.createElement("tr");
-          tr.className = "hover:bg-blue-50/40 font-semibold";
-          tr.innerHTML = `
-            <td class="p-1.5 border border-slate-200 text-center">
-              <input type="text" value="${escapeHtml(b.bloque)}" data-bloque-id="${b.id}" data-field="bloque" class="bloque-input w-24 mx-auto block rounded-lg border border-slate-200 px-2 py-1 text-xs text-center font-extrabold uppercase" />
-            </td>
-            <td class="p-1.5 border border-slate-200 text-center">
-              <input type="text" value="${escapeHtml(b.tecnicos)}" data-bloque-id="${b.id}" data-field="tecnicos" class="bloque-input w-full rounded-lg border border-slate-200 px-2 py-1 text-xs text-center uppercase" />
-            </td>
-            <td class="p-1.5 border border-slate-200 text-center">
-              <input type="number" min="0" value="${Number(b.reeferPatio) || 0}" data-bloque-id="${b.id}" data-field="reeferPatio" class="bloque-input w-24 mx-auto block rounded-lg border border-slate-200 px-2 py-1 text-xs text-center font-bold" />
-            </td>
-            <td class="p-1.5 border border-slate-200 text-center">
-              <button type="button" data-del-bloque="${b.id}" class="text-rose-600 hover:bg-rose-50 px-1.5 py-1 rounded-lg text-xs cursor-pointer" title="Eliminar bloque">✕</button>
-            </td>
-          `;
-          tbody.appendChild(tr);
-        });
-
+        state.bloques
+          .filter((b) => !filterText || String(b.bloque).toLowerCase().includes(filterText) || String(b.tecnicos).toLowerCase().includes(filterText))
+          .forEach((b) => {
+            const tr = document.createElement("tr");
+            tr.className = "hover:bg-blue-50/40 font-semibold";
+            tr.innerHTML = `
+              <td class="p-1.5 border border-slate-200 text-center"><input type="text" value="${escapeHtml(b.bloque)}" data-bloque-id="${b.id}" data-field="bloque" class="bloque-input w-24 mx-auto block rounded-lg border border-slate-200 px-2 py-1 text-xs text-center font-extrabold uppercase" /></td>
+              <td class="p-1.5 border border-slate-200 text-center"><input type="text" value="${escapeHtml(b.tecnicos)}" data-bloque-id="${b.id}" data-field="tecnicos" class="bloque-input w-full rounded-lg border border-slate-200 px-2 py-1 text-xs text-center uppercase" /></td>
+              <td class="p-1.5 border border-slate-200 text-center"><input type="number" min="0" value="${Number(b.reeferPatio) || 0}" data-bloque-id="${b.id}" data-field="reeferPatio" class="bloque-input w-24 mx-auto block rounded-lg border border-slate-200 px-2 py-1 text-xs text-center font-bold" /></td>
+              <td class="p-1.5 border border-slate-200 text-center"><button type="button" data-del-bloque="${b.id}" class="text-rose-600 hover:bg-rose-50 px-1.5 py-1 rounded-lg text-xs cursor-pointer">✕</button></td>
+            `;
+            tbody.appendChild(tr);
+          });
         updateKpis();
       }
 
@@ -1097,20 +881,15 @@
         const datalist = document.getElementById("lineasDatalist");
         tbody.innerHTML = "";
         datalist.innerHTML = "";
-
         state.correos.forEach((c) => {
           const opt = document.createElement("option");
           opt.value = c.linea;
           datalist.appendChild(opt);
-
           const tr = document.createElement("tr");
           tr.className = "hover:bg-slate-50";
           tr.innerHTML = `
             <td class="p-2 font-extrabold text-blue-900">${escapeHtml(c.linea)}</td>
-            <td class="p-2">
-              <div class="font-semibold text-slate-800 break-all">${escapeHtml(c.para)}</div>
-              ${c.cc ? `<div class="text-[11px] text-slate-500 break-all">CC: ${escapeHtml(c.cc)}</div>` : ""}
-            </td>
+            <td class="p-2"><div class="font-semibold text-slate-800 break-all">${escapeHtml(c.para)}</div>${c.cc ? `<div class="text-[11px] text-slate-500 break-all">CC: ${escapeHtml(c.cc)}</div>` : ""}</td>
             <td class="p-2 text-slate-700">${escapeHtml(c.asuntoBase || "")}</td>
             <td class="p-2 text-center whitespace-nowrap">
               <button type="button" data-edit-correo="${c.id}" class="text-blue-700 hover:underline font-bold mr-2 cursor-pointer">Editar</button>
@@ -1124,19 +903,14 @@
       function getRowVisualStyle(a) {
         const obsUpper = String(a.observacion || "").toUpperCase();
         const isSpecial = a.ambito === "REGIMEN_ESPECIAL" || obsUpper.includes("CONFISC") || obsUpper.includes("RETIRO") || obsUpper.includes("TRASVASIJE");
-
         if (isSpecial) {
           if (obsUpper.includes("CONFISC")) return "bg-rose-100/80";
           if (obsUpper.includes("RETIRO")) return "bg-amber-100/80";
           if (obsUpper.includes("TRASVASIJE")) return "bg-orange-100/80";
           return "bg-rose-50";
         }
-        if (a.estado === "UNIT OK") {
-          return "bg-sky-100/75";
-        }
-        if (String(a.ubicacion || "").toUpperCase().includes("DEPOT")) {
-          return "bg-yellow-100/75";
-        }
+        if (a.estado === "UNIT OK") return "bg-sky-100/75";
+        if (String(a.ubicacion || "").toUpperCase().includes("DEPOT")) return "bg-yellow-100/75";
         return "bg-white";
       }
 
@@ -1145,7 +919,6 @@
         const ambitoFilter = document.getElementById("filtroAmbito").value;
         const estadoFilter = document.getElementById("filtroEstado").value;
         const textFilter = (document.getElementById("filtroAlarmaTexto").value || "").trim().toLowerCase();
-
         tbody.innerHTML = "";
 
         const visibleItems = state.alarmas.filter((a) => {
@@ -1168,19 +941,16 @@
           const realIndex = state.alarmas.findIndex((item) => item.id === a.id);
           const tr = document.createElement("tr");
           tr.className = `${getRowVisualStyle(a)} hover:brightness-[0.98] transition`;
-
           const ambitoBadge =
             a.ambito === "REGIMEN_ESPECIAL"
               ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-rose-700 text-white">REG. ESPECIAL</span>`
               : a.ambito === "BORDO"
               ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-indigo-700 text-white">A BORDO</span>`
               : `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-200 text-slate-800">PATIO</span>`;
-
           const estadoBadge =
             a.estado === "UNIT OK"
               ? `<button type="button" data-toggle-estado="${a.id}" class="px-2.5 py-1 rounded-lg text-[11px] font-extrabold bg-sky-500 text-white shadow-xs cursor-pointer">UNIT OK</button>`
               : `<button type="button" data-toggle-estado="${a.id}" class="px-2.5 py-1 rounded-lg text-[11px] font-extrabold bg-emerald-600 text-white shadow-xs cursor-pointer">WAITING</button>`;
-
           const reportadaBtn =
             a.reportada === "OK"
               ? `<button type="button" data-toggle-reportada="${a.id}" class="px-2 py-0.5 rounded-md text-[11px] font-extrabold bg-emerald-100 text-emerald-800 border border-emerald-300 cursor-pointer">OK</button>`
@@ -1189,9 +959,9 @@
           tr.innerHTML = `
             <td class="p-1.5 border border-slate-200 text-center whitespace-nowrap">
               <div class="inline-flex items-center gap-0.5">
-                <button type="button" data-move-up="${a.id}" ${realIndex === 0 ? "disabled" : ""} class="px-1.5 py-0.5 rounded bg-slate-200 hover:bg-slate-300 disabled:opacity-35 text-xs font-bold cursor-pointer" title="Subir fila">↑</button>
-                <button type="button" data-move-down="${a.id}" ${realIndex === state.alarmas.length - 1 ? "disabled" : ""} class="px-1.5 py-0.5 rounded bg-slate-200 hover:bg-slate-300 disabled:opacity-35 text-xs font-bold cursor-pointer" title="Bajar fila">↓</button>
-                <button type="button" data-toggle-fijar="${a.id}" class="px-1.5 py-0.5 rounded text-xs font-bold cursor-pointer ${a.fijada ? "bg-amber-400 text-slate-950" : "bg-slate-100 text-slate-500 hover:bg-slate-200"}" title="${a.fijada ? "Posición fijada (clic para liberar)" : "Fijar posición"}">${a.fijada ? "🔒" : "🔓"}</button>
+                <button type="button" data-move-up="${a.id}" ${realIndex === 0 ? "disabled" : ""} class="px-1.5 py-0.5 rounded bg-slate-200 hover:bg-slate-300 disabled:opacity-35 text-xs font-bold cursor-pointer">↑</button>
+                <button type="button" data-move-down="${a.id}" ${realIndex === state.alarmas.length - 1 ? "disabled" : ""} class="px-1.5 py-0.5 rounded bg-slate-200 hover:bg-slate-300 disabled:opacity-35 text-xs font-bold cursor-pointer">↓</button>
+                <button type="button" data-toggle-fijar="${a.id}" class="px-1.5 py-0.5 rounded text-xs font-bold cursor-pointer ${a.fijada ? "bg-amber-400 text-slate-950" : "bg-slate-100 text-slate-500 hover:bg-slate-200"}">${a.fijada ? "🔒" : "🔓"}</button>
               </div>
             </td>
             <td class="p-1.5 border border-slate-200 font-extrabold text-slate-900 whitespace-nowrap">${escapeHtml(a.unidad)}</td>
@@ -1207,48 +977,28 @@
             <td class="p-1.5 border border-slate-200 text-center">${estadoBadge}</td>
             <td class="p-1.5 border border-slate-200 text-center whitespace-nowrap">
               <div class="inline-flex items-center gap-1">
-                <button type="button" data-send-mail="${a.id}" class="bg-[#003366] hover:bg-blue-900 text-white font-bold text-[11px] px-2.5 py-1 rounded-lg shadow-xs cursor-pointer">
-                  ENVIAR CORREO
-                </button>
-                <button type="button" data-edit-alarma="${a.id}" class="bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold text-[11px] px-2 py-1 rounded-lg cursor-pointer" title="Editar">✎</button>
-                <button type="button" data-del-alarma="${a.id}" class="bg-rose-100 hover:bg-rose-200 text-rose-700 font-bold text-[11px] px-2 py-1 rounded-lg cursor-pointer" title="Eliminar">✕</button>
+                <button type="button" data-send-mail="${a.id}" class="bg-[#003366] hover:bg-blue-900 text-white font-bold text-[11px] px-2.5 py-1 rounded-lg shadow-xs cursor-pointer">ENVIAR CORREO</button>
+                <button type="button" data-edit-alarma="${a.id}" class="bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold text-[11px] px-2 py-1 rounded-lg cursor-pointer">✎</button>
+                <button type="button" data-del-alarma="${a.id}" class="bg-rose-100 hover:bg-rose-200 text-rose-700 font-bold text-[11px] px-2 py-1 rounded-lg cursor-pointer">✕</button>
               </div>
             </td>
           `;
           tbody.appendChild(tr);
         });
-
         updateKpis();
       }
 
-      // =========================================================
-      // EVENT LISTENERS: HEADER, VESSELS, BLOCKS, EMAILS
-      // =========================================================
+      // Header & CRUD listeners
       ["shiftFecha", "shiftHorario", "turnoSaliente", "turnoEntrante"].forEach((id) => {
         document.getElementById(id).addEventListener("input", (e) => {
-          const map = {
-            shiftFecha: "fecha",
-            shiftHorario: "horario",
-            turnoSaliente: "turnoSaliente",
-            turnoEntrante: "turnoEntrante"
-          };
-          state.header[map[id]] =
-            id === "turnoSaliente" || id === "turnoEntrante" ? e.target.value.toUpperCase() : e.target.value;
+          const map = { shiftFecha: "fecha", shiftHorario: "horario", turnoSaliente: "turnoSaliente", turnoEntrante: "turnoEntrante" };
+          state.header[map[id]] = id === "turnoSaliente" || id === "turnoEntrante" ? e.target.value.toUpperCase() : e.target.value;
           saveState();
         });
       });
 
       document.getElementById("btnAgregarNave").addEventListener("click", () => {
-        state.naves.push({
-          id: "n-" + Date.now(),
-          nave: "NUEVA NAVE",
-          tecnicos: "",
-          embarcadas: 0,
-          descargadas: 0,
-          pendienteEmbarque: 0,
-          pendienteDescarga: 0,
-          referencia: ""
-        });
+        state.naves.push({ id: "n-" + Date.now(), nave: "NUEVA NAVE", tecnicos: "", embarcadas: 0, descargadas: 0, pendienteEmbarque: 0, pendienteDescarga: 0, referencia: "" });
         saveState();
         renderNaves();
         showToast("Nave agregada.", "success");
@@ -1260,11 +1010,7 @@
         const nave = state.naves.find((item) => item.id === input.dataset.naveId);
         if (!nave) return;
         const field = input.dataset.field;
-        if (["embarcadas", "descargadas", "pendienteEmbarque", "pendienteDescarga"].includes(field)) {
-          nave[field] = Math.max(0, Number(input.value) || 0);
-        } else {
-          nave[field] = input.value.toUpperCase();
-        }
+        nave[field] = ["embarcadas", "descargadas", "pendienteEmbarque", "pendienteDescarga"].includes(field) ? Math.max(0, Number(input.value) || 0) : input.value.toUpperCase();
         saveState();
       });
 
@@ -1274,19 +1020,12 @@
         state.naves = state.naves.filter((n) => n.id !== btn.dataset.delNave);
         saveState();
         renderNaves();
-        showToast("Nave eliminada.", "info");
       });
 
       document.getElementById("btnAgregarBloque").addEventListener("click", () => {
-        state.bloques.push({
-          id: "b-" + Date.now(),
-          bloque: "NUEVO",
-          tecnicos: "MEJIA / CORREA",
-          reeferPatio: 0
-        });
+        state.bloques.push({ id: "b-" + Date.now(), bloque: "NUEVO", tecnicos: "MEJIA / CORREA", reeferPatio: 0 });
         saveState();
         renderBloques();
-        showToast("Bloque agregado.", "success");
       });
 
       document.getElementById("filtroBloque").addEventListener("input", renderBloques);
@@ -1312,53 +1051,31 @@
         state.bloques = state.bloques.filter((b) => b.id !== btn.dataset.delBloque);
         saveState();
         renderBloques();
-        showToast("Bloque eliminado.", "info");
       });
 
-      // Email directory CRUD
       document.getElementById("formCorreoLinea").addEventListener("submit", (e) => {
         e.preventDefault();
         const linea = document.getElementById("correoLineaInput").value.trim().toUpperCase();
         const para = document.getElementById("correoParaInput").value.trim();
         const cc = document.getElementById("correoCcInput").value.trim();
         const asuntoBase = document.getElementById("correoAsuntoInput").value.trim() || "NOVEDAD REEFER - ";
-
         if (!linea || !para) return;
 
         if (editingCorreoId) {
           const item = state.correos.find((c) => c.id === editingCorreoId);
-          if (item) {
-            item.linea = linea;
-            item.para = para;
-            item.cc = cc;
-            item.asuntoBase = asuntoBase;
-          }
+          if (item) Object.assign(item, { linea, para, cc, asuntoBase });
           editingCorreoId = null;
           document.getElementById("btnGuardarCorreoLinea").textContent = "Guardar Línea";
           document.getElementById("btnCancelarEdicionCorreo").classList.add("hidden");
-          showToast(`Línea ${linea} actualizada.`, "success");
         } else {
           const existing = state.correos.find((c) => c.linea.toUpperCase() === linea);
-          if (existing) {
-            existing.para = para;
-            existing.cc = cc;
-            existing.asuntoBase = asuntoBase;
-            showToast(`Línea ${linea} actualizada en directorio.`, "success");
-          } else {
-            state.correos.push({
-              id: "c-" + Date.now(),
-              linea,
-              para,
-              cc,
-              asuntoBase
-            });
-            showToast(`Línea ${linea} agregada al directorio.`, "success");
-          }
+          if (existing) Object.assign(existing, { para, cc, asuntoBase });
+          else state.correos.push({ id: "c-" + Date.now(), linea, para, cc, asuntoBase });
         }
-
         e.target.reset();
         saveState();
         renderCorreos();
+        showToast(`Línea ${linea} guardada.`, "success");
       });
 
       document.getElementById("btnCancelarEdicionCorreo").addEventListener("click", () => {
@@ -1371,7 +1088,6 @@
       document.getElementById("correosTbody").addEventListener("click", (e) => {
         const editBtn = e.target.closest("[data-edit-correo]");
         const delBtn = e.target.closest("[data-del-correo]");
-
         if (editBtn) {
           const item = state.correos.find((c) => c.id === editBtn.dataset.editCorreo);
           if (!item) return;
@@ -1383,18 +1099,13 @@
           document.getElementById("btnGuardarCorreoLinea").textContent = "Actualizar Línea";
           document.getElementById("btnCancelarEdicionCorreo").classList.remove("hidden");
         }
-
         if (delBtn) {
           state.correos = state.correos.filter((c) => c.id !== delBtn.dataset.delCorreo);
           saveState();
           renderCorreos();
-          showToast("Línea eliminada del directorio.", "info");
         }
       });
 
-      // =========================================================
-      // PREDICTIVE OBSERVATION & ALARMS CRUD + ORDERING + MAIL
-      // =========================================================
       const obsInput = document.getElementById("almObservacion");
       obsInput.addEventListener("input", () => {
         const val = obsInput.value.toUpperCase();
@@ -1402,9 +1113,7 @@
           document.getElementById("almAmbito").value = "REGIMEN_ESPECIAL";
           document.getElementById("almFijada").checked = true;
         }
-        if (val.includes("TRASVASIJE")) {
-          document.getElementById("almTrafico").value = "TRASVASIJE";
-        }
+        if (val.includes("TRASVASIJE")) document.getElementById("almTrafico").value = "TRASVASIJE";
       });
 
       document.querySelectorAll(".quick-obs").forEach((btn) => {
@@ -1428,61 +1137,26 @@
         const estado = document.getElementById("almEstado").value;
         const fijada = document.getElementById("almFijada").checked;
         const reportada = document.getElementById("almReportada").checked ? "OK" : "PENDIENTE";
-
         if (!unidad || !ubicacion || !linea || !alarma) return;
 
         if (editingAlarmaId) {
           const item = state.alarmas.find((a) => a.id === editingAlarmaId);
-          if (item) {
-            Object.assign(item, {
-              unidad,
-              referencia,
-              ubicacion,
-              fechaReporte,
-              trafico,
-              linea,
-              alarma,
-              observacion,
-              ambito,
-              estado,
-              fijada,
-              reportada
-            });
-          }
+          if (item) Object.assign(item, { unidad, referencia, ubicacion, fechaReporte, trafico, linea, alarma, observacion, ambito, estado, fijada, reportada });
           editingAlarmaId = null;
           document.getElementById("btnSubmitAlarma").textContent = "+ Agregar Registro";
-          showToast(`Registro ${unidad} actualizado.`, "success");
         } else {
-          const newRecord = {
-            id: "a-" + Date.now(),
-            unidad,
-            referencia,
-            ubicacion,
-            fechaReporte,
-            trafico,
-            alarma,
-            observacion,
-            linea,
-            ambito,
-            reportada,
-            estado,
-            fijada
-          };
-
-          // Insert after pinned items if not pinned, so pinned items stay on top without shifting
-          if (fijada || ambito === "REGIMEN_ESPECIAL") {
-            state.alarmas.unshift(newRecord);
-          } else {
-            const firstUnpinned = state.alarmas.findIndex((x) => !x.fijada && x.ambito !== "REGIMEN_ESPECIAL");
-            if (firstUnpinned === -1) state.alarmas.push(newRecord);
-            else state.alarmas.splice(firstUnpinned, 0, newRecord);
+          const newRecord = { id: "a-" + Date.now(), unidad, referencia, ubicacion, fechaReporte, trafico, alarma, observacion, linea, ambito, reportada, estado, fijada };
+          if (fijada || ambito === "REGIMEN_ESPECIAL") state.alarmas.unshift(newRecord);
+          else {
+            const idx = state.alarmas.findIndex((x) => !x.fijada && x.ambito !== "REGIMEN_ESPECIAL");
+            if (idx === -1) state.alarmas.push(newRecord);
+            else state.alarmas.splice(idx, 0, newRecord);
           }
-          showToast(`Unidad ${unidad} agregada.`, "success");
         }
-
         e.target.reset();
         saveState();
         renderAlarmas();
+        showToast(`Registro ${unidad} guardado.`, "success");
       });
 
       document.getElementById("btnLimpiarFormAlarma").addEventListener("click", () => {
@@ -1508,57 +1182,28 @@
 
         if (upBtn) {
           const idx = state.alarmas.findIndex((a) => a.id === upBtn.dataset.moveUp);
-          if (idx > 0) {
-            [state.alarmas[idx - 1], state.alarmas[idx]] = [state.alarmas[idx], state.alarmas[idx - 1]];
-            saveState();
-            renderAlarmas();
-          }
+          if (idx > 0) { [state.alarmas[idx - 1], state.alarmas[idx]] = [state.alarmas[idx], state.alarmas[idx - 1]]; saveState(); renderAlarmas(); }
         }
-
         if (downBtn) {
           const idx = state.alarmas.findIndex((a) => a.id === downBtn.dataset.moveDown);
-          if (idx >= 0 && idx < state.alarmas.length - 1) {
-            [state.alarmas[idx], state.alarmas[idx + 1]] = [state.alarmas[idx + 1], state.alarmas[idx]];
-            saveState();
-            renderAlarmas();
-          }
+          if (idx >= 0 && idx < state.alarmas.length - 1) { [state.alarmas[idx], state.alarmas[idx + 1]] = [state.alarmas[idx + 1], state.alarmas[idx]]; saveState(); renderAlarmas(); }
         }
-
         if (fijarBtn) {
           const item = state.alarmas.find((a) => a.id === fijarBtn.dataset.toggleFijar);
-          if (item) {
-            item.fijada = !item.fijada;
-            saveState();
-            renderAlarmas();
-            showToast(item.fijada ? `Posición fijada para ${item.unidad}` : `Posición liberada para ${item.unidad}`, "info");
-          }
+          if (item) { item.fijada = !item.fijada; saveState(); renderAlarmas(); }
         }
-
         if (estadoBtn) {
           const item = state.alarmas.find((a) => a.id === estadoBtn.dataset.toggleEstado);
-          if (item) {
-            item.estado = item.estado === "WAITING" ? "UNIT OK" : "WAITING";
-            saveState();
-            renderAlarmas();
-          }
+          if (item) { item.estado = item.estado === "WAITING" ? "UNIT OK" : "WAITING"; saveState(); renderAlarmas(); }
         }
-
         if (repBtn) {
           const item = state.alarmas.find((a) => a.id === repBtn.dataset.toggleReportada);
-          if (item) {
-            item.reportada = item.reportada === "OK" ? "PENDIENTE" : "OK";
-            saveState();
-            renderAlarmas();
-          }
+          if (item) { item.reportada = item.reportada === "OK" ? "PENDIENTE" : "OK"; saveState(); renderAlarmas(); }
         }
-
         if (mailBtn) {
           const item = state.alarmas.find((a) => a.id === mailBtn.dataset.sendMail);
-          if (item) {
-            triggerEmailForAlarm(item);
-          }
+          if (item) triggerEmailForAlarm(item);
         }
-
         if (editBtn) {
           const item = state.alarmas.find((a) => a.id === editBtn.dataset.editAlarma);
           if (!item) return;
@@ -1578,29 +1223,19 @@
           document.getElementById("btnSubmitAlarma").textContent = "Guardar Cambios";
           document.getElementById("formAlarma").scrollIntoView({ behavior: "smooth", block: "center" });
         }
-
         if (delBtn) {
           state.alarmas = state.alarmas.filter((a) => a.id !== delBtn.dataset.delAlarma);
           saveState();
           renderAlarmas();
-          showToast("Registro eliminado.", "info");
         }
       });
 
-      // =========================================================
-      // EMAIL DISPATCH (CONF_CORREOS + REPORTADA = OK + OUTLOOK HTML)
-      // =========================================================
       function triggerEmailForAlarm(item) {
-        const dirEntry = state.correos.find(
-          (c) => String(c.linea || "").trim().toUpperCase() === String(item.linea || "").trim().toUpperCase()
-        );
-
+        const dirEntry = state.correos.find((c) => String(c.linea || "").trim().toUpperCase() === String(item.linea || "").trim().toUpperCase());
         if (!dirEntry) {
           showToast(`No se encontró la línea '${item.linea}' en CONF_CORREOS.`, "warn");
           return;
         }
-
-        // Requirement: REPORTADA equals OK whenever email is sent
         item.reportada = "OK";
         saveState();
         renderAlarmas();
@@ -1608,10 +1243,7 @@
         const saludo = getGreetingByHour();
         const naveNombre = state.naves[0]?.nave || item.referencia || "TERMINAL";
         const asunto = `${item.unidad} ${dirEntry.asuntoBase || ""}${item.referencia || ""} - ${naveNombre}`.trim();
-
-        const novedadTexto = item.observacion
-          ? `${item.alarma} (${item.observacion})`
-          : item.alarma;
+        const novedadTexto = item.observacion ? `${item.alarma} (${item.observacion})` : item.alarma;
 
         const htmlTable = `
           <div style="font-family:Arial,sans-serif;font-size:10pt;color:#000000;">
@@ -1642,69 +1274,55 @@
               </tbody>
             </table>
             <p>Favor confirmar por esta vía tiempo estimado de asistencia a la unidad y el término de la reparación.</p>
-            <p>Quedamos a la espera de la asistencia del departamento técnico.</p>
           </div>
         `;
 
         const plainBody = [
           `Estimados Sres. ${item.linea}`,
           `${saludo}, notar la siguiente unidad que presenta novedades técnicas en la terminal:`,
-          `Unidad: ${item.unidad} | Ref: ${item.referencia} | Tráfico: ${item.trafico} | Línea: ${item.linea} | Ubicación: ${item.ubicacion} | Novedad: ${novedadTexto} | Estado: ${item.estado}`,
-          `Favor confirmar por esta vía tiempo estimado de asistencia a la unidad y el término de la reparación.`
+          `Unidad: ${item.unidad} | Ref: ${item.referencia} | Tráfico: ${item.trafico} | Línea: ${item.linea} | Ubicación: ${item.ubicacion} | Novedad: ${novedadTexto} | Estado: ${item.estado}`
         ].join("\n\n");
 
         const mailtoUrl = `mailto:${encodeURIComponent(dirEntry.para)}?cc=${encodeURIComponent(dirEntry.cc || "")}&subject=${encodeURIComponent(asunto)}&body=${encodeURIComponent(plainBody)}`;
-
         document.getElementById("outlookParaText").textContent = dirEntry.para;
         document.getElementById("outlookCcText").textContent = dirEntry.cc || "(Ninguno)";
         document.getElementById("outlookAsuntoText").textContent = asunto;
         document.getElementById("outlookPreviewBox").innerHTML = htmlTable;
         document.getElementById("btnAbrirMailtoLink").href = mailtoUrl;
-
         document.getElementById("modalOutlook").classList.remove("hidden");
-        showToast(`REPORTADA = OK para ${item.unidad}. Correo preparado para ${item.linea}.`, "success");
+        showToast(`REPORTADA = OK para ${item.unidad}.`, "success");
       }
 
-      document.getElementById("btnCopiarTablaHtml").addEventListener("click", () => {
+      document.getElementById("btnCopiarTablaHtml").addEventListener("click", async () => {
         const previewEl = document.getElementById("outlookPreviewBox");
         try {
-          const range = document.createRange();
-          range.selectNodeContents(previewEl);
-          const sel = window.getSelection();
-          sel.removeAllRanges();
-          sel.addRange(range);
-          document.execCommand("copy");
-          sel.removeAllRanges();
+          if (navigator.clipboard && window.ClipboardItem) {
+            const htmlBlob = new Blob([previewEl.innerHTML], { type: "text/html" });
+            const textBlob = new Blob([previewEl.innerText], { type: "text/plain" });
+            await navigator.clipboard.write([new ClipboardItem({ "text/html": htmlBlob, "text/plain": textBlob })]);
+          } else {
+            const range = document.createRange();
+            range.selectNodeContents(previewEl);
+            const sel = window.getSelection();
+            sel.removeAllRanges();
+            sel.addRange(range);
+            document.execCommand("copy");
+            sel.removeAllRanges();
+          }
           showToast("Tabla HTML copiada. Péguela encima de su firma en Outlook.", "success");
         } catch (err) {
           showToast("No se pudo copiar automáticamente la tabla HTML.", "error");
         }
       });
 
-      // =========================================================
-      // GENERAR REPORTE CONSOLIDADO
-      // =========================================================
       document.getElementById("btnGenerarReporte").addEventListener("click", () => {
         const totalPatio = state.bloques.reduce((acc, b) => acc + (Number(b.reeferPatio) || 0), 0);
         const waitingList = state.alarmas.filter((a) => a.estado === "WAITING");
         const okList = state.alarmas.filter((a) => a.estado === "UNIT OK");
-
-        const navesLines = state.naves.map(
-          (n) =>
-            `• ${n.nave} (${n.referencia}) | Téc: ${n.tecnicos} | Emb: ${n.embarcadas} | Desc: ${n.descargadas} | Pend.Emb: ${n.pendienteEmbarque} | Pend.Desc: ${n.pendienteDescarga}`
-        );
-
-        const bloquesConCarga = state.bloques
-          .filter((b) => (Number(b.reeferPatio) || 0) > 0)
-          .map((b) => `  - ${b.bloque}: ${b.reeferPatio} (${b.tecnicos})`);
-
-        const specialLines = state.alarmas
-          .filter((a) => a.ambito === "REGIMEN_ESPECIAL" || a.observacion)
-          .map((a) => `  * ${a.unidad} [${a.ubicacion}] | ${a.observacion || a.ambito} | ${a.alarma} | ${a.estado}`);
-
-        const waitingLines = waitingList.map(
-          (a) => `  - ${a.unidad} [${a.ubicacion}] (${a.linea} / ${a.trafico}): ${a.alarma} [Rep: ${a.reportada}]`
-        );
+        const navesLines = state.naves.map((n) => `• ${n.nave} (${n.referencia}) | Téc: ${n.tecnicos} | Emb: ${n.embarcadas} | Desc: ${n.descargadas} | Pend.Emb: ${n.pendienteEmbarque} | Pend.Desc: ${n.pendienteDescarga}`);
+        const bloquesConCarga = state.bloques.filter((b) => (Number(b.reeferPatio) || 0) > 0).map((b) => `  - ${b.bloque}: ${b.reeferPatio} (${b.tecnicos})`);
+        const specialLines = state.alarmas.filter((a) => a.ambito === "REGIMEN_ESPECIAL" || a.observacion).map((a) => `  * ${a.unidad} [${a.ubicacion}] | ${a.observacion || a.ambito} | ${a.alarma} | ${a.estado}`);
+        const waitingLines = waitingList.map((a) => `  - ${a.unidad} [${a.ubicacion}] (${a.linea} / ${a.trafico}): ${a.alarma} [Rep: ${a.reportada}]`);
 
         const report = [
           `📋 *REPORTE CAMBIO DE GUARDIA - OPERACIONES REEFER*`,
@@ -1734,7 +1352,7 @@
       });
 
       // =========================================================
-      // EXPORT EXCEL (.XLSX) WITH EXCELJS
+      // EXPORT EXCEL (.XLSX) REPLICA EXACTA DEL ARCHIVO BASE
       // =========================================================
       document.getElementById("btnExportarExcel").addEventListener("click", async () => {
         if (typeof ExcelJS === "undefined") {
@@ -1760,7 +1378,9 @@
             right: { style: "thin", color: { argb: "FF808080" } }
           };
 
-          // Title block
+          const centerAlign = { horizontal: "center", vertical: "middle", wrapText: true };
+
+          // A1:D1 - OPERACIONES REEFER
           ws.mergeCells("A1:D1");
           const titleCell = ws.getCell("A1");
           titleCell.value = "OPERACIONES REEFER";
@@ -1769,102 +1389,116 @@
           titleCell.alignment = { horizontal: "left", vertical: "middle" };
 
           const metaRows = [
-            ["FECHA", "", state.header.fecha, ""],
-            ["TURNO SALIENTE", "", state.header.turnoSaliente, ""],
-            ["TURNO ENTRANTE", "", state.header.turnoEntrante, ""]
+            ["FECHA", state.header.fecha || ""],
+            ["TURNO SALIENTE", state.header.turnoSaliente || ""],
+            ["TURNO ENTRANTE", state.header.turnoEntrante || ""]
           ];
 
           metaRows.forEach((r, idx) => {
             const rowNum = idx + 2;
             ws.mergeCells(`A${rowNum}:B${rowNum}`);
             ws.mergeCells(`C${rowNum}:D${rowNum}`);
-            const c1 = ws.getCell(`A${rowNum}`);
-            const c3 = ws.getCell(`C${rowNum}`);
-            c1.value = r[0];
-            c3.value = r[2];
-            c1.font = { bold: true, size: 11 };
-            c3.font = { bold: true, size: 11 };
-            c1.alignment = { horizontal: "center", vertical: "middle" };
-            c3.alignment = { horizontal: "center", vertical: "middle" };
+            const cLabel = ws.getCell(`A${rowNum}`);
+            const cValue = ws.getCell(`C${rowNum}`);
+            cLabel.value = r[0];
+            cValue.value = r[1];
+            cLabel.font = { name: "Calibri", size: 11, bold: true, color: { argb: "FF000000" } };
+            cValue.font = { name: "Calibri", size: 11, bold: true, color: { argb: "FF000000" } };
+            cLabel.alignment = centerAlign;
+            cValue.alignment = centerAlign;
             ["A", "B", "C", "D"].forEach((col) => {
               ws.getCell(`${col}${rowNum}`).border = thinBorder;
             });
           });
 
-          // Blocks section
-          let curRow = 6;
-          const blkHeaders = ["BLOQUES", "TECNICOS", "REEFER EN PATIO"];
-          blkHeaders.forEach((h, i) => {
-            const cell = ws.getCell(curRow, i + 1);
+          // F1:L1 - Naves header (fila 1) y datos (fila 2)
+          const navHeaders = ["NAVE", "TECNICOS", "EMBARCADAS", "DESCARGADAS", "PEND. EMBARQUE", "PEND. DESCARGA", "REFERENCIA"];
+          navHeaders.forEach((h, i) => {
+            const cell = ws.getCell(1, 6 + i);
             cell.value = h;
-            cell.fill = navyFill;
-            cell.font = { bold: true, color: { argb: "FFFFFFFF" }, size: 11 };
-            cell.alignment = { horizontal: "center", vertical: "middle" };
+            cell.fill = h.includes("PEND.") ? amberFill : navyFill;
+            cell.font = { name: "Calibri", size: 10, bold: true, color: { argb: "FFFFFFFF" } };
+            cell.alignment = centerAlign;
             cell.border = thinBorder;
           });
-          curRow++;
 
+          const primaryVessel = state.naves[0] || {
+            nave: "",
+            tecnicos: "",
+            embarcadas: 0,
+            descargadas: 0,
+            pendienteEmbarque: 0,
+            pendienteDescarga: 0,
+            referencia: ""
+          };
+          const navVals = [
+            primaryVessel.nave,
+            primaryVessel.tecnicos,
+            Number(primaryVessel.embarcadas) || 0,
+            Number(primaryVessel.descargadas) || 0,
+            Number(primaryVessel.pendienteEmbarque) || 0,
+            Number(primaryVessel.pendienteDescarga) || 0,
+            primaryVessel.referencia
+          ];
+          navVals.forEach((v, i) => {
+            const cell = ws.getCell(2, 6 + i);
+            cell.value = v;
+            cell.font = { name: "Calibri", size: 10, bold: true, color: { argb: "FF000000" } };
+            cell.alignment = centerAlign;
+            cell.border = thinBorder;
+          });
+
+          // Fila 6: Bloques (A6:C6) y **ALARMAS** (F6:N6)
+          const blkHeaders = ["BLOQUES", "TECNICOS", "REEFER EN PATIO"];
+          blkHeaders.forEach((h, i) => {
+            const cell = ws.getCell(6, i + 1);
+            cell.value = h;
+            cell.fill = navyFill;
+            cell.font = { name: "Calibri", size: 11, bold: true, color: { argb: "FFFFFFFF" } };
+            cell.alignment = centerAlign;
+            cell.border = thinBorder;
+          });
+
+          let curRow = 7;
           const startBlkRow = curRow;
           state.bloques.forEach((b) => {
-            const cBloque = ws.getCell(curRow, 1);
-            const cTec = ws.getCell(curRow, 2);
-            const cPatio = ws.getCell(curRow, 3);
-            cBloque.value = b.bloque;
-            cTec.value = b.tecnicos;
-            cPatio.value = Number(b.reeferPatio) || 0;
-            [cBloque, cTec, cPatio].forEach((c) => {
-              c.font = { bold: true, size: 10 };
-              c.alignment = { horizontal: "center", vertical: "middle" };
+            const c1 = ws.getCell(curRow, 1);
+            const c2 = ws.getCell(curRow, 2);
+            const c3 = ws.getCell(curRow, 3);
+            c1.value = b.bloque;
+            c2.value = b.tecnicos;
+            c3.value = Number(b.reeferPatio) || 0;
+            [c1, c2, c3].forEach((c) => {
+              c.font = { name: "Calibri", size: 10, bold: true, color: { argb: "FF000000" } };
+              c.alignment = centerAlign;
               c.border = thinBorder;
             });
             curRow++;
           });
           const endBlkRow = curRow - 1;
 
-          // Total row
-          const totLabel = ws.getCell(curRow, 1);
-          const totVal = ws.getCell(curRow, 3);
+          ws.mergeCells(`A${curRow}:B${curRow}`);
+          const totLabel = ws.getCell(`A${curRow}`);
           totLabel.value = "TOTAL UNID.";
-          totLabel.font = { bold: true, size: 11 };
-          totLabel.alignment = { horizontal: "center", vertical: "middle" };
+          totLabel.font = { name: "Calibri", size: 11, bold: true, color: { argb: "FF000000" } };
+          totLabel.alignment = centerAlign;
+          ws.getCell(`A${curRow}`).border = thinBorder;
+          ws.getCell(`B${curRow}`).border = thinBorder;
+
+          const totVal = ws.getCell(`C${curRow}`);
           totVal.value = { formula: `SUM(C${startBlkRow}:C${endBlkRow})` };
-          totVal.font = { bold: true, size: 11 };
-          totVal.alignment = { horizontal: "center", vertical: "middle" };
-          [1, 2, 3].forEach((colIdx) => {
-            ws.getCell(curRow, colIdx).border = thinBorder;
-          });
+          totVal.font = { name: "Calibri", size: 11, bold: true, color: { argb: "FF000000" } };
+          totVal.alignment = centerAlign;
+          totVal.border = thinBorder;
 
-          // Vessels table at top-right (cols F to L)
-          const navHeaders = ["NAVE", "TECNICOS", "EMBARCADAS", "DESCARGADAS", "PEND. EMBARQUE", "PEND. DESCARGA", "REFERENCIA"];
-          navHeaders.forEach((h, i) => {
-            const cell = ws.getCell(1, 6 + i);
-            cell.value = h;
-            cell.fill = h.includes("PEND.") ? amberFill : navyFill;
-            cell.font = { bold: true, color: { argb: "FFFFFFFF" }, size: 10 };
-            cell.alignment = { horizontal: "center", vertical: "middle" };
-            cell.border = thinBorder;
-          });
-
-          state.naves.forEach((n, idx) => {
-            const rNum = 2 + idx;
-            const vals = [n.nave, n.tecnicos, n.embarcadas, n.descargadas, n.pendienteEmbarque, n.pendienteDescarga, n.referencia];
-            vals.forEach((v, i) => {
-              const cell = ws.getCell(rNum, 6 + i);
-              cell.value = v;
-              cell.font = { bold: true, size: 10 };
-              cell.alignment = { horizontal: "center", vertical: "middle" };
-              cell.border = thinBorder;
-            });
-          });
-
-          // Alarms section starting at row 6, col F
-          const almStartRow = 6;
-          ws.mergeCells(`F${almStartRow}:N${almStartRow}`);
-          const almTitle = ws.getCell(`F${almStartRow}`);
+          // **ALARMAS** F6:N6
+          ws.mergeCells("F6:N6");
+          const almTitle = ws.getCell("F6");
           almTitle.value = "**ALARMAS**";
           almTitle.fill = navyFill;
-          almTitle.font = { bold: true, color: { argb: "FFFFFFFF" }, size: 11 };
-          almTitle.alignment = { horizontal: "center", vertical: "middle" };
+          almTitle.font = { name: "Calibri", size: 11, bold: true, color: { argb: "FFFFFFFF" } };
+          almTitle.alignment = centerAlign;
+          for (let col = 6; col <= 14; col++) ws.getCell(6, col).border = thinBorder;
 
           const almHeaders = [
             "UNIDAD",
@@ -1877,19 +1511,18 @@
             "LINEA",
             "REPORTADA / ESTADO"
           ];
-
-          const hdrRow = almStartRow + 1;
           almHeaders.forEach((h, i) => {
-            const cell = ws.getCell(hdrRow, 6 + i);
+            const cell = ws.getCell(7, 6 + i);
             cell.value = h;
             cell.fill = navyFill;
-            cell.font = { bold: true, color: { argb: "FFFFFFFF" }, size: 10 };
-            cell.alignment = { horizontal: "center", vertical: "middle" };
+            cell.font = { name: "Calibri", size: 10, bold: true, color: { argb: "FFFFFFFF" } };
+            cell.alignment = centerAlign;
             cell.border = thinBorder;
           });
 
-          let aRow = hdrRow + 1;
+          let aRow = 8;
           state.alarmas.forEach((a) => {
+            const obsUp = String(a.observacion || "").toUpperCase();
             const rowVals = [
               a.unidad,
               a.referencia,
@@ -1901,20 +1534,19 @@
               a.linea,
               `${a.reportada} - ${a.estado}`
             ];
-
             rowVals.forEach((val, idx) => {
               const cell = ws.getCell(aRow, 6 + idx);
               cell.value = val;
-              cell.font = { bold: idx === 0 || idx === 8, size: 10 };
-              cell.alignment = { horizontal: "center", vertical: "middle" };
+              cell.font = { name: "Calibri", size: 10, bold: idx === 0 || idx === 8, color: { argb: "FF000000" } };
+              cell.alignment = centerAlign;
               cell.border = thinBorder;
 
-              const obsUp = String(a.observacion || "").toUpperCase();
-              if (a.ambito === "REGIMEN_ESPECIAL" || obsUp.includes("CONFISC")) {
-                if (idx === 6 || idx === 3) cell.fill = specialRedFill;
-              }
-              if (obsUp.includes("RETIRO")) {
-                if (idx === 6 || idx === 3) cell.fill = specialGoldFill;
+              if (idx === 3 || idx === 6) {
+                if (obsUp.includes("CONFISC") || (a.ambito === "REGIMEN_ESPECIAL" && obsUp.includes("TRASVASIJE"))) {
+                  cell.fill = specialRedFill;
+                } else if (obsUp.includes("RETIRO")) {
+                  cell.fill = specialGoldFill;
+                }
               }
               if (idx === 8) {
                 cell.fill = a.estado === "UNIT OK" ? okBlueFill : waitingGreenFill;
@@ -1923,36 +1555,37 @@
             aRow++;
           });
 
-          // Column widths
           ws.columns = [
-            { width: 16 },
-            { width: 24 },
-            { width: 18 },
-            { width: 14 },
-            { width: 16 },
-            { width: 22 },
-            { width: 16 },
-            { width: 18 },
-            { width: 14 },
-            { width: 14 },
-            { width: 32 },
-            { width: 22 },
-            { width: 12 },
-            { width: 20 }
+            { width: 15 }, { width: 24 }, { width: 18 }, { width: 12 }, { width: 4 },
+            { width: 20 }, { width: 16 }, { width: 16 }, { width: 19 }, { width: 14 },
+            { width: 32 }, { width: 20 }, { width: 10 }, { width: 20 }
           ];
 
           // Sheet 2: CONF_CORREOS
           const wsCorr = wb.addWorksheet("CONF_CORREOS");
-          wsCorr.addRow(["LINEA", "PARA", "CC", "ASUNTO_BASE"]);
-          state.correos.forEach((c) => {
-            wsCorr.addRow([c.linea, c.para, c.cc, c.asuntoBase]);
+          const corrHeaders = ["LINEA", "PARA", "CC", "ASUNTO_BASE"];
+          corrHeaders.forEach((h, i) => {
+            const cell = wsCorr.getCell(1, i + 1);
+            cell.value = h;
+            cell.fill = navyFill;
+            cell.font = { name: "Calibri", size: 11, bold: true, color: { argb: "FFFFFFFF" } };
+            cell.alignment = centerAlign;
+            cell.border = thinBorder;
           });
-          wsCorr.columns = [{ width: 14 }, { width: 34 }, { width: 30 }, { width: 28 }];
+          state.correos.forEach((c, idx) => {
+            const r = idx + 2;
+            [c.linea, c.para, c.cc, c.asuntoBase].forEach((val, i) => {
+              const cell = wsCorr.getCell(r, i + 1);
+              cell.value = val;
+              cell.font = { name: "Calibri", size: 10, bold: i === 0, color: { argb: "FF000000" } };
+              cell.alignment = i === 0 ? centerAlign : { horizontal: "left", vertical: "middle" };
+              cell.border = thinBorder;
+            });
+          });
+          wsCorr.columns = [{ width: 14 }, { width: 32 }, { width: 34 }, { width: 26 }];
 
           const buffer = await wb.xlsx.writeBuffer();
-          const blob = new Blob([buffer], {
-            type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
-          });
+          const blob = new Blob([buffer], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
           const url = URL.createObjectURL(blob);
           const a = document.createElement("a");
           const grupoSafe = (state.header.turnoSaliente || "GRUPO").replace(/[^A-Za-z0-9_-]/g, "_");
@@ -1962,17 +1595,13 @@
           a.click();
           a.remove();
           URL.revokeObjectURL(url);
-
-          showToast("Archivo Excel (.xlsx) exportado exitosamente.", "success");
+          showToast("Archivo Excel (.xlsx) exportado con estructura base.", "success");
         } catch (err) {
           console.error("Error exportando Excel:", err);
           showToast("Error al generar el archivo Excel.", "error");
         }
       });
 
-      // =========================================================
-      // JSON BACKUP / RESTORE / RESET / MODALS
-      // =========================================================
       document.getElementById("btnExportarJson").addEventListener("click", () => {
         const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
         const url = URL.createObjectURL(blob);
@@ -2024,7 +1653,6 @@
         });
       });
 
-      // Initialize app
       renderAll();
     })();
   </script>
