@@ -19,7 +19,7 @@
       font-weight: 800;
       box-shadow: 0 4px 12px rgba(0, 0, 0, 0.14);
     }
-    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar { width: 9px; height: 9px; }
     ::-webkit-scrollbar-track { background: #f1f5f9; border-radius: 9999px; }
     ::-webkit-scrollbar-thumb { background: #94a3b8; border-radius: 9999px; }
     ::-webkit-scrollbar-thumb:hover { background: #64748b; }
@@ -27,7 +27,7 @@
 </head>
 <body class="bg-slate-100 text-slate-800 min-h-screen flex flex-col">
   <header class="navy-header shadow-lg sticky top-0 z-30">
-    <div class="max-w-[1600px] mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
+    <div class="max-w-[1800px] mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
       <div class="flex items-center gap-3">
         <div class="bg-blue-500/20 border border-blue-300/30 rounded-xl p-2.5">
           <svg class="w-6 h-6 text-sky-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -39,7 +39,7 @@
             Operaciones Reefer · Cambio de Guardia
           </h1>
           <p class="text-xs text-blue-200">
-            Cinta NAVES (DP World) · Formato Correo DPW · Exportación .XLSX Multi-Hoja
+            Excel en 1 Sola Hoja · Cintas Amplias · NAVES DP World · Correo DPW
           </p>
         </div>
       </div>
@@ -48,8 +48,8 @@
         <button type="button" id="btnGenerarReporte" class="bg-emerald-500 hover:bg-emerald-600 text-white font-semibold text-xs sm:text-sm px-3.5 py-2.5 rounded-xl shadow transition cursor-pointer">
           📋 Generar Reporte
         </button>
-        <button type="button" id="btnExportarExcel" class="bg-amber-400 hover:bg-amber-500 text-slate-950 font-bold text-xs sm:text-sm px-3.5 py-2.5 rounded-xl shadow transition cursor-pointer">
-          📊 Exportar .XLSX
+        <button type="button" id="btnExportarExcel" class="bg-amber-400 hover:bg-amber-500 text-slate-950 font-bold text-xs sm:text-sm px-4 py-2.5 rounded-xl shadow transition cursor-pointer">
+          📊 Exportar .XLSX (1 Hoja)
         </button>
         <button type="button" id="btnExportarJson" class="bg-slate-700 hover:bg-slate-600 text-white font-medium text-xs sm:text-sm px-3 py-2.5 rounded-xl border border-slate-500/40 transition cursor-pointer">
           💾 JSON
@@ -66,14 +66,14 @@
 
     <!-- CINTA 1 -->
     <div class="bg-[#001642] border-t border-blue-400/20">
-      <div class="max-w-[1600px] mx-auto px-4 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-3">
+      <div class="max-w-[1800px] mx-auto px-4 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-3">
         <div class="flex flex-wrap items-center gap-1.5" role="tablist">
           <button type="button" data-ribbon-tab="ALL" class="ribbon-btn active text-xs px-3 py-1.5 rounded-lg transition cursor-pointer">Todo el Turno</button>
-          <button type="button" data-ribbon-tab="TURNO" class="ribbon-btn text-xs px-3 py-1.5 rounded-lg text-blue-100 hover:bg-white/10 transition cursor-pointer">Datos del Cambio de Guardia</button>
-          <button type="button" data-ribbon-tab="NAVES" class="ribbon-btn text-xs px-3 py-1.5 rounded-lg text-blue-100 hover:bg-white/10 transition cursor-pointer">NAVES (Itinerario DP World)</button>
-          <button type="button" data-ribbon-tab="BLOQUES" class="ribbon-btn text-xs px-3 py-1.5 rounded-lg text-blue-100 hover:bg-white/10 transition cursor-pointer">Bloques, Técnicos y Reefer</button>
+          <button type="button" data-ribbon-tab="TURNO" class="ribbon-btn text-xs px-3 py-1.5 rounded-lg text-blue-100 hover:bg-white/10 transition cursor-pointer">Datos del Turno</button>
+          <button type="button" data-ribbon-tab="NAVES" class="ribbon-btn text-xs px-3 py-1.5 rounded-lg text-blue-100 hover:bg-white/10 transition cursor-pointer">NAVES (DP World)</button>
+          <button type="button" data-ribbon-tab="BLOQUES" class="ribbon-btn text-xs px-3 py-1.5 rounded-lg text-blue-100 hover:bg-white/10 transition cursor-pointer">Bloques y Patio</button>
           <button type="button" data-ribbon-tab="CORREOS" class="ribbon-btn text-xs px-3 py-1.5 rounded-lg text-blue-100 hover:bg-white/10 transition cursor-pointer">CONF_CORREOS</button>
-          <button type="button" data-ribbon-tab="ALARMAS" class="ribbon-btn text-xs px-3 py-1.5 rounded-lg text-blue-100 hover:bg-white/10 transition cursor-pointer">Registro y Control de Alarmas</button>
+          <button type="button" data-ribbon-tab="ALARMAS" class="ribbon-btn text-xs px-3 py-1.5 rounded-lg text-blue-100 hover:bg-white/10 transition cursor-pointer">Alarmas</button>
         </div>
 
         <div class="flex flex-wrap items-center gap-2 text-xs font-bold">
@@ -85,12 +85,12 @@
 
     <!-- CINTA 2: CORREOS ASIGNADOS -->
     <div class="bg-slate-900/95 border-t border-slate-700/80">
-      <div class="max-w-[1600px] mx-auto px-4 sm:px-6 py-2 flex flex-wrap items-center justify-between gap-2">
+      <div class="max-w-[1800px] mx-auto px-4 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-3">
         <div class="flex items-center gap-2 flex-wrap">
           <span class="text-[11px] font-extrabold uppercase tracking-wider text-amber-300">✉ Correos Asignados:</span>
-          <div id="cintaCorreosChips" class="flex flex-wrap items-center gap-1.5"></div>
+          <div id="cintaCorreosChips" class="flex flex-wrap items-center gap-2"></div>
         </div>
-        <button type="button" id="btnIrConfigCorreo" class="text-[11px] font-bold px-3 py-1 rounded-lg bg-sky-500 hover:bg-sky-400 text-slate-950 transition cursor-pointer">
+        <button type="button" id="btnIrConfigCorreo" class="text-xs font-bold px-3.5 py-1.5 rounded-lg bg-sky-500 hover:bg-sky-400 text-slate-950 transition cursor-pointer">
           + Agregar / Editar Correo
         </button>
       </div>
@@ -99,261 +99,255 @@
 
   <div id="toastContainer" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-md w-full px-4 sm:px-0 pointer-events-none"></div>
 
-  <main class="max-w-[1600px] w-full mx-auto px-4 sm:px-6 py-6 space-y-6 flex-1">
-    <!-- SECTION 1 -->
-    <section class="grid grid-cols-1 xl:grid-cols-12 gap-6">
-      <div id="secTurno" data-section="TURNO" class="xl:col-span-5 bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden flex flex-col">
-        <div class="navy-header px-5 py-3 flex items-center justify-between">
-          <h2 class="font-bold text-sm sm:text-base tracking-wide uppercase">Datos del Cambio de Guardia</h2>
-          <span class="text-xs bg-white/15 px-2.5 py-1 rounded-full font-semibold">Autoguardado Activo</span>
+  <main class="max-w-[1800px] w-full mx-auto px-4 sm:px-6 py-6 space-y-7 flex-1">
+    <!-- CINTA TURNO -->
+    <section id="secTurno" data-section="TURNO" class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+      <div class="navy-header px-6 py-3.5 flex items-center justify-between">
+        <h2 class="font-bold text-sm sm:text-base tracking-wide uppercase">Datos del Cambio de Guardia</h2>
+        <span class="text-xs bg-white/15 px-3 py-1 rounded-full font-semibold">Autoguardado Activo</span>
+      </div>
+      <div class="p-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-5">
+        <div>
+          <label for="shiftFecha" class="block text-xs font-bold uppercase text-slate-600 mb-1.5">Fecha</label>
+          <input type="date" id="shiftFecha" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-medium" />
         </div>
-        <div class="p-5 grid grid-cols-1 sm:grid-cols-2 gap-4 flex-1">
-          <div>
-            <label for="shiftFecha" class="block text-xs font-bold uppercase text-slate-600 mb-1">Fecha</label>
-            <input type="date" id="shiftFecha" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-medium" />
-          </div>
-          <div>
-            <label for="shiftHorario" class="block text-xs font-bold uppercase text-slate-600 mb-1">Horario</label>
-            <select id="shiftHorario" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-medium bg-white">
-              <option value="19:00 A 07:00">19:00 A 07:00</option>
-              <option value="07:00 A 19:00">07:00 A 19:00</option>
-            </select>
-          </div>
-          <div>
-            <label for="turnoSaliente" class="block text-xs font-bold uppercase text-slate-600 mb-1">Turno Saliente</label>
-            <input type="text" id="turnoSaliente" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-semibold uppercase" />
-          </div>
-          <div>
-            <label for="turnoEntrante" class="block text-xs font-bold uppercase text-slate-600 mb-1">Turno Entrante</label>
-            <input type="text" id="turnoEntrante" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-semibold uppercase" />
-          </div>
-          <div class="sm:col-span-2">
-            <label for="shiftObservaciones" class="block text-xs font-bold uppercase text-slate-600 mb-1">Observaciones del Turno</label>
-            <input type="text" id="shiftObservaciones" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-medium" />
-          </div>
+        <div>
+          <label for="shiftHorario" class="block text-xs font-bold uppercase text-slate-600 mb-1.5">Horario</label>
+          <select id="shiftHorario" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-medium bg-white">
+            <option value="19:00 A 07:00">19:00 A 07:00</option>
+            <option value="07:00 A 19:00">07:00 A 19:00</option>
+          </select>
         </div>
-        <div class="bg-slate-50 border-t border-slate-200 px-5 py-3 flex flex-wrap items-center justify-between gap-2 text-xs">
-          <div>Total Reefer Patio: <strong id="kpiTotalPatio" class="text-slate-900 text-sm">2,194</strong></div>
-          <div>
-            Alarmas: <strong id="kpiTotalAlarmas" class="text-slate-900 text-sm">0</strong>
-            (<span id="kpiWaiting" class="text-amber-700 font-semibold">0 WAITING</span> ·
-            <span id="kpiUnitOk" class="text-sky-700 font-semibold">0 UNIT OK</span>)
-          </div>
+        <div>
+          <label for="turnoSaliente" class="block text-xs font-bold uppercase text-slate-600 mb-1.5">Turno Saliente</label>
+          <input type="text" id="turnoSaliente" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-semibold uppercase" />
+        </div>
+        <div>
+          <label for="turnoEntrante" class="block text-xs font-bold uppercase text-slate-600 mb-1.5">Turno Entrante</label>
+          <input type="text" id="turnoEntrante" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-semibold uppercase" />
+        </div>
+        <div>
+          <label for="shiftObservaciones" class="block text-xs font-bold uppercase text-slate-600 mb-1.5">Observaciones</label>
+          <input type="text" id="shiftObservaciones" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-medium" />
         </div>
       </div>
-
-      <!-- CINTA NAVES -->
-      <div id="secNaves" data-section="NAVES" class="xl:col-span-7 bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden flex flex-col">
-        <div class="navy-header px-5 py-3 flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <h2 class="font-bold text-sm sm:text-base tracking-wide uppercase">NAVES · Itinerario DP World &amp; Operación</h2>
-            <p class="text-[11px] text-blue-200">
-              Pega directo de <span class="underline">dponline.dpworldposorja.ec/ItinerarioNaves</span> (separa automáticamente Referencia y Nave)
-            </p>
-          </div>
-          <div class="flex items-center gap-2">
-            <button type="button" id="btnTogglePegarItinerario" class="bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-xs px-3 py-1.5 rounded-xl transition cursor-pointer">
-              📋 Pegar Itinerario
-            </button>
-            <button type="button" id="btnAgregarNave" class="bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-xs px-3 py-1.5 rounded-xl transition cursor-pointer">
-              + Agregar Nave
-            </button>
-          </div>
-        </div>
-
-        <div id="panelPegarItinerario" class="hidden p-4 bg-amber-50 border-b border-amber-200 space-y-2.5">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <label for="pasteItinerarioTextarea" class="text-xs font-extrabold uppercase text-amber-950">
-              Pegar tabla/texto de DP World (con o sin cabecera Nave / Viaje / Linea / ETB)
-            </label>
-          </div>
-          <textarea
-            id="pasteItinerarioTextarea"
-            rows="5"
-            placeholder="Nave	Viaje	Reefer CutOff	Dry CutOff	Linea	ETB	ETD	ATA	ATD	STATUS	PTO.ORIGEN	PTO.DESTINO	SERVICIO&#10;CMA2026148 - CMA CGM JACQUES JOSEPH	WCC080S19			CMA	2027-01-11 17:00:00.0	2027-01-12 08:00:00.0			TO ARRIVE	COCTG	COCTG	SWX_SB"
-            class="w-full rounded-xl border border-amber-300 bg-white p-2.5 text-xs font-mono"
-          ></textarea>
-          <div class="flex justify-end gap-2">
-            <button type="button" id="btnCerrarPegarItinerario" class="px-3 py-1.5 rounded-xl border border-amber-300 text-xs font-semibold text-amber-950 hover:bg-amber-100 cursor-pointer">Cancelar</button>
-            <button type="button" id="btnProcesarItinerario" class="bg-blue-900 hover:bg-blue-800 text-white font-bold text-xs px-4 py-1.5 rounded-xl cursor-pointer">Importar / Actualizar Itinerario</button>
-          </div>
-        </div>
-
-        <div class="p-4 space-y-4 flex-1">
-          <div>
-            <div class="flex items-center justify-between mb-1.5">
-              <h3 class="text-xs font-extrabold uppercase text-slate-700">Tabla Itinerario (Referencia limpia → Nave limpia)</h3>
-              <span id="itinerarioCountLabel" class="text-[11px] text-slate-500 font-semibold">0 registros</span>
-            </div>
-            <div class="overflow-x-auto max-h-[180px] overflow-y-auto border border-slate-200 rounded-xl">
-              <table class="w-full text-xs border-collapse">
-                <thead class="sticky top-0 bg-slate-800 text-white">
-                  <tr>
-                    <th class="p-2 text-left">REFERENCIA</th>
-                    <th class="p-2 text-left">NAVE</th>
-                    <th class="p-2 text-center">VIAJE</th>
-                    <th class="p-2 text-center">LÍNEA</th>
-                    <th class="p-2 text-center">ETB</th>
-                    <th class="p-2 text-center w-12"></th>
-                  </tr>
-                </thead>
-                <tbody id="itinerarioTbody" class="divide-y divide-slate-200 bg-white"></tbody>
-              </table>
-            </div>
-          </div>
-
-          <div class="overflow-x-auto">
-            <table class="w-full text-xs sm:text-sm border-collapse min-w-[740px]">
-              <thead>
-                <tr class="navy-header text-center">
-                  <th class="p-2 border border-blue-900">NAVE</th>
-                  <th class="p-2 border border-blue-900">TECNICOS</th>
-                  <th class="p-2 border border-blue-900">EMBARCADAS</th>
-                  <th class="p-2 border border-blue-900">DESCARGADAS</th>
-                  <th class="p-2 border border-blue-900 bg-amber-600">PEND. EMB.</th>
-                  <th class="p-2 border border-blue-900 bg-amber-600">PEND. DESC.</th>
-                  <th class="p-2 border border-blue-900">REFERENCIA</th>
-                  <th class="p-2 border border-blue-900"></th>
-                </tr>
-              </thead>
-              <tbody id="navesTbody" class="divide-y divide-slate-200"></tbody>
-            </table>
-          </div>
+      <div class="bg-slate-50 border-t border-slate-200 px-6 py-3 flex flex-wrap items-center justify-between gap-4 text-sm">
+        <div>Total Reefer Patio: <strong id="kpiTotalPatio" class="text-slate-900">0</strong></div>
+        <div>
+          Alarmas: <strong id="kpiTotalAlarmas" class="text-slate-900">0</strong>
+          (<span id="kpiWaiting" class="text-amber-700 font-semibold">0 WAITING</span> ·
+          <span id="kpiUnitOk" class="text-sky-700 font-semibold">0 UNIT OK</span>)
         </div>
       </div>
     </section>
 
-    <!-- SECTION 2 -->
-    <section class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-      <div id="secBloques" data-section="BLOQUES" class="lg:col-span-7 bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
-        <div class="navy-header px-5 py-3 flex flex-wrap items-center justify-between gap-2">
-          <h2 class="font-bold text-sm sm:text-base tracking-wide uppercase">Bloques, Técnicos y Reefer en Patio</h2>
-          <div class="flex items-center gap-2">
-            <input type="text" id="filtroBloque" placeholder="Filtrar bloque o técnico..." class="rounded-xl bg-white/10 border border-white/25 text-white placeholder-blue-200 text-xs px-3 py-1.5" />
-            <button type="button" id="btnAgregarBloque" class="bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-bold text-xs px-3 py-1.5 rounded-xl cursor-pointer">+ Bloque</button>
+    <!-- CINTA NAVES -->
+    <section id="secNaves" data-section="NAVES" class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+      <div class="navy-header px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="font-bold text-sm sm:text-base tracking-wide uppercase">Cinta NAVES · Itinerario DP World &amp; Operación</h2>
+          <p class="text-xs text-blue-200">
+            Pega directo desde <span class="underline">dponline.dpworldposorja.ec/ItinerarioNaves</span> (separa Referencia y Nave sin pegarlas)
+          </p>
+        </div>
+        <div class="flex items-center gap-2.5">
+          <button type="button" id="btnTogglePegarItinerario" class="bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-xs sm:text-sm px-4 py-2 rounded-xl transition cursor-pointer">
+            📋 Pegar Itinerario
+          </button>
+          <button type="button" id="btnAgregarNave" class="bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-xs sm:text-sm px-4 py-2 rounded-xl transition cursor-pointer">
+            + Agregar Nave
+          </button>
+        </div>
+      </div>
+
+      <div id="panelPegarItinerario" class="hidden p-5 bg-amber-50 border-b border-amber-200 space-y-3">
+        <label for="pasteItinerarioTextarea" class="block text-xs font-extrabold uppercase text-amber-950">
+          Pegar tabla/texto de DP World (con o sin cabecera Nave / Viaje / Linea / ETB)
+        </label>
+        <textarea
+          id="pasteItinerarioTextarea"
+          rows="5"
+          placeholder="Nave	Viaje	Reefer CutOff	Dry CutOff	Linea	ETB	ETD	ATA	ATD	STATUS	PTO.ORIGEN	PTO.DESTINO	SERVICIO&#10;CMA2026148 - CMA CGM JACQUES JOSEPH	WCC080S19			CMA	2027-01-11 17:00:00.0	2027-01-12 08:00:00.0			TO ARRIVE	COCTG	COCTG	SWX_SB"
+          class="w-full rounded-xl border border-amber-300 bg-white p-3 text-xs font-mono"
+        ></textarea>
+        <div class="flex justify-end gap-2">
+          <button type="button" id="btnCerrarPegarItinerario" class="px-4 py-2 rounded-xl border border-amber-300 text-xs font-semibold text-amber-950 hover:bg-amber-100 cursor-pointer">Cancelar</button>
+          <button type="button" id="btnProcesarItinerario" class="bg-blue-900 hover:bg-blue-800 text-white font-bold text-xs px-5 py-2 rounded-xl cursor-pointer">Importar / Actualizar Itinerario</button>
+        </div>
+      </div>
+
+      <div class="p-6 space-y-6">
+        <div>
+          <div class="flex items-center justify-between mb-2">
+            <h3 class="text-xs font-extrabold uppercase text-slate-700">Tabla Itinerario (Referencia → Nave)</h3>
+            <span id="itinerarioCountLabel" class="text-xs text-slate-500 font-semibold">0 registros</span>
+          </div>
+          <div class="overflow-x-auto max-h-[240px] overflow-y-auto border border-slate-200 rounded-xl">
+            <table class="w-full text-xs sm:text-sm border-collapse min-w-[820px]">
+              <thead class="sticky top-0 bg-slate-800 text-white">
+                <tr>
+                  <th class="p-2.5 text-left">REFERENCIA</th>
+                  <th class="p-2.5 text-left">NAVE</th>
+                  <th class="p-2.5 text-center">VIAJE</th>
+                  <th class="p-2.5 text-center">LÍNEA</th>
+                  <th class="p-2.5 text-center">ETB</th>
+                  <th class="p-2.5 text-center w-14"></th>
+                </tr>
+              </thead>
+              <tbody id="itinerarioTbody" class="divide-y divide-slate-200 bg-white"></tbody>
+            </table>
           </div>
         </div>
-        <div class="p-4 max-h-[420px] overflow-y-auto">
-          <table class="w-full text-xs sm:text-sm border-collapse">
-            <thead class="sticky top-0 z-10">
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs sm:text-sm border-collapse min-w-[920px]">
+            <thead>
               <tr class="navy-header text-center">
-                <th class="p-2 border border-blue-900">BLOQUES</th>
-                <th class="p-2 border border-blue-900">TECNICOS</th>
-                <th class="p-2 border border-blue-900">REEFER EN PATIO</th>
-                <th class="p-2 border border-blue-900 w-12"></th>
+                <th class="p-2.5 border border-blue-900">NAVE</th>
+                <th class="p-2.5 border border-blue-900">TECNICOS</th>
+                <th class="p-2.5 border border-blue-900">EMBARCADAS</th>
+                <th class="p-2.5 border border-blue-900">DESCARGADAS</th>
+                <th class="p-2.5 border border-blue-900 bg-amber-600">PEND. EMB.</th>
+                <th class="p-2.5 border border-blue-900 bg-amber-600">PEND. DESC.</th>
+                <th class="p-2.5 border border-blue-900">REFERENCIA</th>
+                <th class="p-2.5 border border-blue-900 w-14"></th>
               </tr>
             </thead>
-            <tbody id="bloquesTbody" class="divide-y divide-slate-200"></tbody>
-            <tfoot class="sticky bottom-0 bg-slate-100 font-extrabold text-slate-900 border-t-2 border-slate-400">
-              <tr>
-                <td class="p-2.5 text-center uppercase">TOTAL UNID.</td>
-                <td class="p-2.5 text-center text-xs text-slate-500" id="bloquesCountLabel">22 zonas</td>
-                <td class="p-2.5 text-center text-base text-blue-900" id="totalUnidadesPatio">2194</td>
-                <td></td>
-              </tr>
-            </tfoot>
+            <tbody id="navesTbody" class="divide-y divide-slate-200"></tbody>
           </table>
         </div>
       </div>
+    </section>
 
-      <div id="secCorreos" data-section="CORREOS" class="lg:col-span-5 bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden flex flex-col">
-        <div class="navy-header px-5 py-3">
-          <h2 class="font-bold text-sm sm:text-base tracking-wide uppercase">Directorio de Correos (CONF_CORREOS)</h2>
-          <p class="text-[11px] text-blue-200">Configuración PARA, CC y Asunto Base por Línea / Naviera</p>
+    <!-- CINTA CONF_CORREOS (ANCHO COMPLETO PARA EVITAR PANTALLAS PEQUEÑAS) -->
+    <section id="secCorreos" data-section="CORREOS" class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+      <div class="navy-header px-6 py-3.5 flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 class="font-bold text-sm sm:text-base tracking-wide uppercase">Cinta CONF_CORREOS · Directorio Amplio de Navieras</h2>
+          <p class="text-xs text-blue-200">Espacio completo para PARA, CC y Asunto Base sin recortes</p>
         </div>
-        <div class="p-4 space-y-4 flex-1 flex flex-col">
-          <form id="formCorreoLinea" class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 space-y-2.5">
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-              <div>
-                <label class="block text-[11px] font-bold uppercase text-slate-600 mb-1">Línea / Naviera</label>
-                <input type="text" id="correoLineaInput" required placeholder="HLC" class="w-full rounded-xl border border-slate-300 px-2.5 py-1.5 text-xs sm:text-sm font-bold uppercase bg-white" />
-              </div>
-              <div class="sm:col-span-2">
-                <label class="block text-[11px] font-bold uppercase text-slate-600 mb-1">Para (Destinatarios)</label>
-                <input type="text" id="correoParaInput" required placeholder="reefer.hlc@naviera.com" class="w-full rounded-xl border border-slate-300 px-2.5 py-1.5 text-xs sm:text-sm bg-white" />
-              </div>
-            </div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-              <div>
-                <label class="block text-[11px] font-bold uppercase text-slate-600 mb-1">CC (Copia)</label>
-                <input type="text" id="correoCcInput" placeholder="planeamiento@dpworld.com; reefers@dpworld.com" class="w-full rounded-xl border border-slate-300 px-2.5 py-1.5 text-xs sm:text-sm bg-white" />
-              </div>
-              <div>
-                <label class="block text-[11px] font-bold uppercase text-slate-600 mb-1">Texto Asunto Base</label>
-                <input type="text" id="correoAsuntoInput" placeholder="UNIDAD CON PROBLEMAS TÉCNICOS M/N" class="w-full rounded-xl border border-slate-300 px-2.5 py-1.5 text-xs sm:text-sm bg-white" />
-              </div>
-            </div>
-            <div class="flex justify-end gap-2 pt-1">
-              <button type="button" id="btnCancelarEdicionCorreo" class="hidden px-3 py-1.5 rounded-xl border border-slate-300 text-xs font-semibold text-slate-600 cursor-pointer">Cancelar</button>
-              <button type="submit" id="btnGuardarCorreoLinea" class="bg-blue-900 hover:bg-blue-800 text-white font-semibold text-xs sm:text-sm px-4 py-1.5 rounded-xl cursor-pointer">Guardar Línea</button>
-            </div>
-          </form>
-          <div class="overflow-x-auto max-h-[235px] overflow-y-auto border border-slate-200 rounded-xl flex-1">
-            <table class="w-full text-xs border-collapse">
-              <thead class="sticky top-0 bg-slate-800 text-white">
-                <tr>
-                  <th class="p-2 text-left">LÍNEA</th>
-                  <th class="p-2 text-left">PARA / CC</th>
-                  <th class="p-2 text-left">ASUNTO BASE</th>
-                  <th class="p-2 text-center">ACC.</th>
-                </tr>
-              </thead>
-              <tbody id="correosTbody" class="divide-y divide-slate-200 bg-white"></tbody>
-            </table>
+      </div>
+      <div class="p-6 space-y-5">
+        <form id="formCorreoLinea" class="bg-slate-50 border border-slate-200 rounded-xl p-5 grid grid-cols-1 md:grid-cols-12 gap-4 items-end">
+          <div class="md:col-span-2">
+            <label class="block text-xs font-bold uppercase text-slate-600 mb-1.5">Línea</label>
+            <input type="text" id="correoLineaInput" required placeholder="HLC" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-bold uppercase bg-white" />
           </div>
+          <div class="md:col-span-4">
+            <label class="block text-xs font-bold uppercase text-slate-600 mb-1.5">Para (Destinatarios)</label>
+            <input type="text" id="correoParaInput" required placeholder="correo1@naviera.com; correo2@naviera.com" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white" />
+          </div>
+          <div class="md:col-span-3">
+            <label class="block text-xs font-bold uppercase text-slate-600 mb-1.5">CC (Copia)</label>
+            <input type="text" id="correoCcInput" placeholder="planeamiento@dpworld.com; reefers@dpworld.com" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white" />
+          </div>
+          <div class="md:col-span-3 flex gap-2">
+            <div class="flex-1">
+              <label class="block text-xs font-bold uppercase text-slate-600 mb-1.5">Asunto Base</label>
+              <input type="text" id="correoAsuntoInput" placeholder="UNIDAD CON PROBLEMAS TÉCNICOS M/N" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white" />
+            </div>
+            <button type="submit" id="btnGuardarCorreoLinea" class="bg-blue-900 hover:bg-blue-800 text-white font-bold text-xs sm:text-sm px-4 py-2.5 rounded-xl cursor-pointer self-end">Guardar</button>
+          </div>
+        </form>
+
+        <div class="overflow-x-auto max-h-[320px] overflow-y-auto border border-slate-200 rounded-xl">
+          <table class="w-full text-xs sm:text-sm border-collapse min-w-[960px]">
+            <thead class="sticky top-0 bg-slate-800 text-white">
+              <tr>
+                <th class="p-3 text-left w-28">LÍNEA</th>
+                <th class="p-3 text-left">PARA</th>
+                <th class="p-3 text-left">CC</th>
+                <th class="p-3 text-left">ASUNTO BASE</th>
+                <th class="p-3 text-center w-32">ACCIONES</th>
+              </tr>
+            </thead>
+            <tbody id="correosTbody" class="divide-y divide-slate-200 bg-white"></tbody>
+          </table>
         </div>
       </div>
     </section>
 
-    <!-- SECTION 3 -->
-    <section id="secAlarmas" data-section="ALARMAS" class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
-      <div class="navy-header px-5 py-3.5 flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h2 class="font-bold text-sm sm:text-base tracking-wide uppercase">Registro y Control de Alarmas · Patio, Régimen Especial y A Bordo</h2>
-          <p class="text-xs text-blue-200">La Nave se resuelve desde <strong>ITINERARIO NAVES</strong> (si es <code>GEN_CARRIER</code> o <code>GEN_VESSEL</code>, usa ese mismo valor).</p>
+    <!-- CINTA BLOQUES -->
+    <section id="secBloques" data-section="BLOQUES" class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+      <div class="navy-header px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
+        <h2 class="font-bold text-sm sm:text-base tracking-wide uppercase">Cinta BLOQUES · Técnicos y Reefer en Patio</h2>
+        <div class="flex items-center gap-2.5">
+          <input type="text" id="filtroBloque" placeholder="Filtrar bloque o técnico..." class="rounded-xl bg-white/10 border border-white/25 text-white placeholder-blue-200 text-xs sm:text-sm px-3.5 py-2" />
+          <button type="button" id="btnAgregarBloque" class="bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-bold text-xs sm:text-sm px-4 py-2 rounded-xl cursor-pointer">+ Bloque</button>
         </div>
-        <div class="flex flex-wrap items-center gap-2">
-          <select id="filtroAmbito" class="rounded-xl bg-white/10 border border-white/25 text-white text-xs px-3 py-2">
+      </div>
+      <div class="p-6 max-h-[440px] overflow-y-auto">
+        <table class="w-full text-xs sm:text-sm border-collapse min-w-[680px]">
+          <thead class="sticky top-0 z-10">
+            <tr class="navy-header text-center">
+              <th class="p-2.5 border border-blue-900">BLOQUES</th>
+              <th class="p-2.5 border border-blue-900">TECNICOS</th>
+              <th class="p-2.5 border border-blue-900">REEFER EN PATIO</th>
+              <th class="p-2.5 border border-blue-900 w-14"></th>
+            </tr>
+          </thead>
+          <tbody id="bloquesTbody" class="divide-y divide-slate-200"></tbody>
+          <tfoot class="sticky bottom-0 bg-slate-100 font-extrabold text-slate-900 border-t-2 border-slate-400">
+            <tr>
+              <td class="p-3 text-center uppercase">TOTAL UNID.</td>
+              <td class="p-3 text-center text-xs text-slate-500" id="bloquesCountLabel">0 zonas</td>
+              <td class="p-3 text-center text-base text-blue-900" id="totalUnidadesPatio">0</td>
+              <td></td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+    </section>
+
+    <!-- CINTA ALARMAS -->
+    <section id="secAlarmas" data-section="ALARMAS" class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+      <div class="navy-header px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="font-bold text-sm sm:text-base tracking-wide uppercase">Registro y Control de Alarmas</h2>
+          <p class="text-xs text-blue-200">Nave resuelta automáticamente desde <strong>NAVES</strong> (<code>GEN_CARRIER</code> / <code>GEN_VESSEL</code> se conservan).</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2.5">
+          <select id="filtroAmbito" class="rounded-xl bg-white/10 border border-white/25 text-white text-xs sm:text-sm px-3.5 py-2">
             <option value="ALL" class="text-slate-900">Todos los ámbitos</option>
             <option value="REGIMEN_ESPECIAL" class="text-slate-900">Régimen Especial</option>
-            <option value="PATIO" class="text-slate-900">Patio (Normal)</option>
-            <option value="BORDO" class="text-slate-900">Unidades Alarmadas A Bordo</option>
+            <option value="PATIO" class="text-slate-900">Patio</option>
+            <option value="BORDO" class="text-slate-900">A Bordo</option>
           </select>
-          <select id="filtroEstado" class="rounded-xl bg-white/10 border border-white/25 text-white text-xs px-3 py-2">
+          <select id="filtroEstado" class="rounded-xl bg-white/10 border border-white/25 text-white text-xs sm:text-sm px-3.5 py-2">
             <option value="ALL" class="text-slate-900">Todos los estados</option>
             <option value="WAITING" class="text-slate-900">WAITING</option>
             <option value="UNIT OK" class="text-slate-900">UNIT OK</option>
           </select>
-          <input type="text" id="filtroAlarmaTexto" placeholder="Buscar unidad, nave, ref, línea..." class="rounded-xl bg-white/10 border border-white/25 text-white placeholder-blue-200 text-xs px-3 py-2 w-56 sm:w-64" />
+          <input type="text" id="filtroAlarmaTexto" placeholder="Buscar unidad, nave, ref, línea..." class="rounded-xl bg-white/10 border border-white/25 text-white placeholder-blue-200 text-xs sm:text-sm px-3.5 py-2 w-64" />
         </div>
       </div>
 
-      <form id="formAlarma" class="p-4 sm:p-5 bg-slate-50 border-b border-slate-200 space-y-3">
-        <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 lg:grid-cols-7 gap-3">
+      <form id="formAlarma" class="p-6 bg-slate-50 border-b border-slate-200 space-y-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 lg:grid-cols-7 gap-4">
           <div>
-            <label class="block text-[11px] font-bold uppercase text-slate-600 mb-1">Unidad *</label>
-            <input type="text" id="almUnidad" required placeholder="TTNU8079247" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm font-bold uppercase bg-white" />
+            <label class="block text-xs font-bold uppercase text-slate-600 mb-1.5">Unidad *</label>
+            <input type="text" id="almUnidad" required placeholder="TTNU8079247" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-bold uppercase bg-white" />
           </div>
           <div>
-            <label class="block text-[11px] font-bold uppercase text-slate-600 mb-1">Referencia / Viaje</label>
-            <input type="text" id="almReferencia" list="referenciasDatalist" placeholder="HLC2026121 / GEN_CARRIER" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm font-bold uppercase bg-white" />
+            <label class="block text-xs font-bold uppercase text-slate-600 mb-1.5">Referencia</label>
+            <input type="text" id="almReferencia" list="referenciasDatalist" placeholder="CMA2026148 / GEN_CARRIER" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-bold uppercase bg-white" />
             <datalist id="referenciasDatalist"></datalist>
           </div>
           <div>
-            <label class="block text-[11px] font-bold uppercase text-slate-600 mb-1">Nave Resuelta (Auto)</label>
-            <input type="text" id="almNaveResuelta" readonly placeholder="Se resuelve de NAVES" class="w-full rounded-xl border border-sky-300 bg-sky-50 px-3 py-2 text-xs sm:text-sm font-extrabold uppercase text-blue-950" />
+            <label class="block text-xs font-bold uppercase text-slate-600 mb-1.5">Nave (Auto)</label>
+            <input type="text" id="almNaveResuelta" readonly placeholder="Auto desde NAVES" class="w-full rounded-xl border border-sky-300 bg-sky-50 px-3 py-2 text-sm font-extrabold uppercase text-blue-950" />
           </div>
           <div>
-            <label class="block text-[11px] font-bold uppercase text-slate-600 mb-1">Ubicación / Posición *</label>
-            <input type="text" id="almUbicacion" required placeholder="1G80G.5" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm uppercase bg-white" />
+            <label class="block text-xs font-bold uppercase text-slate-600 mb-1.5">Posición *</label>
+            <input type="text" id="almUbicacion" required placeholder="1G80G.5" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm uppercase bg-white" />
           </div>
           <div>
-            <label class="block text-[11px] font-bold uppercase text-slate-600 mb-1">Fecha Reporte</label>
-            <input type="text" id="almFechaReporte" placeholder="25/12/2026 00:00" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm bg-white" />
+            <label class="block text-xs font-bold uppercase text-slate-600 mb-1.5">Fecha Reporte</label>
+            <input type="text" id="almFechaReporte" placeholder="25/12/2026 00:00" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white" />
           </div>
           <div>
-            <label class="block text-[11px] font-bold uppercase text-slate-600 mb-1">Tráfico</label>
-            <select id="almTrafico" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm font-semibold bg-white">
+            <label class="block text-xs font-bold uppercase text-slate-600 mb-1.5">Tráfico</label>
+            <select id="almTrafico" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-semibold bg-white">
               <option value="EXPORT">EXPORT</option>
               <option value="IMPORT">IMPORT</option>
               <option value="TRANSITO">TRANSITO</option>
@@ -362,41 +356,36 @@
             </select>
           </div>
           <div>
-            <label class="block text-[11px] font-bold uppercase text-slate-600 mb-1">Línea *</label>
-            <input type="text" id="almLinea" list="lineasDatalist" required placeholder="HLC, MAE, CMA..." class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm font-bold uppercase bg-white" />
+            <label class="block text-xs font-bold uppercase text-slate-600 mb-1.5">Línea *</label>
+            <input type="text" id="almLinea" list="lineasDatalist" required placeholder="HLC, CMA, MAE..." class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-bold uppercase bg-white" />
             <datalist id="lineasDatalist"></datalist>
           </div>
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-3 items-end">
+        <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-4 items-end">
           <div class="lg:col-span-2">
-            <label class="block text-[11px] font-bold uppercase text-slate-600 mb-1">Novedad Técnica *</label>
-            <input type="text" id="almAlarma" required placeholder="UNIDAD SIN CABLE DESDE LA GUARDA" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm bg-white" />
+            <label class="block text-xs font-bold uppercase text-slate-600 mb-1.5">Novedad Técnica *</label>
+            <input type="text" id="almAlarma" required placeholder="UNIDAD SIN CABLE DESDE LA GUARDA" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white" />
           </div>
           <div>
-            <label class="block text-[11px] font-bold uppercase text-slate-600 mb-1">PTI / Condición</label>
-            <input type="text" id="almPti" value="PTI" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm font-bold uppercase bg-white" />
+            <label class="block text-xs font-bold uppercase text-slate-600 mb-1.5">PTI</label>
+            <input type="text" id="almPti" value="PTI" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-bold uppercase bg-white" />
           </div>
           <div>
-            <label class="block text-[11px] font-bold uppercase text-slate-600 mb-1">Observación / Régimen</label>
-            <input type="text" id="almObservacion" list="observacionesDatalist" placeholder="CONFISCADO, RETIRO INMEDIATO" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm font-semibold bg-white" />
-            <datalist id="observacionesDatalist">
-              <option value="CONFISCADO"></option>
-              <option value="RETIRO INMEDIATO"></option>
-              <option value="TRASVASIJE"></option>
-            </datalist>
+            <label class="block text-xs font-bold uppercase text-slate-600 mb-1.5">Observación</label>
+            <input type="text" id="almObservacion" placeholder="CONFISCADO, RETIRO INMEDIATO" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-semibold bg-white" />
           </div>
           <div>
-            <label class="block text-[11px] font-bold uppercase text-slate-600 mb-1">Ámbito</label>
-            <select id="almAmbito" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm font-semibold bg-white">
+            <label class="block text-xs font-bold uppercase text-slate-600 mb-1.5">Ámbito</label>
+            <select id="almAmbito" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-semibold bg-white">
               <option value="PATIO">PATIO</option>
               <option value="REGIMEN_ESPECIAL">REGIMEN ESPECIAL</option>
-              <option value="BORDO">A BORDO (BUQUE)</option>
+              <option value="BORDO">A BORDO</option>
             </select>
           </div>
           <div>
-            <label class="block text-[11px] font-bold uppercase text-slate-600 mb-1">Estado</label>
-            <select id="almEstado" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm font-bold bg-white">
+            <label class="block text-xs font-bold uppercase text-slate-600 mb-1.5">Estado</label>
+            <select id="almEstado" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-bold bg-white">
               <option value="WAITING">WAITING</option>
               <option value="UNIT OK">UNIT OK</option>
             </select>
@@ -404,10 +393,10 @@
         </div>
 
         <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
-          <div class="flex flex-wrap items-center gap-4">
+          <div class="flex flex-wrap items-center gap-5">
             <label class="inline-flex items-center gap-2 text-xs font-semibold text-slate-700 cursor-pointer">
               <input type="checkbox" id="almFijada" class="rounded border-slate-300" />
-              <span>🔒 Fijar posición manualmente</span>
+              <span>🔒 Fijar posición</span>
             </label>
             <label class="inline-flex items-center gap-2 text-xs font-semibold text-slate-700 cursor-pointer">
               <input type="checkbox" id="almReportada" class="rounded border-slate-300" />
@@ -415,30 +404,30 @@
             </label>
           </div>
           <div class="flex items-center gap-2">
-            <button type="button" id="btnLimpiarFormAlarma" class="px-3.5 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm font-semibold text-slate-700 hover:bg-slate-200 cursor-pointer">Limpiar</button>
-            <button type="submit" id="btnSubmitAlarma" class="bg-blue-900 hover:bg-blue-800 text-white font-bold text-xs sm:text-sm px-5 py-2 rounded-xl shadow cursor-pointer">+ Agregar Registro</button>
+            <button type="button" id="btnLimpiarFormAlarma" class="px-4 py-2 rounded-xl border border-slate-300 text-sm font-semibold text-slate-700 hover:bg-slate-200 cursor-pointer">Limpiar</button>
+            <button type="submit" id="btnSubmitAlarma" class="bg-blue-900 hover:bg-blue-800 text-white font-bold text-sm px-5 py-2 rounded-xl shadow cursor-pointer">+ Agregar Registro</button>
           </div>
         </div>
       </form>
 
-      <div class="p-4 overflow-x-auto">
-        <table class="w-full text-xs border-collapse min-w-[1280px]">
+      <div class="p-6 overflow-x-auto">
+        <table class="w-full text-xs border-collapse min-w-[1360px]">
           <thead>
             <tr class="navy-header text-center">
-              <th class="p-2 border border-blue-900 w-24">ORDEN / FIJAR</th>
-              <th class="p-2 border border-blue-900">UNIDAD</th>
-              <th class="p-2 border border-blue-900">REFERENCIA</th>
-              <th class="p-2 border border-blue-900 bg-sky-900">NAVE (AUTO)</th>
-              <th class="p-2 border border-blue-900">POSICIÓN</th>
-              <th class="p-2 border border-blue-900">FECHA REPORTE</th>
-              <th class="p-2 border border-blue-900">TRÁFICO</th>
-              <th class="p-2 border border-blue-900">NOVEDAD</th>
-              <th class="p-2 border border-blue-900">PTI</th>
-              <th class="p-2 border border-blue-900">LÍNEA</th>
-              <th class="p-2 border border-blue-900">ÁMBITO</th>
-              <th class="p-2 border border-blue-900">REPORTADA</th>
-              <th class="p-2 border border-blue-900">ESTADO</th>
-              <th class="p-2 border border-blue-900">CORREO / ACC.</th>
+              <th class="p-2.5 border border-blue-900 w-24">ORDEN</th>
+              <th class="p-2.5 border border-blue-900">UNIDAD</th>
+              <th class="p-2.5 border border-blue-900">REFERENCIA</th>
+              <th class="p-2.5 border border-blue-900 bg-sky-900">NAVE (AUTO)</th>
+              <th class="p-2.5 border border-blue-900">POSICIÓN</th>
+              <th class="p-2.5 border border-blue-900">FECHA REPORTE</th>
+              <th class="p-2.5 border border-blue-900">TRÁFICO</th>
+              <th class="p-2.5 border border-blue-900">NOVEDAD</th>
+              <th class="p-2.5 border border-blue-900">PTI</th>
+              <th class="p-2.5 border border-blue-900">LÍNEA</th>
+              <th class="p-2.5 border border-blue-900">ÁMBITO</th>
+              <th class="p-2.5 border border-blue-900">REPORTADA</th>
+              <th class="p-2.5 border border-blue-900">ESTADO</th>
+              <th class="p-2.5 border border-blue-900">CORREO / ACC.</th>
             </tr>
           </thead>
           <tbody id="alarmasTbody" class="divide-y divide-slate-200"></tbody>
@@ -449,16 +438,16 @@
 
   <!-- MODAL REPORTE -->
   <div id="modalReporte" class="fixed inset-0 z-50 hidden bg-slate-950/60 flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl shadow-2xl max-w-2xl w-full overflow-hidden border border-slate-200">
-      <div class="navy-header px-5 py-3.5 flex items-center justify-between">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-3xl w-full overflow-hidden border border-slate-200">
+      <div class="navy-header px-6 py-3.5 flex items-center justify-between">
         <h3 class="font-bold text-sm sm:text-base uppercase">Reporte Consolidado de Cambio de Guardia</h3>
         <button type="button" data-close-modal="modalReporte" class="text-blue-200 hover:text-white text-xl cursor-pointer">&times;</button>
       </div>
-      <div class="p-5 space-y-4">
-        <textarea id="textoReporteConsolidado" rows="14" readonly class="w-full rounded-xl border border-slate-300 bg-slate-50 p-3 text-xs font-mono"></textarea>
+      <div class="p-6 space-y-4">
+        <textarea id="textoReporteConsolidado" rows="14" readonly class="w-full rounded-xl border border-slate-300 bg-slate-50 p-3.5 text-xs font-mono"></textarea>
         <div class="flex justify-end gap-2">
-          <button type="button" id="btnCopiarReporteTexto" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm px-4 py-2 rounded-xl cursor-pointer">📋 Copiar Reporte</button>
-          <button type="button" data-close-modal="modalReporte" class="bg-slate-200 hover:bg-slate-300 text-slate-800 font-semibold text-xs sm:text-sm px-4 py-2 rounded-xl cursor-pointer">Cerrar</button>
+          <button type="button" id="btnCopiarReporteTexto" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm px-4 py-2 rounded-xl cursor-pointer">📋 Copiar Reporte</button>
+          <button type="button" data-close-modal="modalReporte" class="bg-slate-200 hover:bg-slate-300 text-slate-800 font-semibold text-sm px-4 py-2 rounded-xl cursor-pointer">Cerrar</button>
         </div>
       </div>
     </div>
@@ -466,26 +455,26 @@
 
   <!-- MODAL OUTLOOK -->
   <div id="modalOutlook" class="fixed inset-0 z-50 hidden bg-slate-950/60 flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl shadow-2xl max-w-3xl w-full overflow-hidden border border-slate-200">
-      <div class="outlook-header px-5 py-3.5 flex items-center justify-between">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-4xl w-full overflow-hidden border border-slate-200">
+      <div class="outlook-header px-6 py-3.5 flex items-center justify-between">
         <div>
           <h3 class="font-bold text-sm sm:text-base uppercase">Correo DP World · Tabla HTML para Outlook</h3>
           <p class="text-xs text-blue-100">REPORTADA marcada automáticamente como OK</p>
         </div>
         <button type="button" data-close-modal="modalOutlook" class="text-blue-200 hover:text-white text-xl cursor-pointer">&times;</button>
       </div>
-      <div class="p-5 space-y-4">
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs bg-slate-50 p-3 rounded-xl border border-slate-200">
-          <div><span class="font-bold text-slate-600">PARA:</span> <span id="outlookParaText" class="font-semibold"></span></div>
-          <div><span class="font-bold text-slate-600">CC:</span> <span id="outlookCcText" class="font-semibold"></span></div>
-          <div class="sm:col-span-2"><span class="font-bold text-slate-600">ASUNTO:</span> <span id="outlookAsuntoText" class="font-bold text-blue-900"></span></div>
+      <div class="p-6 space-y-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+          <div class="break-all"><span class="font-bold text-slate-600">PARA:</span> <span id="outlookParaText" class="font-semibold"></span></div>
+          <div class="break-all"><span class="font-bold text-slate-600">CC:</span> <span id="outlookCcText" class="font-semibold"></span></div>
+          <div class="sm:col-span-2 break-words"><span class="font-bold text-slate-600">ASUNTO:</span> <span id="outlookAsuntoText" class="font-bold text-blue-900"></span></div>
         </div>
-        <div id="outlookPreviewBox" class="border border-slate-300 rounded-xl p-4 bg-white overflow-x-auto"></div>
+        <div id="outlookPreviewBox" class="border border-slate-300 rounded-xl p-5 bg-white overflow-x-auto"></div>
         <div class="flex flex-wrap items-center justify-between gap-2">
-          <button type="button" id="btnCopiarTablaHtml" class="bg-blue-900 hover:bg-blue-800 text-white font-bold text-xs sm:text-sm px-4 py-2 rounded-xl cursor-pointer">📑 Copiar Correo Completo HTML para Outlook</button>
+          <button type="button" id="btnCopiarTablaHtml" class="bg-blue-900 hover:bg-blue-800 text-white font-bold text-sm px-4 py-2 rounded-xl cursor-pointer">📑 Copiar Correo Completo HTML para Outlook</button>
           <div class="flex gap-2">
-            <a id="btnAbrirMailtoLink" href="#" class="bg-sky-600 hover:bg-sky-700 text-white font-bold text-xs sm:text-sm px-4 py-2 rounded-xl inline-flex items-center">✉️ Abrir Mailto</a>
-            <button type="button" data-close-modal="modalOutlook" class="bg-slate-200 hover:bg-slate-300 text-slate-800 font-semibold text-xs sm:text-sm px-4 py-2 rounded-xl cursor-pointer">Cerrar</button>
+            <a id="btnAbrirMailtoLink" href="#" class="bg-sky-600 hover:bg-sky-700 text-white font-bold text-sm px-4 py-2 rounded-xl inline-flex items-center">✉️ Abrir Mailto</a>
+            <button type="button" data-close-modal="modalOutlook" class="bg-slate-200 hover:bg-slate-300 text-slate-800 font-semibold text-sm px-4 py-2 rounded-xl cursor-pointer">Cerrar</button>
           </div>
         </div>
       </div>
@@ -496,7 +485,7 @@
     (function () {
       "use strict";
 
-      const STORAGE_KEY = "CAMBIO_GUARDIA_REEFER_V4";
+      const STORAGE_KEY = "CAMBIO_GUARDIA_REEFER_V5";
 
       const DEFAULT_STATE = {
         header: {
@@ -579,46 +568,29 @@
         return String(str ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
       }
 
-      function normalizeRef(ref) {
-        return String(ref || "").trim().toUpperCase().replace(/\s+/g, "");
-      }
+      function normalizeRef(ref) { return String(ref || "").trim().toUpperCase().replace(/\s+/g, ""); }
 
-      // Parsea líneas copiadas de DP World:
-      // "CMA2026148 - CMA CGM JACQUES JOSEPH\tWCC080S19\t\t\tCMA\t2027-01-11 17:00:00.0..."
       function parseItinerarioLine(rawLine) {
         const line = String(rawLine || "").trim();
-        if (!line) return null;
+        if (!line || /^nave\s+viaje\s+reefer\s*cutoff/i.test(line)) return null;
+        const cols = line.includes("\t") ? line.split("\t").map((c) => c.trim()) : line.split(",").map((c) => c.trim());
+        const col0 = cols[0] || "";
+        const viaje = (cols[1] || "").toUpperCase();
+        const lineaNav = (cols[4] || cols[2] || "").toUpperCase();
+        const etb = cols[5] || cols[3] || "";
 
-        // Ignorar cabecera si el usuario copió el encabezado de la tabla
-        if (/^nave\s+viaje\s+reefer\s*cutoff/i.test(line)) return null;
-
-        const cols = line.includes("\t")
-          ? line.split("\t").map((c) => c.trim())
-          : line.split(",").map((c) => c.trim());
-
-        let col0 = cols[0] || "";
-        let viaje = cols[1] || "";
-        let lineaNav = (cols[4] || cols[2] || "").toUpperCase();
-        let etb = cols[5] || cols[3] || "";
-
+        const dashMatch = col0.match(/^([A-Z]{2,5}\d{5,8})\s*[-–—]\s*(.+)$/i);
         let referencia = "";
         let nave = "";
-
-        // Caso principal DP World: "CMA2026148 - CMA CGM JACQUES JOSEPH"
-        const dashMatch = col0.match(/^([A-Z]{2,5}\d{5,8})\s*[-–—]\s*(.+)$/i);
         if (dashMatch) {
           referencia = normalizeRef(dashMatch[1]);
           nave = dashMatch[2].trim().toUpperCase();
-        } else if (cols.length >= 2 && !/^\d/.test(cols[1]) && cols[1].length > 3 && !/^[A-Z0-9]{4,12}$/.test(cols[1])) {
-          referencia = normalizeRef(cols[0]);
-          nave = cols[1].trim().toUpperCase();
         } else {
           referencia = normalizeRef(cols[0]);
           nave = (cols[1] || cols[0]).trim().toUpperCase();
         }
-
         if (!referencia || !nave) return null;
-        return { referencia, nave, viaje: viaje.toUpperCase(), linea: lineaNav, etb };
+        return { referencia, nave, viaje, linea: lineaNav, etb };
       }
 
       function resolveNaveByReferencia(ref) {
@@ -626,17 +598,14 @@
         if (!clean) return "";
         if (clean === "GEN_CARRIER") return "GEN_CARRIER";
         if (clean === "GEN_VESSEL") return "GEN_VESSEL";
-
         const exact = state.itinerario.find((it) => normalizeRef(it.referencia) === clean);
         if (exact) return exact.nave;
-
         const alt = clean.replace(/^MA(\d)/, "MAE$1");
         const fuzzy = state.itinerario.find((it) => {
           const itRef = normalizeRef(it.referencia);
           return itRef === alt || itRef.includes(clean) || clean.includes(itRef);
         });
         if (fuzzy) return fuzzy.nave;
-
         const opNave = state.naves.find((n) => normalizeRef(n.referencia) === clean);
         return opNave ? opNave.nave : "";
       }
@@ -672,7 +641,7 @@
           const b = document.createElement("button");
           b.type = "button";
           b.dataset.ribbonCorreo = c.id;
-          b.className = "text-[11px] font-bold px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-blue-900 text-sky-200 border border-slate-600 cursor-pointer";
+          b.className = "text-xs font-bold px-3 py-1 rounded-lg bg-slate-800 hover:bg-blue-900 text-sky-200 border border-slate-600 cursor-pointer";
           b.textContent = `${c.linea} · ${c.para.split(";")[0].trim()}`;
           chips.appendChild(b);
         });
@@ -696,21 +665,19 @@
         const dl = document.getElementById("referenciasDatalist");
         tbody.innerHTML = "";
         dl.innerHTML = `<option value="GEN_CARRIER"></option><option value="GEN_VESSEL"></option>`;
-
         state.itinerario.forEach((it) => {
           const opt = document.createElement("option");
           opt.value = it.referencia;
           dl.appendChild(opt);
-
           const tr = document.createElement("tr");
           tr.className = "hover:bg-sky-50/60 font-semibold";
           tr.innerHTML = `
-            <td class="p-1.5 font-extrabold text-blue-950">${escapeHtml(it.referencia)}</td>
-            <td class="p-1.5 font-bold">${escapeHtml(it.nave)}</td>
-            <td class="p-1.5 text-center text-slate-600">${escapeHtml(it.viaje || "")}</td>
-            <td class="p-1.5 text-center">${escapeHtml(it.linea || "")}</td>
-            <td class="p-1.5 text-center text-slate-500">${escapeHtml(it.etb || "")}</td>
-            <td class="p-1.5 text-center"><button type="button" data-del-it="${it.id}" class="text-rose-600 hover:bg-rose-50 px-1.5 py-0.5 rounded cursor-pointer">✕</button></td>
+            <td class="p-2 font-extrabold text-blue-950">${escapeHtml(it.referencia)}</td>
+            <td class="p-2 font-bold">${escapeHtml(it.nave)}</td>
+            <td class="p-2 text-center text-slate-600">${escapeHtml(it.viaje || "")}</td>
+            <td class="p-2 text-center">${escapeHtml(it.linea || "")}</td>
+            <td class="p-2 text-center text-slate-500">${escapeHtml(it.etb || "")}</td>
+            <td class="p-2 text-center"><button type="button" data-del-it="${it.id}" class="text-rose-600 hover:bg-rose-50 px-2 py-0.5 rounded cursor-pointer">✕</button></td>
           `;
           tbody.appendChild(tr);
         });
@@ -724,14 +691,14 @@
           const tr = document.createElement("tr");
           tr.className = "hover:bg-slate-50 font-semibold";
           tr.innerHTML = `
-            <td class="p-1.5 border border-slate-200"><input type="text" value="${escapeHtml(n.nave)}" data-nave-id="${n.id}" data-field="nave" class="nave-input w-full rounded-lg border border-slate-200 px-2 py-1 text-xs font-bold uppercase" /></td>
-            <td class="p-1.5 border border-slate-200"><input type="text" value="${escapeHtml(n.tecnicos)}" data-nave-id="${n.id}" data-field="tecnicos" class="nave-input w-full rounded-lg border border-slate-200 px-2 py-1 text-xs uppercase" /></td>
-            <td class="p-1.5 border border-slate-200"><input type="number" min="0" value="${Number(n.embarcadas) || 0}" data-nave-id="${n.id}" data-field="embarcadas" class="nave-input w-20 mx-auto block rounded-lg border border-slate-200 px-2 py-1 text-xs text-center font-bold" /></td>
-            <td class="p-1.5 border border-slate-200"><input type="number" min="0" value="${Number(n.descargadas) || 0}" data-nave-id="${n.id}" data-field="descargadas" class="nave-input w-20 mx-auto block rounded-lg border border-slate-200 px-2 py-1 text-xs text-center font-bold" /></td>
-            <td class="p-1.5 border border-slate-200 bg-amber-50/60"><input type="number" min="0" value="${Number(n.pendienteEmbarque) || 0}" data-nave-id="${n.id}" data-field="pendienteEmbarque" class="nave-input w-20 mx-auto block rounded-lg border border-amber-300 px-2 py-1 text-xs text-center font-bold" /></td>
-            <td class="p-1.5 border border-slate-200 bg-amber-50/60"><input type="number" min="0" value="${Number(n.pendienteDescarga) || 0}" data-nave-id="${n.id}" data-field="pendienteDescarga" class="nave-input w-20 mx-auto block rounded-lg border border-amber-300 px-2 py-1 text-xs text-center font-bold" /></td>
-            <td class="p-1.5 border border-slate-200"><input type="text" value="${escapeHtml(n.referencia)}" data-nave-id="${n.id}" data-field="referencia" class="nave-input w-full rounded-lg border border-slate-200 px-2 py-1 text-xs font-bold uppercase" /></td>
-            <td class="p-1.5 border border-slate-200 text-center"><button type="button" data-del-nave="${n.id}" class="text-rose-600 hover:bg-rose-50 px-2 py-1 rounded-lg text-xs font-bold cursor-pointer">✕</button></td>
+            <td class="p-2 border border-slate-200"><input type="text" value="${escapeHtml(n.nave)}" data-nave-id="${n.id}" data-field="nave" class="nave-input w-full rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs font-bold uppercase" /></td>
+            <td class="p-2 border border-slate-200"><input type="text" value="${escapeHtml(n.tecnicos)}" data-nave-id="${n.id}" data-field="tecnicos" class="nave-input w-full rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs uppercase" /></td>
+            <td class="p-2 border border-slate-200"><input type="number" min="0" value="${Number(n.embarcadas) || 0}" data-nave-id="${n.id}" data-field="embarcadas" class="nave-input w-24 mx-auto block rounded-lg border border-slate-200 px-2 py-1.5 text-xs text-center font-bold" /></td>
+            <td class="p-2 border border-slate-200"><input type="number" min="0" value="${Number(n.descargadas) || 0}" data-nave-id="${n.id}" data-field="descargadas" class="nave-input w-24 mx-auto block rounded-lg border border-slate-200 px-2 py-1.5 text-xs text-center font-bold" /></td>
+            <td class="p-2 border border-slate-200 bg-amber-50/60"><input type="number" min="0" value="${Number(n.pendienteEmbarque) || 0}" data-nave-id="${n.id}" data-field="pendienteEmbarque" class="nave-input w-24 mx-auto block rounded-lg border border-amber-300 px-2 py-1.5 text-xs text-center font-bold" /></td>
+            <td class="p-2 border border-slate-200 bg-amber-50/60"><input type="number" min="0" value="${Number(n.pendienteDescarga) || 0}" data-nave-id="${n.id}" data-field="pendienteDescarga" class="nave-input w-24 mx-auto block rounded-lg border border-amber-300 px-2 py-1.5 text-xs text-center font-bold" /></td>
+            <td class="p-2 border border-slate-200"><input type="text" value="${escapeHtml(n.referencia)}" data-nave-id="${n.id}" data-field="referencia" class="nave-input w-full rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs font-bold uppercase" /></td>
+            <td class="p-2 border border-slate-200 text-center"><button type="button" data-del-nave="${n.id}" class="text-rose-600 hover:bg-rose-50 px-2 py-1 rounded-lg text-xs font-bold cursor-pointer">✕</button></td>
           `;
           tbody.appendChild(tr);
         });
@@ -747,10 +714,10 @@
             const tr = document.createElement("tr");
             tr.className = "hover:bg-blue-50/40 font-semibold";
             tr.innerHTML = `
-              <td class="p-1.5 border border-slate-200 text-center"><input type="text" value="${escapeHtml(b.bloque)}" data-bloque-id="${b.id}" data-field="bloque" class="bloque-input w-24 mx-auto block rounded-lg border border-slate-200 px-2 py-1 text-xs text-center font-extrabold uppercase" /></td>
-              <td class="p-1.5 border border-slate-200 text-center"><input type="text" value="${escapeHtml(b.tecnicos)}" data-bloque-id="${b.id}" data-field="tecnicos" class="bloque-input w-full rounded-lg border border-slate-200 px-2 py-1 text-xs text-center uppercase" /></td>
-              <td class="p-1.5 border border-slate-200 text-center"><input type="number" min="0" value="${Number(b.reeferPatio) || 0}" data-bloque-id="${b.id}" data-field="reeferPatio" class="bloque-input w-24 mx-auto block rounded-lg border border-slate-200 px-2 py-1 text-xs text-center font-bold" /></td>
-              <td class="p-1.5 border border-slate-200 text-center"><button type="button" data-del-bloque="${b.id}" class="text-rose-600 hover:bg-rose-50 px-1.5 py-1 rounded-lg text-xs cursor-pointer">✕</button></td>
+              <td class="p-2 border border-slate-200 text-center"><input type="text" value="${escapeHtml(b.bloque)}" data-bloque-id="${b.id}" data-field="bloque" class="bloque-input w-28 mx-auto block rounded-lg border border-slate-200 px-2 py-1.5 text-xs text-center font-extrabold uppercase" /></td>
+              <td class="p-2 border border-slate-200 text-center"><input type="text" value="${escapeHtml(b.tecnicos)}" data-bloque-id="${b.id}" data-field="tecnicos" class="bloque-input w-full rounded-lg border border-slate-200 px-3 py-1.5 text-xs text-center uppercase" /></td>
+              <td class="p-2 border border-slate-200 text-center"><input type="number" min="0" value="${Number(b.reeferPatio) || 0}" data-bloque-id="${b.id}" data-field="reeferPatio" class="bloque-input w-28 mx-auto block rounded-lg border border-slate-200 px-2 py-1.5 text-xs text-center font-bold" /></td>
+              <td class="p-2 border border-slate-200 text-center"><button type="button" data-del-bloque="${b.id}" class="text-rose-600 hover:bg-rose-50 px-2 py-1 rounded-lg text-xs cursor-pointer">✕</button></td>
             `;
             tbody.appendChild(tr);
           });
@@ -769,11 +736,12 @@
           const tr = document.createElement("tr");
           tr.className = "hover:bg-slate-50";
           tr.innerHTML = `
-            <td class="p-2 font-extrabold text-blue-900">${escapeHtml(c.linea)}</td>
-            <td class="p-2"><div class="font-semibold break-all">${escapeHtml(c.para)}</div>${c.cc ? `<div class="text-[11px] text-slate-500 break-all">CC: ${escapeHtml(c.cc)}</div>` : ""}</td>
-            <td class="p-2 text-slate-700">${escapeHtml(c.asuntoBase || "")}</td>
-            <td class="p-2 text-center whitespace-nowrap">
-              <button type="button" data-edit-correo="${c.id}" class="text-blue-700 hover:underline font-bold mr-2 cursor-pointer">Editar</button>
+            <td class="p-3 font-extrabold text-blue-900">${escapeHtml(c.linea)}</td>
+            <td class="p-3 font-semibold break-all">${escapeHtml(c.para)}</td>
+            <td class="p-3 text-slate-600 break-all">${escapeHtml(c.cc || "")}</td>
+            <td class="p-3 text-slate-700">${escapeHtml(c.asuntoBase || "")}</td>
+            <td class="p-3 text-center whitespace-nowrap">
+              <button type="button" data-edit-correo="${c.id}" class="text-blue-700 hover:underline font-bold mr-3 cursor-pointer">Editar</button>
               <button type="button" data-del-correo="${c.id}" class="text-rose-600 hover:underline font-bold cursor-pointer">Borrar</button>
             </td>
           `;
@@ -806,24 +774,24 @@
           const tr = document.createElement("tr");
           tr.className = a.ambito === "REGIMEN_ESPECIAL" ? "bg-rose-100/75" : a.estado === "UNIT OK" ? "bg-sky-100/70" : "bg-white";
           tr.innerHTML = `
-            <td class="p-1.5 border border-slate-200 text-center whitespace-nowrap">
+            <td class="p-2 border border-slate-200 text-center whitespace-nowrap">
               <button type="button" data-move-up="${a.id}" ${realIdx === 0 ? "disabled" : ""} class="px-1.5 py-0.5 rounded bg-slate-200 text-xs font-bold cursor-pointer">↑</button>
               <button type="button" data-move-down="${a.id}" ${realIdx === state.alarmas.length - 1 ? "disabled" : ""} class="px-1.5 py-0.5 rounded bg-slate-200 text-xs font-bold cursor-pointer">↓</button>
               <button type="button" data-toggle-fijar="${a.id}" class="px-1.5 py-0.5 rounded text-xs font-bold cursor-pointer ${a.fijada ? "bg-amber-400" : "bg-slate-100"}">${a.fijada ? "🔒" : "🔓"}</button>
             </td>
-            <td class="p-1.5 border border-slate-200 font-extrabold whitespace-nowrap">${escapeHtml(a.unidad)}</td>
-            <td class="p-1.5 border border-slate-200 font-bold whitespace-nowrap">${escapeHtml(a.referencia)}</td>
-            <td class="p-1.5 border border-slate-200 font-extrabold text-blue-950 bg-sky-50/70 whitespace-nowrap">${escapeHtml(naveRes)}</td>
-            <td class="p-1.5 border border-slate-200 font-semibold whitespace-nowrap">${escapeHtml(a.ubicacion)}</td>
-            <td class="p-1.5 border border-slate-200 whitespace-nowrap">${escapeHtml(a.fechaReporte)}</td>
-            <td class="p-1.5 border border-slate-200 text-center font-bold text-blue-900">${escapeHtml(a.trafico)}</td>
-            <td class="p-1.5 border border-slate-200 font-semibold">${escapeHtml(a.alarma)}</td>
-            <td class="p-1.5 border border-slate-200 text-center font-bold">${escapeHtml(a.pti || "PTI")}</td>
-            <td class="p-1.5 border border-slate-200 text-center font-extrabold">${escapeHtml(a.linea)}</td>
-            <td class="p-1.5 border border-slate-200 text-center"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-200">${escapeHtml(a.ambito)}</span></td>
-            <td class="p-1.5 border border-slate-200 text-center"><button type="button" data-toggle-reportada="${a.id}" class="px-2 py-0.5 rounded-md text-[11px] font-extrabold bg-emerald-100 text-emerald-800 cursor-pointer">${escapeHtml(a.reportada)}</button></td>
-            <td class="p-1.5 border border-slate-200 text-center"><button type="button" data-toggle-estado="${a.id}" class="px-2.5 py-1 rounded-lg text-[11px] font-extrabold text-white cursor-pointer ${a.estado === "UNIT OK" ? "bg-sky-500" : "bg-emerald-600"}">${escapeHtml(a.estado)}</button></td>
-            <td class="p-1.5 border border-slate-200 text-center whitespace-nowrap">
+            <td class="p-2 border border-slate-200 font-extrabold whitespace-nowrap">${escapeHtml(a.unidad)}</td>
+            <td class="p-2 border border-slate-200 font-bold whitespace-nowrap">${escapeHtml(a.referencia)}</td>
+            <td class="p-2 border border-slate-200 font-extrabold text-blue-950 bg-sky-50/70 whitespace-nowrap">${escapeHtml(naveRes)}</td>
+            <td class="p-2 border border-slate-200 font-semibold whitespace-nowrap">${escapeHtml(a.ubicacion)}</td>
+            <td class="p-2 border border-slate-200 whitespace-nowrap">${escapeHtml(a.fechaReporte)}</td>
+            <td class="p-2 border border-slate-200 text-center font-bold text-blue-900">${escapeHtml(a.trafico)}</td>
+            <td class="p-2 border border-slate-200 font-semibold">${escapeHtml(a.alarma)}</td>
+            <td class="p-2 border border-slate-200 text-center font-bold">${escapeHtml(a.pti || "PTI")}</td>
+            <td class="p-2 border border-slate-200 text-center font-extrabold">${escapeHtml(a.linea)}</td>
+            <td class="p-2 border border-slate-200 text-center"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-200">${escapeHtml(a.ambito)}</span></td>
+            <td class="p-2 border border-slate-200 text-center"><button type="button" data-toggle-reportada="${a.id}" class="px-2 py-0.5 rounded-md text-[11px] font-extrabold bg-emerald-100 text-emerald-800 cursor-pointer">${escapeHtml(a.reportada)}</button></td>
+            <td class="p-2 border border-slate-200 text-center"><button type="button" data-toggle-estado="${a.id}" class="px-2.5 py-1 rounded-lg text-[11px] font-extrabold text-white cursor-pointer ${a.estado === "UNIT OK" ? "bg-sky-500" : "bg-emerald-600"}">${escapeHtml(a.estado)}</button></td>
+            <td class="p-2 border border-slate-200 text-center whitespace-nowrap">
               <button type="button" data-send-mail="${a.id}" class="bg-[#003366] text-white font-bold text-[11px] px-2.5 py-1 rounded-lg cursor-pointer">ENVIAR CORREO</button>
               <button type="button" data-edit-alarma="${a.id}" class="bg-slate-200 text-slate-800 font-bold text-[11px] px-2 py-1 rounded-lg cursor-pointer">✎</button>
               <button type="button" data-del-alarma="${a.id}" class="bg-rose-100 text-rose-700 font-bold text-[11px] px-2 py-1 rounded-lg cursor-pointer">✕</button>
@@ -849,7 +817,6 @@
         applyRibbonVisibility();
       }
 
-      // Cinta
       document.querySelectorAll(".ribbon-btn").forEach((btn) => {
         btn.addEventListener("click", () => { activeRibbonTab = btn.dataset.ribbonTab; applyRibbonVisibility(); });
       });
@@ -857,7 +824,6 @@
         activeRibbonTab = "CORREOS"; applyRibbonVisibility(); document.getElementById("correoLineaInput").focus();
       });
 
-      // Itinerario DP World
       document.getElementById("btnTogglePegarItinerario").addEventListener("click", () => {
         document.getElementById("panelPegarItinerario").classList.toggle("hidden");
       });
@@ -866,32 +832,19 @@
       });
       document.getElementById("btnProcesarItinerario").addEventListener("click", () => {
         const raw = document.getElementById("pasteItinerarioTextarea").value || "";
-        const lines = raw.split(/\r?\n/);
         let count = 0;
-
-        lines.forEach((rawLine, idx) => {
+        raw.split(/\r?\n/).forEach((rawLine, idx) => {
           const parsed = parseItinerarioLine(rawLine);
           if (!parsed) return;
           const existing = state.itinerario.find((it) => normalizeRef(it.referencia) === parsed.referencia);
-          if (existing) {
-            Object.assign(existing, {
-              nave: parsed.nave,
-              viaje: parsed.viaje || existing.viaje,
-              linea: parsed.linea || existing.linea,
-              etb: parsed.etb || existing.etb
-            });
-          } else {
-            state.itinerario.unshift({ id: "it-" + Date.now() + "-" + idx, ...parsed });
-          }
+          if (existing) Object.assign(existing, { nave: parsed.nave, viaje: parsed.viaje || existing.viaje, linea: parsed.linea || existing.linea, etb: parsed.etb || existing.etb });
+          else state.itinerario.unshift({ id: "it-" + Date.now() + "-" + idx, ...parsed });
           count++;
         });
-
-        saveState();
-        renderItinerario();
-        renderAlarmas();
+        saveState(); renderItinerario(); renderAlarmas();
         document.getElementById("pasteItinerarioTextarea").value = "";
         document.getElementById("panelPegarItinerario").classList.add("hidden");
-        showToast(`Itinerario importado (${count} naves separadas limpiamente).`, "success");
+        showToast(`Itinerario importado (${count} naves).`, "success");
       });
 
       document.getElementById("itinerarioTbody").addEventListener("click", (e) => {
@@ -901,7 +854,6 @@
         saveState(); renderItinerario(); renderAlarmas();
       });
 
-      // Auto-resolver nave
       const almRefInput = document.getElementById("almReferencia");
       const almNaveInput = document.getElementById("almNaveResuelta");
       function syncFormNave() {
@@ -910,7 +862,6 @@
       }
       almRefInput.addEventListener("input", syncFormNave);
 
-      // Header
       ["shiftFecha", "shiftHorario", "turnoSaliente", "turnoEntrante", "shiftObservaciones"].forEach((id) => {
         document.getElementById(id).addEventListener("input", (e) => {
           const map = { shiftFecha: "fecha", shiftHorario: "horario", turnoSaliente: "turnoSaliente", turnoEntrante: "turnoEntrante", shiftObservaciones: "observaciones" };
@@ -919,7 +870,6 @@
         });
       });
 
-      // Naves operación
       document.getElementById("btnAgregarNave").addEventListener("click", () => {
         state.naves.push({ id: "n-" + Date.now(), nave: "NUEVA NAVE", tecnicos: "", embarcadas: 0, descargadas: 0, pendienteEmbarque: 0, pendienteDescarga: 0, referencia: "" });
         saveState(); renderNaves();
@@ -940,7 +890,6 @@
         saveState(); renderNaves();
       });
 
-      // Bloques
       document.getElementById("btnAgregarBloque").addEventListener("click", () => {
         state.bloques.push({ id: "b-" + Date.now(), bloque: "NUEVO", tecnicos: "MEJIA / CORREA", reeferPatio: 0 });
         saveState(); renderBloques();
@@ -963,7 +912,6 @@
         saveState(); renderBloques();
       });
 
-      // Correos
       document.getElementById("formCorreoLinea").addEventListener("submit", (e) => {
         e.preventDefault();
         const linea = document.getElementById("correoLineaInput").value.trim().toUpperCase();
@@ -975,8 +923,7 @@
           const it = state.correos.find((c) => c.id === editingCorreoId);
           if (it) Object.assign(it, { linea, para, cc, asuntoBase });
           editingCorreoId = null;
-          document.getElementById("btnGuardarCorreoLinea").textContent = "Guardar Línea";
-          document.getElementById("btnCancelarEdicionCorreo").classList.add("hidden");
+          document.getElementById("btnGuardarCorreoLinea").textContent = "Guardar";
         } else {
           const ex = state.correos.find((c) => c.linea === linea);
           if (ex) Object.assign(ex, { para, cc, asuntoBase });
@@ -995,16 +942,11 @@
           document.getElementById("correoParaInput").value = it.para;
           document.getElementById("correoCcInput").value = it.cc || "";
           document.getElementById("correoAsuntoInput").value = it.asuntoBase || "";
-          document.getElementById("btnGuardarCorreoLinea").textContent = "Actualizar Línea";
-          document.getElementById("btnCancelarEdicionCorreo").classList.remove("hidden");
+          document.getElementById("btnGuardarCorreoLinea").textContent = "Actualizar";
         }
-        if (del) {
-          state.correos = state.correos.filter((c) => c.id !== del.dataset.delCorreo);
-          saveState(); renderCorreos();
-        }
+        if (del) { state.correos = state.correos.filter((c) => c.id !== del.dataset.delCorreo); saveState(); renderCorreos(); }
       });
 
-      // Alarmas
       document.getElementById("formAlarma").addEventListener("submit", (e) => {
         e.preventDefault();
         const unidad = document.getElementById("almUnidad").value.trim().toUpperCase();
@@ -1029,18 +971,12 @@
         } else {
           state.alarmas.unshift({ id: "a-" + Date.now(), unidad, referencia, ubicacion, fechaReporte, trafico, alarma, pti, observacion, linea, ambito, reportada, estado, fijada });
         }
-        e.target.reset();
-        document.getElementById("almPti").value = "PTI";
-        almNaveInput.value = "";
+        e.target.reset(); document.getElementById("almPti").value = "PTI"; almNaveInput.value = "";
         saveState(); renderAlarmas();
-        showToast(`Registro ${unidad} guardado · Nave: ${resolveNaveByReferencia(referencia) || "N/A"}`, "success");
       });
 
       document.getElementById("btnLimpiarFormAlarma").addEventListener("click", () => {
-        editingAlarmaId = null;
-        document.getElementById("formAlarma").reset();
-        document.getElementById("almPti").value = "PTI";
-        almNaveInput.value = "";
+        editingAlarmaId = null; document.getElementById("formAlarma").reset(); document.getElementById("almPti").value = "PTI"; almNaveInput.value = "";
         document.getElementById("btnSubmitAlarma").textContent = "+ Agregar Registro";
       });
 
@@ -1088,25 +1024,18 @@
         if (dl) { state.alarmas = state.alarmas.filter((a) => a.id !== dl.dataset.delAlarma); saveState(); renderAlarmas(); }
       });
 
-      // Correo exacto estilo DP World (imagen de referencia)
       function triggerEmailForAlarm(item) {
         const dir = state.correos.find((c) => c.linea.toUpperCase() === String(item.linea || "").toUpperCase()) || {
-          linea: item.linea,
-          para: "",
-          cc: "Planeamiento DP World Posorja; Reefers DP World Posorja",
-          asuntoBase: "UNIDAD CON PROBLEMAS TÉCNICOS M/N"
+          linea: item.linea, para: "", cc: "Planeamiento DP World Posorja; Reefers DP World Posorja", asuntoBase: "UNIDAD CON PROBLEMAS TÉCNICOS M/N"
         };
-        item.reportada = "OK";
-        saveState();
-        renderAlarmas();
-
+        item.reportada = "OK"; saveState(); renderAlarmas();
         const naveRes = resolveNaveByReferencia(item.referencia) || item.referencia || "TERMINAL";
         const saludo = getGreetingByHour();
         const asunto = `${item.unidad} ${dir.asuntoBase || "UNIDAD CON PROBLEMAS TÉCNICOS M/N"} ${item.referencia || ""} - ${naveRes}`.trim();
         const novedad = item.observacion ? `${item.alarma} (${item.observacion})` : item.alarma;
 
         const htmlEmail = `
-          <div id="outlookCorreoCompleto" style="font-family:Calibri,Arial,sans-serif;font-size:11pt;color:#111827;line-height:1.45;">
+          <div style="font-family:Calibri,Arial,sans-serif;font-size:11pt;color:#111827;line-height:1.45;">
             <p style="margin:0 0 10px 0;">Estimados Sres. ${escapeHtml(item.linea)}</p>
             <p style="margin:0 0 14px 0;">${escapeHtml(saludo)}, notar la siguiente unidad que presenta problemas técnicos en la terminal.</p>
             <table style="border-collapse:collapse;font-family:Calibri,Arial,sans-serif;font-size:9.5pt;width:100%;margin:0 0 16px 0;">
@@ -1141,7 +1070,6 @@
             <p style="margin:6px 0 0 0;font-weight:800;color:#002060;letter-spacing:0.5px;">DP WORLD</p>
           </div>
         `;
-
         const plainBody = [
           `Estimados Sres. ${item.linea}`,
           `${saludo}, notar la siguiente unidad que presenta problemas técnicos en la terminal.`,
@@ -1162,16 +1090,9 @@
       document.getElementById("btnCopiarTablaHtml").addEventListener("click", async () => {
         const el = document.getElementById("outlookPreviewBox");
         try {
-          await navigator.clipboard.write([
-            new ClipboardItem({
-              "text/html": new Blob([el.innerHTML], { type: "text/html" }),
-              "text/plain": new Blob([el.innerText], { type: "text/plain" })
-            })
-          ]);
-          showToast("Correo HTML completo copiado para Outlook.", "success");
-        } catch {
-          showToast("No se pudo copiar automáticamente.", "error");
-        }
+          await navigator.clipboard.write([new ClipboardItem({ "text/html": new Blob([el.innerHTML], { type: "text/html" }), "text/plain": new Blob([el.innerText], { type: "text/plain" }) })]);
+          showToast("Correo HTML copiado para Outlook.", "success");
+        } catch { showToast("No se pudo copiar automáticamente.", "error"); }
       });
 
       document.getElementById("btnGenerarReporte").addEventListener("click", () => {
@@ -1191,29 +1112,56 @@
         showToast("Reporte copiado.", "success");
       });
 
-      // EXPORT .XLSX MULTI-HOJA
+      // EXPORTAR .XLSX EN UNA SOLA HOJA (CAMBIO_GUARDIA)
       document.getElementById("btnExportarExcel").addEventListener("click", async () => {
         const wb = new ExcelJS.Workbook();
+        const ws = wb.addWorksheet("CAMBIO_GUARDIA");
         const navyFill = { type: "pattern", pattern: "solid", fgColor: { argb: "FF002060" } };
+        const subFill = { type: "pattern", pattern: "solid", fgColor: { argb: "FF17365D" } };
         const thinBorder = { top: { style: "thin", color: { argb: "FF808080" } }, left: { style: "thin", color: { argb: "FF808080" } }, bottom: { style: "thin", color: { argb: "FF808080" } }, right: { style: "thin", color: { argb: "FF808080" } } };
 
-        const wsTurno = wb.addWorksheet("TURNO_Y_PATIO");
-        wsTurno.addRow(["FECHA", state.header.fecha, "HORARIO", state.header.horario, "SALIENTE", state.header.turnoSaliente, "ENTRANTE", state.header.turnoEntrante]);
-        wsTurno.addRow(["BLOQUE", "TECNICOS", "REEFER EN PATIO"]);
-        state.bloques.forEach((b) => wsTurno.addRow([b.bloque, b.tecnicos, Number(b.reeferPatio) || 0]));
+        function addBanner(title) {
+          const r = ws.addRow([title]);
+          ws.mergeCells(r.number, 1, r.number, 12);
+          r.eachCell((c) => { c.fill = navyFill; c.font = { bold: true, color: { argb: "FFFFFFFF" }, size: 11 }; c.border = thinBorder; });
+        }
+        function addTableHeader(cols) {
+          const r = ws.addRow(cols);
+          r.eachCell((c) => { c.fill = subFill; c.font = { bold: true, color: { argb: "FFFFFFFF" }, size: 10 }; c.alignment = { horizontal: "center", vertical: "middle" }; c.border = thinBorder; });
+        }
 
-        const wsNav = wb.addWorksheet("ITINERARIO_NAVES");
-        const hNav = wsNav.addRow(["REFERENCIA", "NAVE", "VIAJE", "LINEA", "ETB"]);
-        hNav.eachCell((c) => { c.fill = navyFill; c.font = { bold: true, color: { argb: "FFFFFFFF" } }; c.border = thinBorder; });
-        state.itinerario.forEach((it) => wsNav.addRow([it.referencia, it.nave, it.viaje, it.linea, it.etb]));
+        addBanner("DATOS DEL CAMBIO DE GUARDIA");
+        ws.addRow(["FECHA", state.header.fecha, "HORARIO", state.header.horario, "SALIENTE", state.header.turnoSaliente, "ENTRANTE", state.header.turnoEntrante, "OBS", state.header.observaciones]);
 
-        const wsAlm = wb.addWorksheet("ALARMAS_CON_NAVE");
-        const hAlm = wsAlm.addRow(["UNIDAD", "REFERENCIA", "NAVE_RESUELTA", "POSICION", "FECHA_REPORTE", "TRAFICO", "NOVEDAD", "PTI", "LINEA", "AMBITO", "REPORTADA", "ESTADO"]);
-        hAlm.eachCell((c) => { c.fill = navyFill; c.font = { bold: true, color: { argb: "FFFFFFFF" } }; c.border = thinBorder; });
-        state.alarmas.forEach((a) => wsAlm.addRow([a.unidad, a.referencia, resolveNaveByReferencia(a.referencia), a.ubicacion, a.fechaReporte, a.trafico, a.alarma, a.pti, a.linea, a.ambito, a.reportada, a.estado]));
+        ws.addRow([]);
+        addBanner("BLOQUES Y REEFER EN PATIO");
+        addTableHeader(["BLOQUE", "TECNICOS", "REEFER EN PATIO"]);
+        state.bloques.forEach((b) => ws.addRow([b.bloque, b.tecnicos, Number(b.reeferPatio) || 0]));
 
-        const wsCorr = wb.addWorksheet("CONF_CORREOS");
-        state.correos.forEach((c) => wsCorr.addRow([c.linea, c.para, c.cc, c.asuntoBase]));
+        ws.addRow([]);
+        addBanner("OPERACION DE NAVES");
+        addTableHeader(["NAVE", "TECNICOS", "EMBARCADAS", "DESCARGADAS", "PEND. EMB.", "PEND. DESC.", "REFERENCIA"]);
+        state.naves.forEach((n) => ws.addRow([n.nave, n.tecnicos, Number(n.embarcadas) || 0, Number(n.descargadas) || 0, Number(n.pendienteEmbarque) || 0, Number(n.pendienteDescarga) || 0, n.referencia]));
+
+        ws.addRow([]);
+        addBanner("ITINERARIO NAVES (DP WORLD)");
+        addTableHeader(["REFERENCIA", "NAVE", "VIAJE", "LINEA", "ETB"]);
+        state.itinerario.forEach((it) => ws.addRow([it.referencia, it.nave, it.viaje, it.linea, it.etb]));
+
+        ws.addRow([]);
+        addBanner("CONF_CORREOS");
+        addTableHeader(["LINEA", "PARA", "CC", "ASUNTO BASE"]);
+        state.correos.forEach((c) => ws.addRow([c.linea, c.para, c.cc, c.asuntoBase]));
+
+        ws.addRow([]);
+        addBanner("REGISTRO Y CONTROL DE ALARMAS");
+        addTableHeader(["UNIDAD", "REFERENCIA", "NAVE_RESUELTA", "POSICION", "FECHA_REPORTE", "TRAFICO", "NOVEDAD", "PTI", "LINEA", "AMBITO", "REPORTADA", "ESTADO"]);
+        state.alarmas.forEach((a) => ws.addRow([a.unidad, a.referencia, resolveNaveByReferencia(a.referencia), a.ubicacion, a.fechaReporte, a.trafico, a.alarma, a.pti, a.linea, a.ambito, a.reportada, a.estado]));
+
+        ws.columns = [
+          { width: 18 }, { width: 28 }, { width: 28 }, { width: 18 }, { width: 20 }, { width: 14 },
+          { width: 34 }, { width: 12 }, { width: 12 }, { width: 18 }, { width: 14 }, { width: 14 }
+        ];
 
         const buf = await wb.xlsx.writeBuffer();
         const blob = new Blob([buf], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
@@ -1223,7 +1171,7 @@
         a.download = `CAMBIO GUARDIA ${state.header.turnoSaliente || "GRUPO"} ${state.header.fecha || "REPORTE"}.xlsx`;
         a.click();
         URL.revokeObjectURL(url);
-        showToast("Excel multi-hoja exportado.", "success");
+        showToast("Excel exportado en UNA SOLA HOJA (CAMBIO_GUARDIA).", "success");
       });
 
       document.getElementById("btnExportarJson").addEventListener("click", () => {
