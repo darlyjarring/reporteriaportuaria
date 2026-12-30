@@ -1,8 +1,8 @@
 {
   "fuente": "https://dponline.dpworldposorja.ec/ItinerarioNaves/data",
-  "actualizado_utc": "2026-12-30T01:42:02.602571+00:00",
-  "actualizado_ec": "2026-12-29 20:42:02",
-  "total": 56,
+  "actualizado_utc": "2026-12-30T08:43:35.635555+00:00",
+  "actualizado_ec": "2026-12-30 03:43:35",
+  "total": 55,
   "naves": [
     {
       "gkey": "2015194935",
@@ -319,7 +319,7 @@
       "reefer": "2026-12-28 16:00:00",
       "dry": "2026-12-28 16:00:00",
       "linea": "HLC",
-      "etb": "2026-12-29 19:00:00",
+      "etb": "2026-12-29 20:00:00",
       "etd": "2026-12-30 08:00:00",
       "ata": "2026-12-29 19:55:00",
       "atd": "",
@@ -338,10 +338,10 @@
       "dry": "2026-12-28 07:00:00",
       "linea": "CMA",
       "etb": "2026-12-28 19:45:00",
-      "etd": "2026-12-29 17:00:00",
+      "etd": "2026-12-29 19:00:00",
       "ata": "2026-12-28 19:45:00",
       "atd": "2026-12-29 18:48:00",
-      "status": "IN OPERATION",
+      "status": "DEPARTED",
       "origen": "COBUN",
       "destino": "COBUN",
       "servicio": "SWX_SB"
@@ -356,9 +356,9 @@
       "dry": "2026-12-28 07:00:00",
       "linea": "MAE",
       "etb": "2026-12-28 14:00:00",
-      "etd": "2026-12-30 02:00:00",
+      "etd": "2026-12-30 03:00:00",
       "ata": "2026-12-28 13:40:00",
-      "atd": "",
+      "atd": "2026-12-30 03:10:00",
       "status": "IN OPERATION",
       "origen": "ECPBO",
       "destino": "ECPBO",
@@ -993,24 +993,6 @@
       "origen": "COBUN",
       "destino": "COBUN",
       "servicio": "SWX_SB"
-    },
-    {
-      "gkey": "1949450473",
-      "referencia": "MAE2026136",
-      "nave": "LUNA MAERSK",
-      "viaje": "647S",
-      "viaje_salida": "649N",
-      "reefer": "2026-11-29 12:00:00",
-      "dry": "2026-11-29 12:00:00",
-      "linea": "MAE",
-      "etb": "2026-11-29 12:00:00",
-      "etd": "2026-12-01 01:00:00",
-      "ata": "2026-11-29 11:55:00",
-      "atd": "2026-12-01 00:25:00",
-      "status": "DEPARTED",
-      "origen": "PABLB",
-      "destino": "PABLB",
-      "servicio": "WCSA-SHTL"
     }
   ]
 }
