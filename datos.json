@@ -1,9 +1,27 @@
 {
   "fuente": "https://dponline.dpworldposorja.ec/ItinerarioNaves/data",
-  "actualizado_utc": "2027-01-01T04:07:35.847151+00:00",
-  "actualizado_ec": "2026-12-31 23:07:35",
+  "actualizado_utc": "2027-01-01T12:48:57.356138+00:00",
+  "actualizado_ec": "2027-01-01 07:48:57",
   "total": 54,
   "naves": [
+    {
+      "gkey": "1999093479",
+      "referencia": "CMA2026144",
+      "nave": "CMA CGM IVANHOE",
+      "viaje": "M2X0T0W19",
+      "viaje_salida": "M2X0T0W19",
+      "reefer": "",
+      "dry": "",
+      "linea": "CMA",
+      "etb": "2027-01-15 23:00:00",
+      "etd": "2027-01-17 08:00:00",
+      "ata": "",
+      "atd": "",
+      "status": "TO ARRIVE",
+      "origen": "PECLL",
+      "destino": "PECLL",
+      "servicio": "M2X"
+    },
     {
       "gkey": "2015194935",
       "referencia": "MAE2026154",
@@ -957,24 +975,6 @@
       "origen": "PEPAI",
       "destino": "PEPAI",
       "servicio": "MEDCAR"
-    },
-    {
-      "gkey": "1977033760",
-      "referencia": "HMM2026011",
-      "nave": "HMM IVY",
-      "viaje": "0006W",
-      "viaje_salida": "0006W",
-      "reefer": "2026-11-30 12:00:00",
-      "dry": "2026-11-30 12:00:00",
-      "linea": "HMM",
-      "etb": "2026-12-01 04:00:00",
-      "etd": "2026-12-02 06:00:00",
-      "ata": "2026-12-01 04:48:00",
-      "atd": "2026-12-02 05:48:00",
-      "status": "DEPARTED",
-      "origen": "PECLL",
-      "destino": "PECLL",
-      "servicio": "AX4"
     }
   ]
 }
