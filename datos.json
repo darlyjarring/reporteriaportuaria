@@ -1,7 +1,7 @@
 {
   "fuente": "https://dponline.dpworldposorja.ec/ItinerarioNaves/data",
-  "actualizado_utc": "2027-01-01T20:36:57.750758+00:00",
-  "actualizado_ec": "2027-01-01 15:36:57",
+  "actualizado_utc": "2027-01-02T01:41:48.874275+00:00",
+  "actualizado_ec": "2027-01-01 20:41:48",
   "total": 54,
   "naves": [
     {
@@ -266,7 +266,7 @@
       "dry": "2027-01-01 23:00:00",
       "linea": "CMA",
       "etb": "2027-01-01 10:00:00",
-      "etd": "2027-01-03 07:00:00",
+      "etd": "2027-01-03 02:00:00",
       "ata": "2027-01-01 09:45:00",
       "atd": "",
       "status": "IN OPERATION",
@@ -305,7 +305,7 @@
       "etd": "2026-12-31 17:00:00",
       "ata": "2026-12-31 06:45:00",
       "atd": "2026-12-31 18:18:00",
-      "status": "IN OPERATION",
+      "status": "DEPARTED",
       "origen": "PEPAI",
       "destino": "PEPAI",
       "servicio": "MEDCAR"
